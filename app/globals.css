@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Plano Home Hub — design tokens
+
+   Layer 1 (@theme)        raw brand primitives -> Tailwind utilities
+   Layer 2 (:root)         semantic roles, editable in one place
+   Layer 3 (@theme inline) semantic roles -> Tailwind utilities
+
+   Change a brand colour once in Layer 1; change what a colour *means* in
+   Layer 2. Components should only ever reference Layer 3 utilities
+   (bg-surface, text-ink-muted, border-line, ...), never raw hex values.
+   ========================================================================== */
+
+@theme {
+  /* --- Brand primitives (spec section 16) ------------------------------- */
+  --color-navy: #0b2742; /* Deep navy    — headings, footer, dark surfaces */
+  --color-navy-tint: #16385a;
+  --color-community: #2367a3; /* Community blue — primary actions, links     */
+  --color-community-dark: #1a4f7d;
+  --color-community-tint: #e8f1f9;
+  --color-gold: #d69a2d; /* Warm gold    — accents only, never as text  */
+  --color-gold-tint: #fbf1dd;
+  --color-gold-ink: #85560c; /* Accessible text partner for warm gold      */
+  --color-cream: #f7f4ec; /* Soft cream   — page ground                  */
+  --color-green: #2f7d5b; /* Fresh green  — success, "active" states     */
+  --color-green-tint: #e6f2ec;
+  --color-charcoal: #202a33; /* Charcoal     — body text                    */
+  --color-slate: #5a6672; /* Muted body text — 4.9:1 on white            */
+  --color-line: #e0dcd2; /* Hairline borders on cream                   */
+  --color-line-strong: #c8c2b5;
+  --color-danger: #b3261e; /* Error red — 5.9:1 on white (WCAG AA)        */
+  --color-danger-tint: #fceceb;
+  --color-warning: #8a5a00;
+  --color-warning-tint: #fdf3e0;
+
+  /* --- Typography ------------------------------------------------------- */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-figtree), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* --- Radii: subtle, never pill-shaped cards --------------------------- */
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+
+  /* --- Restrained elevation -------------------------------------------- */
+  --shadow-card: 0 1px 2px rgb(11 39 66 / 0.06), 0 1px 3px rgb(11 39 66 / 0.04);
+  --shadow-raised: 0 4px 12px rgb(11 39 66 / 0.08), 0 1px 3px rgb(11 39 66 / 0.05);
+}
+
+/* --- Semantic roles ------------------------------------------------------ */
+:root {
+  color-scheme: light;
+
+  --page: var(--color-cream);
+  --surface: #ffffff;
+  --surface-sunken: #faf8f3;
+  --surface-inverse: var(--color-navy);
+
+  --ink: var(--color-charcoal);
+  --ink-strong: var(--color-navy);
+  --ink-muted: var(--color-slate);
+  --ink-inverse: #ffffff;
+  --ink-inverse-muted: #c3d0dd;
+
+  --line: var(--color-line);
+  --line-strong: var(--color-line-strong);
+
+  --accent: var(--color-community);
+  --accent-hover: var(--color-community-dark);
+  --accent-soft: var(--color-community-tint);
+  --accent-ink: #ffffff;
+
+  --highlight: var(--color-gold);
+  --highlight-soft: var(--color-gold-tint);
+  --highlight-ink: var(--color-gold-ink);
+
+  --focus-ring: var(--color-gold);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-inverse: var(--surface-inverse);
+
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-ink-inverse-muted: var(--ink-inverse-muted);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-highlight-ink: var(--highlight-ink);
+}
+
+/* --- Base ---------------------------------------------------------------- */
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem; /* never smaller than 16px for body copy */
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--ink-strong);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  /* A single, consistently visible focus ring everywhere (WCAG 2.2 AA). */
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Never rely on the UA default of removing outlines on mouse focus. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--ink-strong);
+  }
+}
+
+/* --- Motion -------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Forced colours ------------------------------------------------------ */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
