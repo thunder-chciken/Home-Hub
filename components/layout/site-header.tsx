@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AuthNav } from "@/components/layout/auth-nav";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLink } from "@/components/layout/nav-link";
@@ -26,15 +27,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/sign-in"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "hidden sm:inline-flex",
-            )}
-          >
-            Sign in
-          </Link>
+          <AuthNav />
           <Link
             href="/request-service"
             className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}

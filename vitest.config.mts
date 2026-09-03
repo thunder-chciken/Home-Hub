@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import react from "@vitejs/plugin-react";
 import dotenv from "dotenv";
 import { defineConfig } from "vitest/config";
@@ -10,6 +12,14 @@ dotenv.config({ path: ".env.local", quiet: true });
 
 export default defineConfig({
   plugins: [tsconfigPaths(), react()],
+  resolve: {
+    alias: {
+      // `server-only` throws by design when imported outside a server component.
+      // Tests run in Node, so stub it — the guard still does its real job at
+      // build time, which is where a client-bundle leak would actually happen.
+      "server-only": fileURLToPath(new URL("./tests/stubs/server-only.ts", import.meta.url)),
+    },
+  },
   test: {
     globals: true,
     environment: "jsdom",

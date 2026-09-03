@@ -273,10 +273,20 @@ async function seedDemo(db: pg.Client) {
     {
       slug: "demo-provider-north-plano-mechanical",
       publicName: "Demo Provider — Not a Real Business (Mechanical)",
+      tagline: "Placeholder listing used to develop the air conditioning category.",
       description:
         "This is seeded demo content, not a real company. It exists so the directory, category pages and profile layout can be reviewed before real providers apply.",
       categories: ["air-conditioning-heating", "electrical"],
       zips: ["75023", "75024", "75025", "75074", "75075", "75093", "75094"],
+      neighborhoods: [
+        "West Plano",
+        "Legacy West",
+        "Willow Bend",
+        "Deerfield",
+        "Prestonwood",
+        "Downtown Plano",
+        "East Plano",
+      ],
       years: 12,
       emergency: true,
       financing: true,
@@ -301,10 +311,12 @@ async function seedDemo(db: pg.Client) {
     {
       slug: "demo-provider-east-plano-exteriors",
       publicName: "Demo Provider — Not a Real Business (Exteriors)",
+      tagline: "Placeholder listing used to develop the roofing and painting categories.",
       description:
         "This is seeded demo content, not a real company. It exercises multi-category listings, service-area filtering and the credential display rules.",
       categories: ["roofing", "painting", "handyman-remodeling"],
       zips: ["75023", "75074", "75075", "75094"],
+      neighborhoods: ["East Plano", "Downtown Plano", "Los Rios", "Ridgeview"],
       years: 6,
       emergency: false,
       financing: false,
@@ -323,10 +335,12 @@ async function seedDemo(db: pg.Client) {
     {
       slug: "demo-provider-plano-grounds",
       publicName: "Demo Provider — Not a Real Business (Grounds)",
+      tagline: "Placeholder listing used to develop the lawn care category.",
       description:
         "This is seeded demo content, not a real company. It exercises the free-listing presentation: one category, no credentials on file, no paid placement.",
       categories: ["lawn-care-landscaping"],
       zips: ["75024", "75025", "75093"],
+      neighborhoods: ["Deerfield", "Prestonwood", "Willow Bend"],
       years: 3,
       emergency: false,
       financing: false,
@@ -345,16 +359,19 @@ async function seedDemo(db: pg.Client) {
          (slug, legal_name, public_name, primary_contact_name, public_phone, website_url,
           years_in_business, description, emergency_available, financing_available,
           application_status, publication_status, approved_at, approved_by,
-          serves_market_confirmed_at, agreement_version, agreement_accepted_at)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'approved','published',now(),$11,now(),'draft-2026-09',now())
+          serves_market_confirmed_at, agreement_version, agreement_accepted_at,
+          tagline, is_demo)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'approved','published',now(),$11,now(),'draft-2026-09',now(),$12,true)
        on conflict (slug) do update set
          public_name         = excluded.public_name,
+         tagline             = excluded.tagline,
          description         = excluded.description,
          public_phone        = excluded.public_phone,
          website_url         = excluded.website_url,
          years_in_business   = excluded.years_in_business,
          emergency_available = excluded.emergency_available,
-         financing_available = excluded.financing_available
+         financing_available = excluded.financing_available,
+         is_demo             = true
        returning id`,
       [
         provider.slug,
@@ -368,6 +385,7 @@ async function seedDemo(db: pg.Client) {
         provider.emergency,
         provider.financing,
         adminId,
+        provider.tagline,
       ],
     );
     const providerId = rows[0]!.id as string;
@@ -382,11 +400,12 @@ async function seedDemo(db: pg.Client) {
       );
     }
 
-    for (const zip of provider.zips) {
+    for (const [index, zip] of provider.zips.entries()) {
       await db.query(
-        `insert into public.provider_service_areas (provider_id, zip_code)
-         values ($1, $2) on conflict (provider_id, zip_code) do nothing`,
-        [providerId, zip],
+        `insert into public.provider_service_areas (provider_id, zip_code, neighborhood)
+         values ($1, $2, $3)
+         on conflict (provider_id, zip_code) do update set neighborhood = excluded.neighborhood`,
+        [providerId, zip, provider.neighborhoods[index] ?? null],
       );
     }
 
@@ -490,15 +509,16 @@ async function seedDemo(db: pg.Client) {
          (owner_id, slug, title, description, address_line1, zip_code, neighborhood,
           exact_latitude, exact_longitude, public_latitude, public_longitude,
           start_at, end_at, address_reveal_at, payment_methods_json, access_notes,
-          status, published_at, moderated_by)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'published',now(),$17)
+          status, published_at, moderated_by, is_demo)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'published',now(),$17,true)
        on conflict (slug) do update set
          title             = excluded.title,
          description       = excluded.description,
          start_at          = excluded.start_at,
          end_at            = excluded.end_at,
          address_reveal_at = excluded.address_reveal_at,
-         status            = 'published'
+         status            = 'published',
+         is_demo           = true
        returning id`,
       [
         homeownerId,

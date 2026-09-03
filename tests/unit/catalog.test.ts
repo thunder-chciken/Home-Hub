@@ -7,11 +7,7 @@ import {
   serviceCategories,
 } from "@/lib/data/categories";
 import { advertisingLimits, getActivePlans, getPlanBySlug } from "@/lib/data/plans";
-import {
-  MAX_SPONSORED_SLOTS_PER_CATEGORY,
-  listProviders,
-  listSponsoredProviders,
-} from "@/lib/data/providers";
+import { MAX_SPONSORED_SLOTS_PER_CATEGORY } from "@/lib/data/providers";
 
 describe("service categories", () => {
   it("seeds exactly the ten launch categories", () => {
@@ -65,95 +61,6 @@ describe("service categories", () => {
   });
 });
 
-describe("provider directory", () => {
-  it("orders organic results deterministically and without regard to payment", async () => {
-    const first = await listProviders();
-    const second = await listProviders();
-    expect(first.map((p) => p.slug)).toEqual(second.map((p) => p.slug));
-
-    const years = first.map((provider) => provider.yearsInBusiness);
-    expect(years).toEqual([...years].toSorted((a, b) => b - a));
-  });
-
-  it("filters by category", async () => {
-    const results = await listProviders({ categorySlug: "roofing" });
-    expect(results.length).toBeGreaterThan(0);
-    for (const provider of results) {
-      expect(provider.categorySlugs).toContain("roofing");
-    }
-  });
-
-  it("filters by ZIP served", async () => {
-    const results = await listProviders({ zip: "75093" });
-    for (const provider of results) {
-      expect(provider.serviceAreaZips).toContain("75093");
-    }
-  });
-
-  it("combines filters conjunctively", async () => {
-    const results = await listProviders({ categorySlug: "roofing", emergencyOnly: true });
-    for (const provider of results) {
-      expect(provider.categorySlugs).toContain("roofing");
-      expect(provider.emergencyAvailable).toBe(true);
-    }
-  });
-
-  it("never invents a rating", async () => {
-    for (const provider of await listProviders()) {
-      expect(provider.rating).toBeNull();
-    }
-  });
-
-  it("labels every seeded provider as demo content", async () => {
-    for (const provider of await listProviders()) {
-      expect(provider.isDemo).toBe(true);
-      expect(provider.publicName).toMatch(/not a real business/i);
-    }
-  });
-
-  it("uses reserved fiction phone numbers and reserved domains", async () => {
-    for (const provider of await listProviders()) {
-      if (provider.publicPhone) {
-        // 555-01xx is the block reserved for use in fiction.
-        expect(provider.publicPhone).toMatch(/555-01\d\d$/);
-      }
-      if (provider.websiteUrl) {
-        expect(new URL(provider.websiteUrl).hostname).toMatch(/(^|\.)example\.com$/);
-      }
-    }
-  });
-
-  it("states exactly what was reviewed, never a blanket verification claim", async () => {
-    for (const provider of await listProviders()) {
-      for (const credential of provider.credentials) {
-        expect(credential.label).not.toMatch(/\bverified\b/i);
-        expect(credential.label).toMatch(/reviewed/i);
-      }
-    }
-  });
-});
-
-describe("sponsored placements", () => {
-  it("never exceeds the five-slot cap for a category", async () => {
-    for (const category of getActiveCategories()) {
-      const sponsored = await listSponsoredProviders(category.slug);
-      expect(sponsored.length).toBeLessThanOrEqual(MAX_SPONSORED_SLOTS_PER_CATEGORY);
-    }
-  });
-
-  it("only returns providers that actually offer the sponsored category", async () => {
-    for (const category of getActiveCategories()) {
-      for (const provider of await listSponsoredProviders(category.slug)) {
-        expect(provider.categorySlugs).toContain(category.slug);
-      }
-    }
-  });
-
-  it("returns nothing for a category with no placement", async () => {
-    expect(await listSponsoredProviders("junk-removal")).toEqual([]);
-  });
-});
-
 describe("plans", () => {
   it("offers the three plans from the spec", () => {
     expect(getActivePlans().map((plan) => plan.slug)).toEqual(["free", "professional", "featured"]);
@@ -183,13 +90,10 @@ describe("plans", () => {
   });
 });
 
-describe("sitemap eligibility", () => {
-  it("never advertises a noindex demo provider in the sitemap", async () => {
-    const { listIndexableProviderSlugs } = await import("@/lib/data/providers");
-    const indexable = await listIndexableProviderSlugs();
-    const demoSlugs = (await listProviders()).filter((p) => p.isDemo).map((p) => p.slug);
-    for (const slug of demoSlugs) {
-      expect(indexable).not.toContain(slug);
-    }
+describe("sponsored inventory", () => {
+  it("caps a category at five slots", () => {
+    // Also enforced by a trigger and a partial unique index; see
+    // tests/integration/authorization.test.ts.
+    expect(MAX_SPONSORED_SLOTS_PER_CATEGORY).toBe(5);
   });
 });

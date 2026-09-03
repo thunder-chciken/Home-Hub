@@ -1,123 +1,98 @@
-import { clientEnv } from "@/lib/env/client";
-import type { ProviderSummary, SponsoredPlacement } from "@/lib/types";
+import "server-only";
+
+import { cache } from "react";
+
+import { createSupabasePublicClient } from "@/lib/db/public";
+import { features } from "@/lib/env/server";
+import type { CredentialSummary, ProviderSummary } from "@/lib/types";
 
 /**
- * Provider directory data.
+ * Provider directory reads.
  *
- * Milestone 1 reads from the fictional fixtures below. Milestone 2 replaces the
- * fixture source with database queries — the exported accessor signatures are
- * already async so that swap does not ripple through the UI.
+ * These read `public_provider_directory` — a view that contains no private
+ * column at all, so a stray `select *` has nothing to leak. The base
+ * `providers` table has no anonymous policy; see `docs/PRIVACY_MODEL.md`.
  *
- * Fixture rules (spec §21):
- *   - Every name is unmistakably fictional and says so.
- *   - Phone numbers use the 555-01xx block reserved for fiction.
- *   - Domains use `example.com`, which is reserved and cannot be registered.
- *   - Ratings are `null`. We never invent reviews to make the site look busy.
- *   - Credential labels state exactly what was reviewed, never "verified".
+ * There are deliberately no in-repo fixtures here any more. Demo content lives
+ * in the database, written by `npm run db:seed:demo` and labelled `is_demo`.
+ * Two copies of the same records was a bug waiting to happen.
+ *
+ * With no database configured, every accessor returns empty. The public pages
+ * already render honest empty states, which is the right answer for "we cannot
+ * reach the directory" — better than inventing businesses that do not exist.
  */
-const demoProviders: readonly ProviderSummary[] = [
-  {
-    id: "demo-provider-1",
-    slug: "demo-provider-north-plano-mechanical",
-    publicName: "Demo Provider — Not a Real Business (Mechanical)",
-    tagline: "Placeholder listing used to develop the air conditioning category.",
-    description:
-      "This is seeded demo content, not a real company. It exists so the directory, category pages and profile layout can be built and reviewed before real providers apply. Nothing here describes an actual business, and no work can be requested from this listing.",
-    categorySlugs: ["air-conditioning-heating", "electrical"],
-    serviceAreaZips: ["75023", "75024", "75025", "75074", "75075", "75093", "75094"],
-    neighborhoods: ["West Plano", "Legacy West", "Willow Bend"],
-    yearsInBusiness: 12,
-    emergencyAvailable: true,
-    financingAvailable: true,
-    publicPhone: "(972) 555-0142",
-    websiteUrl: "https://example.com",
-    credentials: [
-      {
-        type: "insurance",
-        label: "Insurance document reviewed through June 2027",
-        reviewedThrough: "2027-06-30",
-      },
-      {
-        type: "license",
-        label: "Licence number on file and reviewed",
-        reviewedThrough: null,
-      },
-    ],
-    rating: null,
-    isDemo: true,
-  },
-  {
-    id: "demo-provider-2",
-    slug: "demo-provider-east-plano-exteriors",
-    publicName: "Demo Provider — Not a Real Business (Exteriors)",
-    tagline: "Placeholder listing used to develop the roofing and painting categories.",
-    description:
-      "This is seeded demo content, not a real company. It is here to exercise multi-category listings, service-area filtering and the credential display rules. It represents no actual business.",
-    categorySlugs: ["roofing", "painting", "handyman-remodeling"],
-    serviceAreaZips: ["75023", "75074", "75075", "75094"],
-    neighborhoods: ["East Plano", "Downtown Plano", "Los Rios"],
-    yearsInBusiness: 6,
-    emergencyAvailable: false,
-    financingAvailable: false,
-    publicPhone: "(972) 555-0177",
-    websiteUrl: null,
-    credentials: [
-      {
-        type: "insurance",
-        label: "Insurance document reviewed through January 2027",
-        reviewedThrough: "2027-01-31",
-      },
-    ],
-    rating: null,
-    isDemo: true,
-  },
-  {
-    id: "demo-provider-3",
-    slug: "demo-provider-plano-grounds",
-    publicName: "Demo Provider — Not a Real Business (Grounds)",
-    tagline: "Placeholder listing used to develop the lawn care category.",
-    description:
-      "This is seeded demo content, not a real company. It exercises the free-listing presentation: a single category, no credentials on file, and no paid placement. It represents no actual business.",
-    categorySlugs: ["lawn-care-landscaping"],
-    serviceAreaZips: ["75024", "75025", "75093"],
-    neighborhoods: ["Deerfield", "Prestonwood"],
-    yearsInBusiness: 3,
-    emergencyAvailable: false,
-    financingAvailable: false,
-    publicPhone: null,
-    websiteUrl: null,
-    credentials: [],
-    rating: null,
-    isDemo: true,
-  },
-] as const;
 
-/**
- * One demo sponsored placement (spec §21). Sponsorship is presentation only —
- * it never affects which providers receive a homeowner's request.
- */
-const demoPlacements: readonly SponsoredPlacement[] = [
-  {
-    id: "demo-placement-1",
-    providerSlug: "demo-provider-north-plano-mechanical",
-    categorySlug: "air-conditioning-heating",
-    displayOrder: 1,
-    isDemo: true,
-  },
-] as const;
-
-/** Hard cap on sponsored slots per category, enforced everywhere (spec §9.5). */
+/** Hard cap on sponsored slots per category (spec §9.5). */
 export const MAX_SPONSORED_SLOTS_PER_CATEGORY = 5;
 
-function published(): readonly ProviderSummary[] {
-  // Outside demo mode there are no real approved providers yet, so the public
-  // directory is genuinely empty rather than padded with placeholders.
-  return clientEnv.NEXT_PUBLIC_DEMO_MODE ? demoProviders : [];
+type DirectoryRow = {
+  id: string;
+  slug: string;
+  public_name: string;
+  tagline: string;
+  description: string;
+  public_phone: string | null;
+  website_url: string | null;
+  years_in_business: number;
+  emergency_available: boolean;
+  financing_available: boolean;
+  is_demo: boolean;
+  category_slugs: string[] | null;
+  service_area_zips: string[] | null;
+  neighborhoods: string[] | null;
+  credentials: { type: string; label: string; reviewedThrough: string | null }[] | null;
+  rating_average: number | string | null;
+  rating_count: number | null;
+};
+
+function toProvider(row: DirectoryRow): ProviderSummary {
+  const count = row.rating_count ?? 0;
+  const average = row.rating_average === null ? null : Number(row.rating_average);
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    publicName: row.public_name,
+    tagline: row.tagline,
+    description: row.description,
+    categorySlugs: row.category_slugs ?? [],
+    serviceAreaZips: row.service_area_zips ?? [],
+    neighborhoods: row.neighborhoods ?? [],
+    yearsInBusiness: row.years_in_business,
+    emergencyAvailable: row.emergency_available,
+    financingAvailable: row.financing_available,
+    publicPhone: row.public_phone,
+    websiteUrl: row.website_url,
+    credentials: (row.credentials ?? []).map((credential): CredentialSummary => ({
+      type: credential.type as CredentialSummary["type"],
+      label: credential.label,
+      reviewedThrough: credential.reviewedThrough,
+    })),
+    // Null unless real published reviews exist. We never invent a score.
+    rating: average !== null && count > 0 ? { average, count } : null,
+    isDemo: row.is_demo,
+  };
 }
 
+/** One round trip per render pass, however many components ask. */
+const loadDirectory = cache(async (): Promise<ProviderSummary[]> => {
+  if (!features.database) return [];
+
+  const supabase = createSupabasePublicClient();
+  const { data, error } = await supabase.from("public_provider_directory").select("*");
+
+  if (error) {
+    // A directory that cannot be read renders as empty rather than as a crash.
+    console.error("Failed to load provider directory", { message: error.message });
+    return [];
+  }
+
+  return (data as DirectoryRow[]).map(toProvider);
+});
+
 /**
- * Deterministic, fair default ordering for the organic directory: longest
- * established first, then alphabetical. Paid placement plays no part in this.
+ * Deterministic, fair default ordering: longest established first, then
+ * alphabetical. Paid placement plays no part in it (spec §15).
  */
 function organicOrder(a: ProviderSummary, b: ProviderSummary): number {
   return b.yearsInBusiness - a.yearsInBusiness || a.publicName.localeCompare(b.publicName);
@@ -132,7 +107,9 @@ export type ProviderFilters = {
 };
 
 export async function listProviders(filters: ProviderFilters = {}): Promise<ProviderSummary[]> {
-  return published()
+  const providers = await loadDirectory();
+
+  return providers
     .filter((provider) => {
       if (filters.categorySlug && !provider.categorySlugs.includes(filters.categorySlug)) {
         return false;
@@ -149,56 +126,90 @@ export async function listProviders(filters: ProviderFilters = {}): Promise<Prov
 }
 
 export async function getProviderBySlug(slug: string): Promise<ProviderSummary | undefined> {
-  return published().find((provider) => provider.slug === slug);
+  const providers = await loadDirectory();
+  return providers.find((provider) => provider.slug === slug);
 }
 
 /**
  * Sponsored providers for a category, in paid display order.
  *
- * Never more than {@link MAX_SPONSORED_SLOTS_PER_CATEGORY}. Callers must render
- * these in a separately labelled region — sponsored results are never mixed
- * into organic results (spec §15).
+ * Never more than {@link MAX_SPONSORED_SLOTS_PER_CATEGORY} — the database
+ * enforces that too, via a trigger and a partial unique index. Callers must
+ * render these in a separately labelled region (spec §15).
  */
 export async function listSponsoredProviders(categorySlug: string): Promise<ProviderSummary[]> {
-  if (!clientEnv.NEXT_PUBLIC_DEMO_MODE) return [];
+  if (!features.database) return [];
 
-  const providersBySlug = new Map(demoProviders.map((provider) => [provider.slug, provider]));
+  const supabase = createSupabasePublicClient();
 
-  return demoPlacements
-    .filter((placement) => placement.categorySlug === categorySlug)
-    .toSorted((a, b) => a.displayOrder - b.displayOrder)
-    .slice(0, MAX_SPONSORED_SLOTS_PER_CATEGORY)
-    .map((placement) => providersBySlug.get(placement.providerSlug))
+  const { data: category } = await supabase
+    .from("service_categories")
+    .select("id")
+    .eq("slug", categorySlug)
+    .maybeSingle();
+
+  if (!category) return [];
+
+  const { data: placements, error } = await supabase
+    .from("public_sponsored_placements")
+    .select("provider_id, display_order")
+    .eq("category_id", category.id)
+    .order("display_order")
+    .limit(MAX_SPONSORED_SLOTS_PER_CATEGORY);
+
+  if (error || !placements?.length) return [];
+
+  const providers = await loadDirectory();
+  const byId = new Map(providers.map((provider) => [provider.id, provider]));
+
+  return placements
+    .map((placement) => byId.get(placement.provider_id as string))
     .filter((provider): provider is ProviderSummary => provider !== undefined);
 }
 
 /** Sponsored providers to feature on the homepage, across all categories. */
 export async function listFeaturedProviders(limit = 3): Promise<ProviderSummary[]> {
-  if (!clientEnv.NEXT_PUBLIC_DEMO_MODE) return [];
+  if (!features.database) return [];
 
-  const providersBySlug = new Map(demoProviders.map((provider) => [provider.slug, provider]));
+  const supabase = createSupabasePublicClient();
+  const { data: placements, error } = await supabase
+    .from("public_sponsored_placements")
+    .select("provider_id, display_order")
+    .order("display_order")
+    .limit(limit * 2);
 
-  return demoPlacements
-    .toSorted((a, b) => a.displayOrder - b.displayOrder)
-    .map((placement) => providersBySlug.get(placement.providerSlug))
-    .filter((provider): provider is ProviderSummary => provider !== undefined)
-    .slice(0, limit);
+  if (error || !placements?.length) return [];
+
+  const providers = await loadDirectory();
+  const byId = new Map(providers.map((provider) => [provider.id, provider]));
+
+  const seen = new Set<string>();
+  const featured: ProviderSummary[] = [];
+
+  for (const placement of placements) {
+    const provider = byId.get(placement.provider_id as string);
+    if (!provider || seen.has(provider.slug)) continue;
+    seen.add(provider.slug);
+    featured.push(provider);
+    if (featured.length === limit) break;
+  }
+
+  return featured;
 }
 
 /** Every published provider slug. Used to prerender profile pages. */
 export async function listProviderSlugs(): Promise<string[]> {
-  return published().map((provider) => provider.slug);
+  const providers = await loadDirectory();
+  return providers.map((provider) => provider.slug);
 }
 
 /**
  * Slugs the sitemap may advertise.
  *
- * Demo fixtures are excluded: their pages are served with `noindex`, and a
- * sitemap that lists a noindex URL is telling search engines two contradictory
- * things. The page still exists and is reachable — it is just not advertised.
+ * Demo records are excluded: their pages are served `noindex`, and a sitemap
+ * that lists a noindex URL tells search engines two contradictory things.
  */
 export async function listIndexableProviderSlugs(): Promise<string[]> {
-  return published()
-    .filter((provider) => !provider.isDemo)
-    .map((provider) => provider.slug);
+  const providers = await loadDirectory();
+  return providers.filter((provider) => !provider.isDemo).map((provider) => provider.slug);
 }

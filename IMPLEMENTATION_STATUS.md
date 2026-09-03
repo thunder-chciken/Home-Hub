@@ -3,7 +3,7 @@
 Tracks progress against the milestones in `PLANO_HOME_HUB_BUILD_SPEC.md` §26.
 Updated at the end of each milestone.
 
-**Last updated:** 2 September 2026 — end of Milestone 1.
+**Last updated:** 3 September 2026 — end of Milestone 2.
 
 ---
 
@@ -13,16 +13,16 @@ Updated at the end of each milestone.
 | ------------------------------------------ | -------------- |
 | 0 — Repository and architecture            | ✅ Complete    |
 | 1 — Public marketplace shell               | ✅ Complete    |
-| 2 — Database and authentication            | ⬜ Not started |
+| 2 — Database and authentication            | ✅ Complete    |
 | 3 — Service-request workflow               | ⬜ Not started |
 | 4 — Provider onboarding                    | ⬜ Not started |
 | 5 — Garage sales                           | ⬜ Not started |
 | 6 — Payments and sponsored inventory       | ⬜ Not started |
 | 7 — Reviews, reports, and launch hardening | ⬜ Not started |
 
-The site can be browsed end to end, but **nothing can be submitted yet**. There is no database, no
-authentication, no payment processing and no real content. Every provider and garage sale on the
-site is a labelled demo fixture.
+The site can be browsed end to end and you can sign in, but **nothing can be submitted yet** — the
+request, application, garage-sale and report forms are explicit placeholders. Every provider and
+garage sale is labelled demo content, seeded into the database.
 
 ---
 
@@ -151,38 +151,114 @@ garage-sale list with the map-unavailable fallback and address-reveal notices, `
 
 ---
 
-## Next up — Milestone 2: database and authentication
+## Milestone 2 — Database and authentication ✅
 
-Planned scope:
+**Exit criteria: private data boundaries are proven by tests.** Met — 45 integration assertions run
+against the live project through the same PostgREST + JWT path a browser uses.
 
-1. Supabase project, migrations for the full schema in spec §11, and Row Level Security on every
-   exposed table.
-2. Supabase Auth with the three roles, and role-aware dashboard routing.
-3. Storage buckets split by sensitivity, with signed URLs for private objects.
-4. A repeatable seed script replacing the in-repo fixtures.
-5. Authorization tests proving the boundaries in spec §13 — starting with "a provider cannot read
-   an unassigned service request".
-6. `docs/PRIVACY_MODEL.md` and `docs/AUTHORIZATION_MATRIX.md`.
+### Schema and authorization
 
----
+- [x] Seven migrations: 30 tables, 23 enum types, 70 row policies, 14 storage policies over four
+      private buckets, 21 triggers. RLS is enabled on every table in the same migration that
+      creates it, so the window before policies land is closed rather than open.
+- [x] Anonymous reads of providers and garage sales go through narrow views that do not contain the
+      private columns at all — a stray `select *` has nothing to leak.
+- [x] Address reveal and sale expiry are decided in SQL, so a caller cannot get the timing wrong.
+- [x] Business rules as triggers, binding even on the service role: max three active providers per
+      request, a provider cannot approve or publish itself, cannot sponsor a category it does not
+      work in, five-slot cap, review eligibility, Plano-only ZIP validation.
+- [x] Transactional migration runner that refuses edits to already-applied files.
+- [x] Seed script importing the canonical TypeScript reference data, so there is one source of
+      truth rather than a SQL copy that drifts.
+
+### Two security holes the tests found
+
+Both were in code that looked correct and was covered by no failing test until these were written.
+
+1. **Profile role escalation.** RLS grants a user `UPDATE` on their own profile row so they can edit
+   a display name; Postgres RLS has no column-level `WITH CHECK`, so
+   `update profiles set role = 'admin' where id = auth.uid()` was permitted — and `role` is what
+   every `is_admin()` policy trusts. Fixed by trigger in `0005`.
+2. **A privilege check that disabled every guard.** Each guard trigger opened with
+   `if is_admin() or is_privileged_connection()`, and that helper tested `current_user`. Inside a
+   `SECURITY DEFINER` function `current_user` is the function owner, so it returned true for
+   anonymous visitors and ordinary users alike, and every guard — including the fix above —
+   returned early without checking anything. Confirmed with a probe, then fixed in `0006` by judging
+   callers on the JWT role claim and `session_user`, and dropping `SECURITY DEFINER` from the guards
+   entirely.
+
+### Authentication
+
+- [x] `proxy.ts` (Next.js 16's replacement for `middleware.ts`) refreshes the Supabase session and
+      makes an optimistic redirect away from `/dashboard`. It is explicitly not the boundary.
+- [x] `lib/auth/session.ts` — the data access layer. `getCurrentUser` is `cache()`-wrapped,
+      revalidates the token with the auth server rather than trusting the cookie, and treats a
+      suspended account as signed out.
+- [x] Sign-in and sign-up with Zod validation on both sides, generic credential errors that do not
+      reveal whether an account exists, and accessible inline error wiring.
+- [x] Safe redirect allowlist for `?next=` — only single-slash site-relative paths survive.
+- [x] Sign-out as a form POST, not a GET link.
+- [x] Role-aware `/dashboard` routing and thirteen role-gated pages.
+
+### The public site now reads from the database
+
+Milestone 1 rendered providers and garage sales from in-repo fixtures while the same records also
+sat in the database. That second source of truth is gone: the fixtures are deleted, demo content
+lives in the database labelled `is_demo`, and the public pages read `public_provider_directory` and
+`public_garage_sale_listings`.
+
+Reference data (categories, plans, the Plano locality) deliberately stays canonical in TypeScript —
+it is configuration, needed at build time — and an integration test asserts the database agrees, so
+the two cannot drift quietly.
+
+Public pages read through a cookie-free client, so they stay statically rendered; only the
+dashboards are dynamic.
+
+### Verification
+
+| Check                  | Result                                    |
+| ---------------------- | ----------------------------------------- |
+| `npm run format:check` | Pass                                      |
+| `npm run lint`         | Pass, 0 problems                          |
+| `npm run typecheck`    | Pass                                      |
+| `npm test`             | Pass — 90 tests (45 unit, 45 integration) |
+| `npm run build`        | Pass — 53 routes                          |
+
+Checked in a browser: anonymous `/dashboard` redirects to sign-in; the demo admin signs in and lands
+on the admin dashboard; the demo homeowner lands on theirs and is bounced back from both
+`/dashboard/admin` and `/dashboard/provider/leads`; category pages render database-backed sponsored
+and organic listings with no console errors.
+
+## Next up — Milestone 3: the service-request workflow
+
+This is the vertical slice the spec asks for (§30): public category page → homeowner request →
+admin approval → assignment to an approved provider → provider lead view.
+
+1. Multi-step request form with Zod validation on both sides and optional photos.
+2. Email verification via a time-limited token, logged locally while Resend is unconfigured.
+3. Admin moderation queue with a deterministic eligibility list.
+4. Assignment capped at three, with the reason recorded.
+5. Provider lead dashboard showing assigned leads only.
+6. Homeowner request dashboard.
 
 ## Known limitations and blockers
 
-- **No database, no authentication, no payments, no email.** Milestones 2, 3 and 6.
 - **Nothing can be submitted.** `/request-service`, `/providers/apply`, `/garage-sales/post`,
-  `/report` and `/contact` are explicit placeholders, not working forms.
-- **Legal pages are unreviewed drafts** and carry a visible banner saying so. They must be
-  replaced by a qualified Texas attorney before launch (spec §29).
-- **No credentials are configured** for Supabase, Stripe, Resend or Mapbox. The app runs without
-  them; `docs/INTEGRATIONS.md` records what each absence changes.
-- **Playwright browsers are not installed** in this environment. Run `npx playwright install`
-  before `npm run test:e2e`. No end-to-end specs are written yet — they need real workflows first.
-- **No automated accessibility check yet.** Manual keyboard and accessibility-tree review has been
-  done; an axe-based check should be added in Milestone 7.
+  `/report` and `/contact` are explicit placeholders, not working forms. Milestones 3-7.
+- **No email.** Resend is unconfigured, so verification links have nowhere to go yet. The adapter
+  will log them locally so flows can be completed without an email account.
+- **No payments.** Stripe is unconfigured; `/advertise` shows plans with checkout disabled.
+- **Legal pages are unreviewed drafts** and carry a visible banner saying so.
+- **Password reset is not built.** Sign-in has no "forgot password" flow yet.
+- **Storage uploads are not wired up.** The buckets and their policies exist and are tested; no UI
+  writes to them yet.
+- **No end-to-end tests.** Playwright is installed but no specs are written — they need real
+  workflows first. `npx playwright install` is required before `npm run test:e2e`.
+- **No automated accessibility check.** Manual keyboard and accessibility-tree review has been done;
+  an axe-based check should land in Milestone 7.
+- **`NEXT_PUBLIC_DEMO_MODE=false` is untested.** It should hide the demo banner and leave honest
+  empty states; worth verifying before launch.
 - **The neighbourhood list is a working set**, not an authoritative list of Plano neighbourhoods.
-  It is configuration (`lib/config/locality.ts`) and should be reviewed before launch.
-
----
 
 ## Documentation deliverables (spec §28)
 
@@ -192,9 +268,9 @@ Planned scope:
 | `IMPLEMENTATION_STATUS.md`     | ✅ This file    |
 | `.env.example`                 | ✅ Written      |
 | `docs/INTEGRATIONS.md`         | ✅ Written      |
-| `docs/PRIVACY_MODEL.md`        | ⬜ Milestone 2  |
-| `docs/AUTHORIZATION_MATRIX.md` | ⬜ Milestone 2  |
+| `docs/PRIVACY_MODEL.md`        | ✅ Written      |
+| `docs/AUTHORIZATION_MATRIX.md` | ✅ Written      |
 | `docs/ADMIN_GUIDE.md`          | ⬜ Milestone 4  |
 | `docs/LAUNCH_CHECKLIST.md`     | ⬜ Milestone 7  |
-| Database migrations            | ⬜ Milestone 2  |
-| Seed script                    | ⬜ Milestone 2  |
+| Database migrations            | ✅ Seven applied |
+| Seed script                    | ✅ Written      |
