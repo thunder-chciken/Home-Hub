@@ -6,7 +6,7 @@ import { PolicyPage } from "@/components/ui/policy-page";
 export const metadata: Metadata = {
   title: "Garage Sale Rules",
   description:
-    "What you can post, how address reveal works, and when a Plano garage-sale listing expires.",
+    "What you can post, how address reveal works, and when a garage-sale listing expires.",
   alternates: { canonical: "/garage-sale-rules" },
 };
 
@@ -20,7 +20,7 @@ export default function GarageSaleRulesPage() {
     >
       <h2>Who can post</h2>
       <ul>
-        <li>The sale must be at a residential address in Plano, Texas.</li>
+        <li>The sale must be at a residential address in Texas or Oklahoma.</li>
         <li>You must verify your email address before a listing is published.</li>
         <li>
           Post your own sale, or one you have permission to post. Do not post someone else&rsquo;s
@@ -88,7 +88,10 @@ export default function GarageSaleRulesPage() {
         <li>Keep cash on you rather than in a box on a table.</li>
         <li>Do not let buyers into your home. Bring items out to them.</li>
         <li>Have someone with you if you can, especially at the start and end of the day.</li>
-        <li>Check current City of Plano rules on signage and permits before you put signs out.</li>
+        <li>
+          Signage and permit rules are set by your city and vary a great deal. Check yours before
+          you put signs out.
+        </li>
       </ul>
 
       <h2>Reporting</h2>
@@ -97,7 +100,7 @@ export default function GarageSaleRulesPage() {
         <Link href="/report" className="text-accent underline underline-offset-2">
           report it
         </Link>
-        . If you believe a crime has been committed, contact the Plano Police Department.
+        . If you believe a crime has been committed, contact your local police department.
       </p>
     </PolicyPage>
   );

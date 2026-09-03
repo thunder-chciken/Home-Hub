@@ -126,7 +126,8 @@ function LeadCard({ lead }: { lead: Awaited<ReturnType<typeof listProviderLeads>
               <dt className="sr-only">Address</dt>
               <MapPin aria-hidden="true" className="text-ink-muted mt-0.5 size-4 shrink-0" />
               <dd className="text-ink">
-                {lead.addressLine1 ? `${lead.addressLine1}, ` : ""}Plano, TX {lead.zipCode}
+                {lead.addressLine1 ? `${lead.addressLine1}, ` : ""}
+                {lead.marketName} {lead.zipCode}
                 {lead.neighborhood ? ` · ${lead.neighborhood}` : ""}
               </dd>
             </div>

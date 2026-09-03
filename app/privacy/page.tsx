@@ -5,8 +5,7 @@ import { PolicyPage } from "@/components/ui/policy-page";
 
 export const metadata: Metadata = {
   title: "Privacy Policy (Draft)",
-  description:
-    "Draft privacy policy: what Plano Home Hub collects, who can see it, and how long it is kept.",
+  description: "Draft privacy policy: what we collect, who can see it, and how long it is kept.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -34,7 +33,7 @@ export default function PrivacyPage() {
       <p>From homeowners submitting a service request:</p>
       <ul>
         <li>The category, description and photos of the job.</li>
-        <li>Your Plano address or ZIP code, and optionally your neighbourhood.</li>
+        <li>Your address, ZIP code and the metro you are in, and optionally your neighbourhood.</li>
         <li>Your name, email address, phone number and preferred contact method.</li>
         <li>Your preferred timing and how urgent the job is.</li>
         <li>

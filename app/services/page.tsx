@@ -11,9 +11,9 @@ import { getActiveCategories } from "@/lib/data/categories";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Home Services in Plano, TX",
+  title: "Home Services in Texas & Oklahoma",
   description:
-    "Browse the ten home-service categories covered in Plano, Texas. Describe your job once and we'll connect you with up to three relevant local providers.",
+    "Browse the ten home-service categories we cover across Texas and Oklahoma. Describe your job once and we'll connect you with up to three relevant local providers.",
   alternates: { canonical: "/services" },
 };
 
@@ -39,9 +39,9 @@ export default async function ServicesPage(props: PageProps<"/services">) {
   return (
     <>
       <PageHeader
-        title="Home services in Plano"
+        title="Home services"
         trail={[{ href: "/services", label: "Services" }]}
-        description="Ten categories, all serving Plano, Texas. Pick the one that fits your job — you can describe the details in the request itself."
+        description="Ten categories, across Texas and Oklahoma. Pick the one that fits your job — you can describe the details in the request itself."
       />
 
       <Container width="wide" className="py-12 lg:py-16">

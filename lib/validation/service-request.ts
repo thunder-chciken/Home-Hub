@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { activeLocality, normalizeZip } from "@/lib/config/locality";
+import { COVERAGE_LABEL, normalizeZip, zipState } from "@/lib/config/geography";
 
 /**
  * Service-request validation (spec §9.1).
@@ -39,29 +39,31 @@ export const CONTACT_METHOD_OPTIONS = [
  * version string, so we can always say what was actually agreed rather than
  * what the current page happens to say (spec §9.1).
  */
-export const SHARE_CONSENT_VERSION = "2026-09-03";
+// Bumped for the statewide launch: the wording changed, so the version must
+// too, or a stored consent record would point at text nobody agreed to.
+export const SHARE_CONSENT_VERSION = "2026-09-03-r2";
 export const SHARE_CONSENT_TEXT =
-  "I agree that Plano Home Hub may share this request — including my address and contact details — with up to three relevant local providers so they can contact me about this job.";
+  "I agree that my request — including my address and contact details — may be shared with up to three relevant providers serving my area so they can contact me about this job.";
 
 export const MARKETING_CONSENT_TEXT =
-  "Send me occasional email about Plano Home Hub. Optional, and separate from messages about this request.";
+  "Send me occasional email. Optional, and separate from messages about this request.";
 
-const planoZip = z
+const serviceableZip = z
   .string()
   .trim()
-  .min(1, "Enter your Plano ZIP code")
+  .min(1, "Enter your ZIP code")
   .transform((value, ctx) => {
     const zip = normalizeZip(value);
     if (!zip) {
       ctx.addIssue({ code: "custom", message: "Enter a 5-digit ZIP code" });
       return z.NEVER;
     }
-    if (!activeLocality.residentialZipCodes.includes(zip)) {
+    if (!zipState(zip)) {
       ctx.addIssue({
         code: "custom",
-        // Naming the market is more useful than "invalid": we only serve one
-        // city, and saying so up front saves the person a wasted submission.
-        message: `We only cover ${activeLocality.city}, ${activeLocality.stateAbbr} right now. ${zip} is outside the ZIP codes we serve.`,
+        // Naming the coverage area beats "invalid": someone in Kansas deserves
+        // to know why, not just that.
+        message: `We cover ${COVERAGE_LABEL}. ${zip} looks like it is outside both.`,
       });
       return z.NEVER;
     }
@@ -86,7 +88,11 @@ export const jobDetailsSchema = z.object({
 /** Step 2 — where and when. */
 export const locationSchema = z.object({
   addressLine1: z.string().trim().max(200).optional().or(z.literal("")),
-  zipCode: planoZip,
+  /** The metro or city this job is in. Chosen explicitly, not inferred. */
+  marketId: z.uuid("Choose the city or metro you are in"),
+  zipCode: serviceableZip,
+  // Free text now: neighbourhood names do not generalise across 37 markets, so
+  // this is a hint for the provider rather than a filter.
   neighborhood: z.string().trim().max(120).optional().or(z.literal("")),
   urgency: z.enum(["flexible", "soon", "urgent"]),
   preferredDate: z
@@ -132,7 +138,7 @@ export type ServiceRequestInput = z.infer<typeof serviceRequestSchema>;
 /** The per-step field lists, so the form can validate one step at a time. */
 export const STEP_FIELDS = {
   1: ["categorySlug", "title", "description"],
-  2: ["zipCode", "addressLine1", "neighborhood", "urgency", "preferredDate"],
+  2: ["marketId", "zipCode", "addressLine1", "neighborhood", "urgency", "preferredDate"],
   3: ["contactName", "contactEmail", "contactPhone", "preferredContact", "shareConsent", "website"],
 } as const satisfies Record<number, readonly string[]>;
 

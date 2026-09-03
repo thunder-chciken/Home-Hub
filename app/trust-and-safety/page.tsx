@@ -10,7 +10,7 @@ import { Section } from "@/components/ui/section";
 export const metadata: Metadata = {
   title: "Trust and Safety",
   description:
-    "Exactly what our provider credential labels mean, what we do not check, and how to hire safely in Plano.",
+    "Exactly what our provider credential labels mean, what we do not check, and how to hire safely.",
   alternates: { canonical: "/trust-and-safety" },
 };
 
@@ -144,7 +144,7 @@ export default function TrustAndSafetyPage() {
           <Link href="/report" className="text-accent underline underline-offset-2">
             Report it here
           </Link>
-          . If you believe a crime has been committed, contact the Plano Police Department — we are
+          . If you believe a crime has been committed, contact your local police department — we are
           not an emergency service and we cannot act on your behalf.
         </p>
       </Container>

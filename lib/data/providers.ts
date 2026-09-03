@@ -4,7 +4,7 @@ import { cache } from "react";
 
 import { createSupabasePublicClient } from "@/lib/db/public";
 import { features } from "@/lib/env/server";
-import type { CredentialSummary, ProviderSummary } from "@/lib/types";
+import type { CredentialSummary, MarketRef, ProviderSummary } from "@/lib/types";
 
 /**
  * Provider directory reads.
@@ -38,8 +38,8 @@ type DirectoryRow = {
   financing_available: boolean;
   is_demo: boolean;
   category_slugs: string[] | null;
+  markets: MarketRef[] | null;
   service_area_zips: string[] | null;
-  neighborhoods: string[] | null;
   credentials: { type: string; label: string; reviewedThrough: string | null }[] | null;
   rating_average: number | string | null;
   rating_count: number | null;
@@ -56,8 +56,8 @@ function toProvider(row: DirectoryRow): ProviderSummary {
     tagline: row.tagline,
     description: row.description,
     categorySlugs: row.category_slugs ?? [],
+    markets: row.markets ?? [],
     serviceAreaZips: row.service_area_zips ?? [],
-    neighborhoods: row.neighborhoods ?? [],
     yearsInBusiness: row.years_in_business,
     emergencyAvailable: row.emergency_available,
     financingAvailable: row.financing_available,
@@ -100,8 +100,8 @@ function organicOrder(a: ProviderSummary, b: ProviderSummary): number {
 
 export type ProviderFilters = {
   categorySlug?: string;
-  zip?: string;
-  neighborhood?: string;
+  /** Market slug — the area filter now that coverage spans two states. */
+  marketSlug?: string;
   emergencyOnly?: boolean;
   financingOnly?: boolean;
 };
@@ -114,8 +114,10 @@ export async function listProviders(filters: ProviderFilters = {}): Promise<Prov
       if (filters.categorySlug && !provider.categorySlugs.includes(filters.categorySlug)) {
         return false;
       }
-      if (filters.zip && !provider.serviceAreaZips.includes(filters.zip)) return false;
-      if (filters.neighborhood && !provider.neighborhoods.includes(filters.neighborhood)) {
+      if (
+        filters.marketSlug &&
+        !provider.markets.some((market) => market.slug === filters.marketSlug)
+      ) {
         return false;
       }
       if (filters.emergencyOnly && !provider.emergencyAvailable) return false;

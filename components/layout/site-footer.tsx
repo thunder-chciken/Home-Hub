@@ -14,7 +14,7 @@ export function SiteFooter() {
           <div className="max-w-xs">
             <BrandMark inverse />
             <p className="mt-4 text-sm leading-relaxed">
-              A connection service for {siteConfig.market.label}. We introduce homeowners to local
+              A connection service for {siteConfig.coverage.label}. We introduce homeowners to local
               home-service businesses — we do not perform the work or guarantee its outcome.
             </p>
           </div>
@@ -57,7 +57,7 @@ export function SiteFooter() {
             .
           </p>
           <p className="mt-4">
-            &copy; {year} {siteConfig.name}. Serving {siteConfig.market.label}.
+            &copy; {year} {siteConfig.name}. Serving {siteConfig.coverage.label}.
           </p>
         </div>
       </Container>

@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { activeLocality } from "@/lib/config/locality";
 import { getActiveCategories } from "@/lib/data/categories";
+import { listMarketsByState } from "@/lib/data/markets";
 import type { ProviderFilters } from "@/lib/data/providers";
 
 const selectClass =
@@ -14,8 +14,12 @@ const selectClass =
  * No client JavaScript: the form submits to the same route with query
  * parameters, which keeps it operable without JS, shareable as a URL, and
  * server-rendered. `aria-controls` ties it to the results region.
+ *
+ * The area filter is a market, not a ZIP code. Across two states a ZIP picker
+ * would be ~3,300 options; a metro is also what someone actually knows about
+ * themselves — people say "I'm in Tulsa", not "I'm in 74103".
  */
-export function ProviderFiltersForm({
+export async function ProviderFiltersForm({
   filters,
   resultsId,
 }: {
@@ -23,6 +27,7 @@ export function ProviderFiltersForm({
   resultsId: string;
 }) {
   const categories = getActiveCategories();
+  const marketGroups = await listMarketsByState();
   const hasFilters = Object.values(filters).some(Boolean);
 
   return (
@@ -55,39 +60,26 @@ export function ProviderFiltersForm({
         </div>
 
         <div>
-          <label htmlFor="filter-zip" className="text-ink-strong text-sm font-medium">
-            Plano ZIP served
+          <label htmlFor="filter-market" className="text-ink-strong text-sm font-medium">
+            Area served
           </label>
           <select
-            id="filter-zip"
-            name="zip"
-            defaultValue={filters.zip ?? ""}
+            id="filter-market"
+            name="market"
+            defaultValue={filters.marketSlug ?? ""}
             className={selectClass}
           >
-            <option value="">Any Plano ZIP</option>
-            {activeLocality.residentialZipCodes.map((zip) => (
-              <option key={zip} value={zip}>
-                {zip}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="filter-neighborhood" className="text-ink-strong text-sm font-medium">
-            Neighbourhood served
-          </label>
-          <select
-            id="filter-neighborhood"
-            name="neighborhood"
-            defaultValue={filters.neighborhood ?? ""}
-            className={selectClass}
-          >
-            <option value="">Any neighbourhood</option>
-            {activeLocality.neighborhoods.map((neighborhood) => (
-              <option key={neighborhood} value={neighborhood}>
-                {neighborhood}
-              </option>
+            <option value="">Anywhere we cover</option>
+            {/* Grouped by state: a flat list of 37 markets across two states is
+                hard to scan, and the state is the first thing people look for. */}
+            {marketGroups.map((group) => (
+              <optgroup key={group.code} label={group.name}>
+                {group.markets.map((market) => (
+                  <option key={market.slug} value={market.slug}>
+                    {market.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>

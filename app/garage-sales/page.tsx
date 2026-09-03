@@ -13,9 +13,9 @@ import { features } from "@/lib/env/server";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Garage Sales in Plano, TX",
+  title: "Garage Sales in Texas & Oklahoma",
   description:
-    "Browse upcoming garage sales across Plano, Texas. Filter by weekend, date, neighbourhood and item category.",
+    "Browse upcoming garage sales near you across Texas and Oklahoma. Filter by area, weekend, date and item category.",
   alternates: { canonical: "/garage-sales" },
 };
 
@@ -31,6 +31,7 @@ export default async function GarageSalesPage(props: PageProps<"/garage-sales">)
   const filters: GarageSaleFilters = {
     thisWeekendOnly: readString(params.weekend) === "1",
     date: readString(params.date),
+    marketSlug: readString(params.market),
     neighborhood: readString(params.neighborhood),
     itemCategory: readString(params.items),
   };
@@ -40,9 +41,9 @@ export default async function GarageSalesPage(props: PageProps<"/garage-sales">)
   return (
     <>
       <PageHeader
-        title="Garage sales in Plano"
+        title="Garage sales"
         trail={[{ href: "/garage-sales", label: "Garage sales" }]}
-        description="Sales posted by Plano residents and reviewed before they appear. Listings disappear automatically once the sale ends."
+        description="Sales posted by neighbours and reviewed before they appear. Listings disappear automatically once the sale ends."
         actions={
           <Link href="/garage-sales/post" className={cn(buttonVariants({ size: "lg" }))}>
             Post your sale

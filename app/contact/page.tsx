@@ -10,7 +10,7 @@ import { siteConfig } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "How to reach Plano Home Hub about a listing, a request, an advert or a report.",
+  description: "How to reach us about a listing, a request, an advert or a report.",
   alternates: { canonical: "/contact" },
 };
 

@@ -54,6 +54,7 @@ export async function submitServiceRequest(
     title: formData.get("title"),
     description: formData.get("description"),
     addressLine1: formData.get("addressLine1") ?? "",
+    marketId: formData.get("marketId"),
     zipCode: formData.get("zipCode"),
     neighborhood: formData.get("neighborhood") ?? "",
     urgency: formData.get("urgency"),
@@ -127,6 +128,7 @@ export async function submitServiceRequest(
       title: input.title,
       description: input.description,
       address_line1: input.addressLine1 || null,
+      market_id: input.marketId,
       zip_code: input.zipCode,
       neighborhood: input.neighborhood || null,
       preferred_date: input.preferredDate || null,
@@ -148,12 +150,12 @@ export async function submitServiceRequest(
     .single();
 
   if (error) {
-    // The ZIP trigger is the likely culprit and deserves a useful message.
-    if (/service area/i.test(error.message)) {
+    // The location trigger is the likely culprit and deserves a useful message.
+    if (/service area|states we serve|location is in/i.test(error.message)) {
       return {
         error: null,
         fieldErrors: {
-          zipCode: [`We only cover ${siteConfig.market.label} right now.`],
+          zipCode: [`We cover ${siteConfig.coverage.label}.`],
         },
       };
     }

@@ -7,11 +7,12 @@
  *
  * Two kinds of data live here and they are not the same thing:
  *
- *   Reference data — the Plano locality and its ZIP codes, the ten service
- *   categories, the garage-sale item categories, the plans. This is real
- *   product configuration. It is always seeded, and it is imported from the
- *   TypeScript modules that already define it, so there is exactly one source
- *   of truth rather than a SQL copy that drifts.
+ *   Reference data — the ten service categories, the garage-sale item
+ *   categories, the plans. This is real product configuration. It is always
+ *   seeded, and it is imported from the TypeScript modules that already define
+ *   it, so there is exactly one source of truth rather than a SQL copy that
+ *   drifts. States and markets are seeded by migration 0008 instead, because
+ *   the schema depends on them structurally.
  *
  *   Demo content — fictional providers, a sponsored placement, garage sales,
  *   and three local accounts. Only written with `--demo`, always labelled as
@@ -31,10 +32,9 @@ import pg from "pg";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 dotenv.config({ path: path.join(root, ".env.local"), quiet: true });
 
-const { PLANO } = await import("../lib/config/locality");
 const { serviceCategories } = await import("../lib/data/categories");
 const { plans } = await import("../lib/data/plans");
-const { garageSaleItemCategories } = await import("../lib/data/garage-sales");
+const { garageSaleItemCategories } = await import("../lib/config/garage-sale-categories");
 
 const withDemo = process.argv.includes("--demo");
 
@@ -61,50 +61,17 @@ await db.connect();
 
 try {
   // ---------------------------------------------------------------------------
-  // Locality (spec §14)
+  // Geography
+  //
+  // States and markets are seeded by migration 0008 rather than here: they are
+  // structural (foreign keys point at them, and the location trigger reads
+  // them), so they must exist the moment the schema does.
   // ---------------------------------------------------------------------------
-  const { rows: localityRows } = await db.query(
-    `insert into public.localities (city, state, state_abbr, time_zone, is_active)
-     values ($1, $2, $3, $4, true)
-     on conflict (city, state) do update
-       set state_abbr = excluded.state_abbr,
-           time_zone  = excluded.time_zone,
-           is_active  = true
-     returning id`,
-    [PLANO.city, PLANO.state, PLANO.stateAbbr, PLANO.timeZone],
+  const { rows: marketRows } = await db.query(
+    "select count(*)::int as n, count(*) filter (where is_catch_all)::int as catch_all from public.markets where is_active",
   );
-  const localityId = localityRows[0]!.id as string;
-
-  for (const zip of PLANO.residentialZipCodes) {
-    await db.query(
-      `insert into public.locality_zip_codes (locality_id, zip_code, is_residential)
-       values ($1, $2, true)
-       on conflict (locality_id, zip_code) do update set is_residential = true`,
-      [localityId, zip],
-    );
-  }
-  for (const zip of PLANO.poBoxZipCodes) {
-    await db.query(
-      `insert into public.locality_zip_codes (locality_id, zip_code, is_residential)
-       values ($1, $2, false)
-       on conflict (locality_id, zip_code) do update set is_residential = false`,
-      [localityId, zip],
-    );
-  }
-  for (const [index, name] of PLANO.neighborhoods.entries()) {
-    await db.query(
-      `insert into public.locality_neighborhoods (locality_id, name, display_order, is_active)
-       values ($1, $2, $3, true)
-       on conflict (locality_id, name) do update
-         set display_order = excluded.display_order, is_active = true`,
-      [localityId, name, index],
-    );
-  }
   console.log(
-    `✓ Locality: ${PLANO.city}, ${PLANO.stateAbbr} — ` +
-      `${PLANO.residentialZipCodes.length} residential ZIPs, ` +
-      `${PLANO.poBoxZipCodes.length} PO-box ZIPs, ` +
-      `${PLANO.neighborhoods.length} neighbourhoods`,
+    `✓ Markets: ${marketRows[0]!.n} active (${marketRows[0]!.catch_all} statewide catch-alls)`,
   );
 
   // ---------------------------------------------------------------------------
@@ -278,20 +245,14 @@ async function seedDemo(db: pg.Client) {
         "This is seeded demo content, not a real company. It exists so the directory, category pages and profile layout can be reviewed before real providers apply.",
       categories: ["air-conditioning-heating", "electrical"],
       zips: ["75023", "75024", "75025", "75074", "75075", "75093", "75094"],
-      neighborhoods: [
-        "West Plano",
-        "Legacy West",
-        "Willow Bend",
-        "Deerfield",
-        "Prestonwood",
-        "Downtown Plano",
-        "East Plano",
-      ],
       years: 12,
       emergency: true,
       financing: true,
       phone: "(972) 555-0142",
       website: "https://example.com",
+      // Two metros, in two states: enough for the market filter to mean
+      // something in a demo.
+      markets: ["dallas-fort-worth", "oklahoma-city"],
       credentials: [
         {
           type: "insurance",
@@ -316,12 +277,12 @@ async function seedDemo(db: pg.Client) {
         "This is seeded demo content, not a real company. It exercises multi-category listings, service-area filtering and the credential display rules.",
       categories: ["roofing", "painting", "handyman-remodeling"],
       zips: ["75023", "75074", "75075", "75094"],
-      neighborhoods: ["East Plano", "Downtown Plano", "Los Rios", "Ridgeview"],
       years: 6,
       emergency: false,
       financing: false,
       phone: "(972) 555-0177",
       website: null,
+      markets: ["dallas-fort-worth", "houston"],
       credentials: [
         {
           type: "insurance",
@@ -340,12 +301,12 @@ async function seedDemo(db: pg.Client) {
         "This is seeded demo content, not a real company. It exercises the free-listing presentation: one category, no credentials on file, no paid placement.",
       categories: ["lawn-care-landscaping"],
       zips: ["75024", "75025", "75093"],
-      neighborhoods: ["Deerfield", "Prestonwood", "Willow Bend"],
       years: 3,
       emergency: false,
       financing: false,
       phone: null,
       website: null,
+      markets: ["dallas-fort-worth"],
       credentials: [],
       member: false,
     },
@@ -400,12 +361,21 @@ async function seedDemo(db: pg.Client) {
       );
     }
 
-    for (const [index, zip] of provider.zips.entries()) {
+    for (const zip of provider.zips) {
       await db.query(
-        `insert into public.provider_service_areas (provider_id, zip_code, neighborhood)
-         values ($1, $2, $3)
-         on conflict (provider_id, zip_code) do update set neighborhood = excluded.neighborhood`,
-        [providerId, zip, provider.neighborhoods[index] ?? null],
+        `insert into public.provider_service_areas (provider_id, zip_code)
+         values ($1, $2) on conflict (provider_id, zip_code) do nothing`,
+        [providerId, zip],
+      );
+    }
+
+    // Market membership is what matching reads.
+    for (const marketSlug of provider.markets) {
+      await db.query(
+        `insert into public.provider_markets (provider_id, market_id)
+         select $1, m.id from public.markets m where m.slug = $2
+         on conflict (provider_id, market_id) do nothing`,
+        [providerId, marketSlug],
       );
     }
 
@@ -445,8 +415,8 @@ async function seedDemo(db: pg.Client) {
   // ---------------------------------------------------------------------------
   await db.query(
     `insert into public.sponsored_placements
-       (provider_id, category_id, display_order, status, created_by)
-     select $1, c.id, 1, 'active', $3
+       (provider_id, category_id, market_id, display_order, status, created_by)
+     select $1, c.id, (select id from public.markets where slug = 'dallas-fort-worth'), 1, 'active', $3
        from public.service_categories c
       where c.slug = $2
         and not exists (
@@ -455,7 +425,9 @@ async function seedDemo(db: pg.Client) {
         )`,
     [providerIds.get("demo-provider-north-plano-mechanical"), "air-conditioning-heating", adminId],
   );
-  console.log("✓ Demo sponsored placement: 1 (Air Conditioning & Heating, slot 1)");
+  console.log(
+    "✓ Demo sponsored placement: 1 (Air Conditioning & Heating, Dallas–Fort Worth, slot 1)",
+  );
 
   // ---------------------------------------------------------------------------
   // Demo garage sales — placeholder addresses, never a resident's
@@ -475,7 +447,7 @@ async function seedDemo(db: pg.Client) {
       title: "Demo Listing — Not a Real Sale (Multi-Family)",
       description:
         "Seeded demo content used to build the garage-sale pages. No real sale is taking place and no resident address is represented.",
-      neighborhood: "Downtown Plano",
+      neighborhood: "Downtown",
       zip: "75074",
       start: upcoming(6, 8),
       hours: 6,
@@ -506,11 +478,13 @@ async function seedDemo(db: pg.Client) {
 
     const { rows } = await db.query(
       `insert into public.garage_sales
-         (owner_id, slug, title, description, address_line1, zip_code, neighborhood,
+         (owner_id, slug, title, description, address_line1, zip_code, neighborhood, market_id,
           exact_latitude, exact_longitude, public_latitude, public_longitude,
           start_at, end_at, address_reveal_at, payment_methods_json, access_notes,
           status, published_at, moderated_by, is_demo)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'published',now(),$17,true)
+       values ($1,$2,$3,$4,$5,$6,$7,
+               (select id from public.markets where slug = 'dallas-fort-worth'),
+               $8,$9,$10,$11,$12,$13,$14,$15,$16,'published',now(),$17,true)
        on conflict (slug) do update set
          title             = excluded.title,
          description       = excluded.description,
@@ -528,7 +502,7 @@ async function seedDemo(db: pg.Client) {
         "1 Placeholder Way (demo address — not a real location)",
         sale.zip,
         sale.neighborhood,
-        // Deliberately imprecise coordinates near central Plano. The exact pair
+        // Deliberately imprecise coordinates. The exact pair
         // is what the reveal gate protects, so demo data must not carry a real
         // residential position even before reveal time.
         33.0198,

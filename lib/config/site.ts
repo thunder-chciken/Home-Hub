@@ -1,3 +1,4 @@
+import { ACTIVE_STATES, COVERAGE_LABEL, COVERAGE_SHORT } from "@/lib/config/geography";
 import { clientEnv } from "@/lib/env/client";
 
 /**
@@ -7,19 +8,24 @@ import { clientEnv } from "@/lib/env/client";
  * verified" or comparable unsupported claims anywhere in this file.
  */
 export const siteConfig = {
+  /**
+   * The product name comes from configuration, not from a literal in a
+   * component. Renaming is `NEXT_PUBLIC_APP_NAME` plus a redeploy — which
+   * mattered when the product went from one city to two states.
+   */
   name: clientEnv.NEXT_PUBLIC_APP_NAME,
   url: clientEnv.NEXT_PUBLIC_APP_URL,
-  market: {
-    city: "Plano",
-    state: "Texas",
-    stateAbbr: "TX",
-    label: "Plano, Texas",
+  coverage: {
+    label: COVERAGE_LABEL,
+    short: COVERAGE_SHORT,
+    states: ACTIVE_STATES,
+    /** Both states are Central; kept here so a future market need not be. */
     timeZone: "America/Chicago",
   },
-  tagline: "Plano's Local Home-Service Connection",
+  tagline: "Home services across Texas and Oklahoma",
   description:
-    "Tell us what your Plano home needs and we'll connect you with up to three relevant local providers. Plus neighbourhood garage sales, all in one place.",
-  contactEmail: "hello@planohomehub.example",
+    "Tell us what your home needs and we'll connect you with up to three relevant providers serving your area. Plus neighbourhood garage sales, all in one place.",
+  contactEmail: "hello@example.com",
 } as const;
 
 export type NavItem = {

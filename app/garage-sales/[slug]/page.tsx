@@ -32,7 +32,7 @@ export async function generateMetadata(
 
   return {
     title: `${sale.title} — ${sale.neighborhood}`,
-    description: `Garage sale in ${sale.neighborhood}, Plano on ${formatInMarketTimezone(sale.startAt, { weekday: "long", month: "long", day: "numeric" })}.`,
+    description: `Garage sale in ${sale.marketName} on ${formatInMarketTimezone(sale.startAt, { weekday: "long", month: "long", day: "numeric" })}.`,
     alternates: { canonical: `/garage-sales/${sale.slug}` },
     robots: sale.isDemo ? { index: false, follow: false } : undefined,
   };
@@ -163,7 +163,9 @@ export default async function GarageSaleDetailPage(props: PageProps<"/garage-sal
                     <MapPin aria-hidden="true" className="text-ink-muted mt-0.5 size-4 shrink-0" />
                     <p className="text-ink leading-relaxed">
                       {sale.approximateArea}
-                      <span className="text-ink-muted mt-1 block">Plano, TX {sale.zipCode}</span>
+                      <span className="text-ink-muted mt-1 block">
+                        {sale.marketName} {sale.zipCode}
+                      </span>
                     </p>
                   </div>
                 ) : (
@@ -175,7 +177,9 @@ export default async function GarageSaleDetailPage(props: PageProps<"/garage-sal
                       />
                       <p className="text-ink leading-relaxed">
                         {sale.approximateArea}
-                        <span className="text-ink-muted mt-1 block">Plano, TX {sale.zipCode}</span>
+                        <span className="text-ink-muted mt-1 block">
+                          {sale.marketName} {sale.zipCode}
+                        </span>
                       </p>
                     </div>
                     <p className="border-line text-ink-muted mt-4 flex items-start gap-2 border-t pt-4 text-sm leading-relaxed">

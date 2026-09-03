@@ -44,11 +44,14 @@ export function ProviderCard({
 
         <dl className="text-ink-muted mt-4 space-y-1.5 text-sm">
           <div className="flex items-center gap-2">
-            <dt className="sr-only">Service area</dt>
+            <dt className="sr-only">Areas served</dt>
             <MapPin aria-hidden="true" className="size-4 shrink-0" />
             <dd>
-              Serves {provider.serviceAreaZips.length} Plano ZIP
-              {provider.serviceAreaZips.length === 1 ? "" : "s"}
+              {provider.markets.length === 0
+                ? "Service area not stated"
+                : provider.markets.length <= 2
+                  ? `Serves ${provider.markets.map((market) => market.name).join(" and ")}`
+                  : `Serves ${provider.markets[0]!.name} and ${provider.markets.length - 1} other areas`}
             </dd>
           </div>
           <div className="flex items-center gap-2">

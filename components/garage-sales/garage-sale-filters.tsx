@@ -1,20 +1,22 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { activeLocality } from "@/lib/config/locality";
-import { garageSaleItemCategories, type GarageSaleFilters } from "@/lib/data/garage-sales";
+import { garageSaleItemCategories } from "@/lib/config/garage-sale-categories";
+import type { GarageSaleFilters } from "@/lib/data/garage-sales";
+import { listMarketsByState } from "@/lib/data/markets";
 
 const fieldClass =
   "border-line-strong bg-surface text-ink rounded-control mt-1.5 min-h-11 w-full border px-3 py-2 text-base";
 
 /** Garage-sale browsing filters (spec §9.4), as a JavaScript-free GET form. */
-export function GarageSaleFiltersForm({
+export async function GarageSaleFiltersForm({
   filters,
   resultsId,
 }: {
   filters: GarageSaleFilters;
   resultsId: string;
 }) {
+  const marketGroups = await listMarketsByState();
   const hasFilters = Object.values(filters).some(Boolean);
 
   return (
@@ -55,22 +57,30 @@ export function GarageSaleFiltersForm({
         </div>
 
         <div>
-          <label htmlFor="filter-neighborhood" className="text-ink-strong text-sm font-medium">
-            Neighbourhood
+          <label htmlFor="filter-market" className="text-ink-strong text-sm font-medium">
+            Area
           </label>
           <select
-            id="filter-neighborhood"
-            name="neighborhood"
-            defaultValue={filters.neighborhood ?? ""}
+            id="filter-market"
+            name="market"
+            defaultValue={filters.marketSlug ?? ""}
             className={fieldClass}
           >
-            <option value="">Anywhere in Plano</option>
-            {activeLocality.neighborhoods.map((neighborhood) => (
-              <option key={neighborhood} value={neighborhood}>
-                {neighborhood}
-              </option>
+            <option value="">Everywhere we cover</option>
+            {marketGroups.map((group) => (
+              <optgroup key={group.code} label={group.name}>
+                {group.markets.map((market) => (
+                  <option key={market.slug} value={market.slug}>
+                    {market.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
+          <p className="text-ink-muted mt-1.5 text-sm">
+            {/* A statewide list of garage sales is nobody's idea of useful. */}
+            Sales are worth a drive, not a road trip — pick your area.
+          </p>
         </div>
 
         <div>

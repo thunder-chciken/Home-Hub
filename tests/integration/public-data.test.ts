@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { activeLocality } from "@/lib/config/locality";
 import { serviceCategories } from "@/lib/data/categories";
 import { plans } from "@/lib/data/plans";
 import { adminClient, anonymousClient, supabaseConfigured } from "./support/supabase";
@@ -50,23 +49,17 @@ describeIfConfigured("public data surface", () => {
       expect(data?.map((row) => row.price_cents)).toEqual(plans.map((p) => p.priceCents));
     });
 
-    it("has the same Plano ZIP allowlist, with PO-box ZIPs marked non-residential", async () => {
-      const { data } = await anon
-        .from("locality_zip_codes")
-        .select("zip_code, is_residential")
-        .order("zip_code");
+    it("has both states active, with a catch-all market in each", async () => {
+      const { data: states } = await anon.from("states").select("code").eq("is_active", true);
+      expect(states?.map((row) => row.code).toSorted()).toEqual(["OK", "TX"]);
 
-      const residential = data
-        ?.filter((r) => r.is_residential)
-        .map((r) => r.zip_code)
-        .toSorted();
-      const poBox = data
-        ?.filter((r) => !r.is_residential)
-        .map((r) => r.zip_code)
-        .toSorted();
-
-      expect(residential).toEqual([...activeLocality.residentialZipCodes].toSorted());
-      expect(poBox).toEqual([...activeLocality.poBoxZipCodes].toSorted());
+      // Without a catch-all per state, "statewide" would only mean "the metros
+      // we happened to list".
+      const { data: catchAlls } = await anon
+        .from("markets")
+        .select("state_code")
+        .eq("is_catch_all", true);
+      expect(catchAlls?.map((row) => row.state_code).toSorted()).toEqual(["OK", "TX"]);
     });
   });
 
@@ -276,5 +269,169 @@ describeIfConfigured("public data surface", () => {
         .eq("slug", slug);
       expect(restoreError).toBeNull();
     });
+  });
+});
+
+/**
+ * Rules that only exist because coverage went statewide.
+ */
+describeIfConfigured("statewide geography", () => {
+  const anon = supabaseConfigured ? anonymousClient() : null!;
+  const admin = supabaseConfigured ? adminClient() : null!;
+
+  it("agrees with the TypeScript zipState mirror on every boundary case", async () => {
+    // The SQL function is the one that counts; the TS copy exists for instant
+    // form feedback. Drift between them would show a person one answer and
+    // then refuse their submission with another.
+    const { zipState } = await import("@/lib/config/geography");
+
+    const cases = [
+      "75074",
+      "77002",
+      "78701",
+      "79901",
+      "79999", // TX
+      "88510",
+      "88595", // TX, El Paso block
+      "73301",
+      "73344", // TX, inside Oklahoma's numeric range
+      "73001",
+      "73102",
+      "73199",
+      "73401",
+      "74103",
+      "74966", // OK
+      "90210",
+      "10001",
+      "72201",
+      "64101",
+      "73200",
+      "73250", // neither
+    ];
+
+    for (const zip of cases) {
+      const { data } = await admin.rpc("zip_state", { candidate: zip });
+      expect(data ?? null, `zip ${zip}`).toBe(zipState(zip));
+    }
+  });
+
+  it("refuses a request whose ZIP and market are in different states", async () => {
+    const { data: tulsa } = await admin.from("markets").select("id").eq("slug", "tulsa").single();
+    const { data: category } = await admin
+      .from("service_categories")
+      .select("id")
+      .eq("slug", "roofing")
+      .single();
+
+    // A Plano ZIP filed under a Tulsa market — the kind of mismatch a broken
+    // form or a bad import produces.
+    const { error } = await admin.from("service_requests").insert({
+      category_id: category!.id,
+      market_id: tulsa!.id,
+      title: "Mismatched location",
+      description: "Fixture",
+      zip_code: "75074",
+      contact_name: "Fixture",
+      contact_email: "mismatch@example.com",
+    });
+
+    expect(error).not.toBeNull();
+    expect(error!.message).toMatch(/is in TX but the chosen location is in OK/i);
+  });
+
+  it("keeps every state's coverage genuinely statewide via a catch-all market", async () => {
+    const { data } = await anon
+      .from("markets")
+      .select("state_code, slug, kind")
+      .eq("is_catch_all", true);
+
+    expect(data).toHaveLength(2);
+    for (const row of data ?? []) {
+      expect(row.kind).toBe("statewide_other");
+    }
+  });
+
+  it("caps sponsored slots per category per metro, not per category overall", async () => {
+    // Two different metros, same category, same slot number: both must be
+    // allowed, because the unique index is (category, market, slot).
+    const { data: markets } = await admin
+      .from("markets")
+      .select("id, slug")
+      .in("slug", ["houston", "tulsa"]);
+    expect(markets).toHaveLength(2);
+
+    const { data: category } = await admin
+      .from("service_categories")
+      .select("id")
+      .eq("slug", "painting")
+      .single();
+
+    const created: string[] = [];
+    for (const market of markets ?? []) {
+      const { data: provider } = await admin
+        .from("providers")
+        .insert({
+          slug: `market-cap-${market.slug}-${Date.now()}`,
+          legal_name: "Market cap fixture",
+          public_name: "Market cap fixture",
+          primary_contact_name: "Fixture",
+          application_status: "approved",
+          publication_status: "published",
+        })
+        .select("id")
+        .single();
+      created.push(provider!.id);
+
+      await admin.from("provider_services").insert({
+        provider_id: provider!.id,
+        category_id: category!.id,
+      });
+      await admin.from("provider_markets").insert({
+        provider_id: provider!.id,
+        market_id: market.id,
+      });
+
+      const { error } = await admin.from("sponsored_placements").insert({
+        provider_id: provider!.id,
+        category_id: category!.id,
+        market_id: market.id,
+        display_order: 1,
+        status: "active",
+      });
+      expect(error, `slot 1 in ${market.slug}`).toBeNull();
+    }
+
+    await admin.from("providers").delete().in("id", created);
+  });
+
+  it("refuses a sponsored placement in a metro the provider does not serve", async () => {
+    const { data: houston } = await admin
+      .from("markets")
+      .select("id")
+      .eq("slug", "houston")
+      .single();
+    const { data: category } = await admin
+      .from("service_categories")
+      .select("id")
+      .eq("slug", "air-conditioning-heating")
+      .single();
+    const { data: provider } = await admin
+      .from("providers")
+      .select("id")
+      .eq("slug", "demo-provider-north-plano-mechanical")
+      .single();
+
+    // The demo provider serves Dallas–Fort Worth only. Paying for Houston must
+    // not put it in front of Houston.
+    const { error } = await admin.from("sponsored_placements").insert({
+      provider_id: provider!.id,
+      category_id: category!.id,
+      market_id: houston!.id,
+      display_order: 2,
+      status: "active",
+    });
+
+    expect(error).not.toBeNull();
+    expect(error!.message).toMatch(/does not serve/i);
   });
 });

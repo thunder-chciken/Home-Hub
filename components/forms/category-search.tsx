@@ -71,7 +71,7 @@ export function CategorySearch({ categories }: { categories: readonly ServiceCat
         </Button>
       </div>
       <p id={hintId} className="text-ink-muted mt-2 text-sm">
-        Ten service categories, all serving {"Plano"}. Choose one or describe the job in your own
+        Ten service categories across Texas and Oklahoma. Choose one or describe the job in your own
         words.
       </p>
     </form>

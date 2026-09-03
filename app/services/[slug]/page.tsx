@@ -66,7 +66,6 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
   return (
     <>
       <PageHeader
-        eyebrow="Plano, Texas"
         title={category.name}
         trail={[
           { href: "/services", label: "Services" },
@@ -94,7 +93,7 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
 
       {sponsored.length > 0 ? (
         <Section
-          title="Sponsored Plano providers"
+          title="Sponsored providers"
           description="These businesses pay for placement in this category. Paid placement is advertising — it never affects which providers receive your request."
           className="bg-surface-sunken border-line border-b py-10 lg:py-12"
         >
@@ -109,7 +108,7 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
       ) : null}
 
       <Section
-        title={`All ${category.name.toLowerCase()} providers serving Plano`}
+        title={`All ${category.name.toLowerCase()} providers`}
         description="Every provider in this category, sponsored or not, in a fixed order that does not depend on payment: longest established first, then alphabetically."
       >
         {organic.length === 0 ? (
@@ -132,7 +131,7 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
           >
             We are still onboarding businesses in this category. You can still submit a request — we
             will tell you honestly if we cannot match it yet, and we will not share it with anyone
-            who is not a relevant, approved Plano provider.
+            who is not a relevant, approved provider for your area.
           </EmptyState>
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

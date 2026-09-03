@@ -5,7 +5,7 @@ import { PolicyPage } from "@/components/ui/policy-page";
 
 export const metadata: Metadata = {
   title: "Provider Agreement (Draft)",
-  description: "Draft agreement for businesses listed on Plano Home Hub.",
+  description: "Draft agreement for businesses listed in the directory.",
   alternates: { canonical: "/provider-agreement" },
 };
 
@@ -20,8 +20,8 @@ export default function ProviderAgreementPage() {
       <h2>Being listed</h2>
       <ul>
         <li>
-          You must genuinely serve the Plano ZIP codes you list. Being headquartered elsewhere is
-          fine; claiming a service area you do not cover is not.
+          You must genuinely serve the metros you list. Being headquartered elsewhere is fine;
+          claiming a service area you do not cover is not.
         </li>
         <li>
           Your public profile must describe your business accurately, including years in business,

@@ -10,7 +10,7 @@ import { features } from "@/lib/env/server";
 
 export const metadata: Metadata = {
   title: "Create an Account",
-  description: "Create a Plano Home Hub account to manage requests and listings.",
+  description: "Create an account to manage your requests and listings.",
   alternates: { canonical: "/sign-up" },
   robots: { index: false, follow: true },
 };

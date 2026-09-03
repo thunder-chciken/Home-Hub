@@ -8,9 +8,9 @@ import { PendingFeature } from "@/components/ui/pending-feature";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Post a Garage Sale in Plano, TX",
+  title: "Post a Garage Sale",
   description:
-    "Post a garage sale for Plano neighbours, and choose when your exact address becomes visible.",
+    "Post a garage sale for your neighbours, and choose when your exact address becomes visible.",
   alternates: { canonical: "/garage-sales/post" },
 };
 
@@ -20,7 +20,7 @@ export default function Page() {
       <PageHeader
         title="Post a garage sale"
         trail={[{ href: "/garage-sales/post", label: "Post a garage sale" }]}
-        description="Post a garage sale for Plano neighbours, and choose when your exact address becomes visible."
+        description="Post a garage sale for your neighbours, and choose when your exact address becomes visible."
       />
       <Container width="default" className="py-12 lg:py-16">
         <PendingFeature

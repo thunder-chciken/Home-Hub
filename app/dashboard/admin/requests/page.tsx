@@ -37,6 +37,8 @@ export default async function AdminRequestsPage() {
           : await findEligibleProviders({
               requestId: request.id,
               categoryId: request.categoryId,
+              marketId: request.marketId,
+              marketName: request.marketName,
               zipCode: request.zipCode,
             }),
     })),
@@ -84,7 +86,7 @@ function QueueCard({
           <div>
             <h2 className="text-lg">{request.title}</h2>
             <p className="text-ink-muted mt-1 text-sm">
-              {request.categoryName} · Plano {request.zipCode}
+              {request.categoryName} · {request.marketName} · {request.zipCode}
               {request.neighborhood ? ` · ${request.neighborhood}` : ""} ·{" "}
               {urgencyLabel(request.urgency)} ·{" "}
               <time dateTime={request.createdAt}>{formatInMarketTimezone(request.createdAt)}</time>
@@ -109,7 +111,8 @@ function QueueCard({
               <dt className="sr-only">Address</dt>
               <MapPin aria-hidden="true" className="text-ink-muted mt-0.5 size-4 shrink-0" />
               <dd className="text-ink">
-                {request.addressLine1 ? `${request.addressLine1}, ` : ""}Plano, TX {request.zipCode}
+                {request.addressLine1 ? `${request.addressLine1}, ` : ""}
+                {request.marketName}, {request.stateCode} {request.zipCode}
               </dd>
             </div>
             <div className="flex items-start gap-2">
@@ -224,8 +227,8 @@ function QueueCard({
 
             {eligibility.eligible.length === 0 ? (
               <p className="text-ink-muted mt-3 text-sm">
-                No provider is eligible for {request.categoryName} in {request.zipCode} yet. Reject
-                the request and tell the homeowner honestly rather than assigning someone
+                No provider is eligible for {request.categoryName} in {request.marketName} yet.
+                Reject the request and tell the homeowner honestly rather than assigning someone
                 unsuitable.
               </p>
             ) : (

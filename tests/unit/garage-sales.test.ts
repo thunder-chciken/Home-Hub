@@ -16,9 +16,12 @@ function saleAt(overrides: Partial<GarageSaleSummary> = {}): GarageSaleSummary {
     slug: "test-sale",
     title: "Test sale",
     description: "Fixture",
-    neighborhood: "Downtown Plano",
+    neighborhood: "Downtown",
     zipCode: "75074",
-    approximateArea: "Near Downtown Plano",
+    marketSlug: "dallas-fort-worth",
+    marketName: "Dallas–Fort Worth",
+    stateCode: "TX",
+    approximateArea: "Near Downtown",
     addressRevealAt: "2026-05-01T18:00:00Z",
     startAt: "2026-05-02T13:00:00Z",
     endAt: "2026-05-02T19:00:00Z",
@@ -74,8 +77,8 @@ describe("public listing shape", () => {
 });
 
 describe("marketDateKey", () => {
-  it("keys by the Plano calendar day, not the UTC day", () => {
-    // 02:00 UTC on 3 May is still 2 May in Central Time.
+  it("keys by the local calendar day, not the UTC day", () => {
+    // 02:00 UTC on 3 May is still 2 May in Central Time, which both states use.
     expect(marketDateKey("2026-05-03T02:00:00Z")).toBe("2026-05-02");
     expect(marketDateKey("2026-05-03T13:00:00Z")).toBe("2026-05-03");
   });

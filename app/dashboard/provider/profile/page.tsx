@@ -8,14 +8,13 @@ export default async function Page() {
   return (
     <DashboardPage
       title="Business profile"
-      description="What Plano homeowners see when they look you up."
+      description="What homeowners see when they look you up."
     >
       <PendingFeature title="The profile editor is not built yet" milestone="Milestone 4">
         <p>
-          You will be able to edit your public name, description, categories, Plano ZIP codes
-          served, hours, payment methods and gallery. Approval state and publication are not
-          editable here — those are an administrator&rsquo;s decision, and the database enforces
-          that.
+          You will be able to edit your public name, description, categories, the metros you serve,
+          hours, payment methods and gallery. Approval state and publication are not editable here —
+          those are an administrator&rsquo;s decision, and the database enforces that.
         </p>
       </PendingFeature>
     </DashboardPage>

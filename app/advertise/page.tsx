@@ -15,9 +15,9 @@ import { features } from "@/lib/env/server";
 import { cn, formatCents } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Advertise to Plano Homeowners",
+  title: "Advertise to Homeowners in Texas & Oklahoma",
   description:
-    "Listing plans and sponsored category placements for businesses serving Plano, Texas. Five sponsored slots per category, always labelled.",
+    "Listing plans and sponsored category placements for businesses across Texas and Oklahoma. Five sponsored slots per category, per metro, always labelled.",
   alternates: { canonical: "/advertise" },
 };
 
@@ -28,16 +28,16 @@ export default function AdvertisePage() {
   return (
     <>
       <PageHeader
-        title="Advertise to Plano homeowners"
+        title="Advertise to homeowners near you"
         trail={[{ href: "/advertise", label: "Advertise" }]}
-        description="A free listing gets your business into the Plano directory. Paid plans add profile depth, lead notifications and — if a slot is free — one clearly labelled sponsored position on a category page."
+        description="A free listing gets your business into the directory. Paid plans add profile depth, lead notifications and — if a slot is free — one clearly labelled sponsored position on a category page in a metro you serve."
       />
 
       <Section
         title="Plans"
         description={
           <>
-            Introductory pricing while we build the Plano market. Prices are provisional and will be
+            Introductory pricing while we build these markets. Prices are provisional and will be
             confirmed in writing before any charge — nothing here is a permanent commitment.
           </>
         }
@@ -121,15 +121,14 @@ export default function AdvertisePage() {
           <Card>
             <CardBody>
               <Badge tone="sponsored">Sponsored</Badge>
-              <h3 className="mt-3 text-lg">
-                Five slots per category. That is the whole inventory.
-              </h3>
+              <h3 className="mt-3 text-lg">Five slots per category, per metro.</h3>
               <p className="text-ink-muted mt-2 leading-relaxed">
                 Each of our {categoryCount} categories has at most{" "}
-                {MAX_SPONSORED_SLOTS_PER_CATEGORY} active sponsored positions at a time. The limit
-                is enforced in the database, not just in the interface, so it cannot be oversold.
-                When a category is full, it is full — there is no auction and no way to buy your way
-                past the cap.
+                {MAX_SPONSORED_SLOTS_PER_CATEGORY} active sponsored positions{" "}
+                <strong className="font-semibold">per metro</strong> — so sponsoring Houston does
+                not put you in front of somebody in Tulsa. The limit is enforced in the database,
+                not just in the interface, so it cannot be oversold. When a metro is full, it is
+                full: there is no auction and no way to buy your way past the cap.
               </p>
             </CardBody>
           </Card>

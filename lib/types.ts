@@ -6,12 +6,19 @@
  * separately in the database layer and must never be widened into these types.
  */
 
+/** A market as it appears on a public card: enough to name and link it. */
+export type MarketRef = {
+  slug: string;
+  name: string;
+  stateCode: string;
+};
+
 export type ServiceCategory = {
   id: string;
   name: string;
   slug: string;
   shortDescription: string;
-  /** Longer, Plano-specific copy for the category landing page. */
+  /** Longer, regional copy for the category landing page. */
   longDescription: string;
   iconKey: string;
   displayOrder: number;
@@ -43,9 +50,10 @@ export type ProviderSummary = {
   tagline: string;
   description: string;
   categorySlugs: readonly string[];
-  /** Plano ZIPs the business says it serves. */
+  /** The metros and cities the business says it serves — the matching unit. */
+  markets: readonly MarketRef[];
+  /** Optional ZIP detail a business may publish. Display only, not matching. */
   serviceAreaZips: readonly string[];
-  neighborhoods: readonly string[];
   yearsInBusiness: number;
   emergencyAvailable: boolean;
   financingAvailable: boolean;
@@ -65,6 +73,9 @@ export type GarageSaleSummary = {
   description: string;
   neighborhood: string;
   zipCode: string;
+  marketSlug: string;
+  marketName: string;
+  stateCode: string;
   /**
    * Approximate location only. Exact coordinates and the street address are
    * stored privately and released at `addressRevealAt` (spec §9.4).

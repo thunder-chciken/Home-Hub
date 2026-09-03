@@ -47,7 +47,7 @@ export default async function HomeownerRequestsPage() {
                     <div>
                       <h2 className="text-lg">{request.title}</h2>
                       <p className="text-ink-muted mt-1 text-sm">
-                        {request.categoryName} · Plano {request.zipCode} ·{" "}
+                        {request.categoryName} · {request.marketName} · {request.zipCode} ·{" "}
                         {urgencyLabel(request.urgency)} · sent{" "}
                         <time dateTime={request.createdAt}>
                           {formatInMarketTimezone(request.createdAt)}

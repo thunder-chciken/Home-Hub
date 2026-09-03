@@ -38,7 +38,7 @@ function layout(bodyHtml: string, footerNote?: string): string {
     </td></tr>
     <tr><td style="padding-top:16px;font-size:13px;color:#5a6672">
       ${footerNote ? `<p style="margin:0 0 8px">${footerNote}</p>` : ""}
-      <p style="margin:0">${escapeHtml(siteConfig.name)} — serving ${escapeHtml(siteConfig.market.label)}.
+      <p style="margin:0">${escapeHtml(siteConfig.name)} — serving ${escapeHtml(siteConfig.coverage.label)}.
       We are a connection service; we do not perform the work or guarantee its outcome.</p>
     </td></tr>
   </table>
@@ -57,7 +57,7 @@ export function verifyServiceRequestEmail(params: {
   verifyUrl: string;
   expiresInHours: number;
 }): EmailMessage {
-  const subject = "Confirm your Plano Home Hub request";
+  const subject = `Confirm your ${siteConfig.name} request`;
 
   const text = `Hi ${params.name},
 
@@ -180,17 +180,18 @@ export function leadAssignedEmail(params: {
   to: string;
   providerName: string;
   categoryName: string;
+  marketName: string;
   zipCode: string;
   leadsUrl: string;
   userId?: string | null;
 }): EmailMessage {
-  const subject = `New ${params.categoryName} lead in ${params.zipCode}`;
+  const subject = `New ${params.categoryName} lead in ${params.marketName}`;
 
   const text = `${params.providerName},
 
 You have been assigned a new lead:
 
-  ${params.categoryName} — Plano ${params.zipCode}
+  ${params.categoryName} — ${params.marketName} ${params.zipCode}
 
 The homeowner's details are on your leads page:
 ${params.leadsUrl}
@@ -204,7 +205,7 @@ and use their details only for this job.
   const html = layout(
     `<p style="margin:0 0 12px">${escapeHtml(params.providerName)},</p>
      <p style="margin:0 0 12px">You have been assigned a new lead:</p>
-     <p style="margin:0 0 12px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.categoryName)}</strong> — Plano ${escapeHtml(params.zipCode)}</p>
+     <p style="margin:0 0 12px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.categoryName)}</strong> — ${escapeHtml(params.marketName)} ${escapeHtml(params.zipCode)}</p>
      ${button(params.leadsUrl, "View the lead")}
      <p style="margin:0;font-size:14px;color:#5a6672">This request has been shared with no more than three providers. Please contact the homeowner using the method they chose, and use their details only for this job.</p>`,
   );
@@ -220,7 +221,7 @@ export function requestRejectedEmail(params: {
   reason: string;
   userId?: string | null;
 }): EmailMessage {
-  const subject = "About your Plano Home Hub request";
+  const subject = `About your ${siteConfig.name} request`;
 
   const text = `Hi ${params.name},
 

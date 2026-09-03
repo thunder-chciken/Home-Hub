@@ -182,7 +182,9 @@ export async function assignProvider(
 
   const { data: request } = await admin
     .from("service_requests")
-    .select("id, status, title, zip_code, contact_name, contact_email, homeowner_id, category_id")
+    .select(
+      "id, status, title, zip_code, contact_name, contact_email, homeowner_id, category_id, market_id",
+    )
     .eq("id", requestId.data)
     .maybeSingle();
 
@@ -234,11 +236,15 @@ export async function assignProvider(
 
   // Tell the provider's members. Notification failure must not roll back an
   // assignment that has already happened.
-  const [{ data: provider }, { data: members }, { data: category }] = await Promise.all([
-    admin.from("providers").select("public_name").eq("id", providerId.data).maybeSingle(),
-    admin.from("provider_members").select("user_id").eq("provider_id", providerId.data),
-    admin.from("service_categories").select("name").eq("id", request.category_id).maybeSingle(),
-  ]);
+  const [{ data: provider }, { data: members }, { data: category }, { data: market }] =
+    await Promise.all([
+      admin.from("providers").select("public_name").eq("id", providerId.data).maybeSingle(),
+      admin.from("provider_members").select("user_id").eq("provider_id", providerId.data),
+      admin.from("service_categories").select("name").eq("id", request.category_id).maybeSingle(),
+      admin.from("markets").select("name").eq("id", request.market_id).maybeSingle(),
+    ]);
+
+  const marketName = (market?.name as string) ?? "your area";
 
   if (members?.length) {
     const { data: profiles } = await admin
@@ -255,6 +261,7 @@ export async function assignProvider(
           to: profile.email as string,
           providerName: (provider?.public_name as string) ?? "Provider",
           categoryName: (category?.name as string) ?? "Home service",
+          marketName: marketName,
           zipCode: request.zip_code,
           leadsUrl: `${siteConfig.url}/dashboard/provider/leads`,
           userId: profile.id as string,

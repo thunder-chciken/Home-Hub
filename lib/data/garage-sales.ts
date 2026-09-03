@@ -2,7 +2,8 @@ import "server-only";
 
 import { cache } from "react";
 
-import { activeLocality } from "@/lib/config/locality";
+import { garageSaleItemCategories } from "@/lib/config/garage-sale-categories";
+import { DEFAULT_TIME_ZONE } from "@/lib/config/geography";
 import { createSupabasePublicClient } from "@/lib/db/public";
 import { features } from "@/lib/env/server";
 import type { GarageSaleSummary } from "@/lib/types";
@@ -28,6 +29,9 @@ type ListingRow = {
   description: string;
   neighborhood: string;
   zip_code: string;
+  market_slug: string;
+  market_name: string;
+  state_code: string;
   start_at: string;
   end_at: string;
   rain_date: string | null;
@@ -48,11 +52,14 @@ function toSale(row: ListingRow): GarageSaleSummary {
     description: row.description,
     neighborhood: row.neighborhood,
     zipCode: row.zip_code,
+    marketSlug: row.market_slug,
+    marketName: row.market_name,
+    stateCode: row.state_code,
     // Before reveal the view gives us no address, so the approximate area is
     // all there is to show. After reveal we show the real thing.
     approximateArea: row.address_revealed
-      ? (row.address_line1 ?? `Near ${row.neighborhood}`)
-      : `Near ${row.neighborhood}`,
+      ? (row.address_line1 ?? `Near ${row.neighborhood || row.market_name}`)
+      : `Near ${row.neighborhood || row.market_name}`,
     addressRevealAt: row.address_reveal_at,
     startAt: row.start_at,
     endAt: row.end_at,
@@ -96,6 +103,8 @@ export type GarageSaleFilters = {
   thisWeekendOnly?: boolean;
   /** ISO date (YYYY-MM-DD) in the market timezone. */
   date?: string;
+  /** Scope browsing to one metro — a statewide list of sales is useless. */
+  marketSlug?: string;
   neighborhood?: string;
   itemCategory?: string;
 };
@@ -130,6 +139,10 @@ export async function listGarageSales(
 
   if (filters.date) {
     sales = sales.filter((sale) => marketDateKey(sale.startAt) === filters.date);
+  }
+
+  if (filters.marketSlug) {
+    sales = sales.filter((sale) => sale.marketSlug === filters.marketSlug);
   }
 
   if (filters.neighborhood) {
@@ -168,24 +181,14 @@ export async function listIndexableGarageSaleSlugs(): Promise<string[]> {
 export function marketDateKey(value: string | Date): string {
   const date = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: activeLocality.timeZone,
+    timeZone: DEFAULT_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(date);
 }
 
-/** Item categories offered as browsing filters. */
-export const garageSaleItemCategories = [
-  "Furniture",
-  "Kids & baby",
-  "Clothing",
-  "Books",
-  "Tools",
-  "Home decor",
-  "Kitchen",
-  "Sporting goods",
-  "Electronics",
-  "Garden & outdoor",
-  "Collectibles",
-] as const;
+// Re-exported so existing callers keep one import site, while the seed script —
+// which runs in Node and cannot import a `server-only` module — imports the
+// config directly.
+export { garageSaleItemCategories };

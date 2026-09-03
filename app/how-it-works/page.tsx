@@ -12,14 +12,14 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "How It Works",
   description:
-    "How Plano Home Hub connects homeowners with up to three local providers, and what happens to your information at each step.",
+    "How we connect homeowners across Texas and Oklahoma with up to three local providers, and what happens to your information at each step.",
   alternates: { canonical: "/how-it-works" },
 };
 
 const homeownerSteps = [
   {
     title: "Describe the job",
-    body: "Pick a category and tell us what needs doing. Photos help. You will give us a Plano address or ZIP so we can check the job is in our market and match providers who actually serve your area.",
+    body: "Pick a category, tell us what needs doing, and say which metro you are in. Photos help. The address and ZIP let us check the job is in an area we cover and match providers who genuinely serve it.",
   },
   {
     title: "Confirm it is you",
@@ -27,11 +27,11 @@ const homeownerSteps = [
   },
   {
     title: "A person reviews it",
-    body: "Every request is read by our team before it goes anywhere. If something is unclear or outside Plano, we will come back to you rather than pass it on.",
+    body: "Every request is read by our team before it goes anywhere. If something is unclear, or nobody covers your category where you live yet, we will come back to you rather than pass it on.",
   },
   {
     title: "Up to three providers, and no more",
-    body: "We share your request with a maximum of three approved providers who work in that category and serve your ZIP. Three is a hard limit, not a target. You consent to that sharing explicitly, and we record which providers received it and when.",
+    body: "We share your request with a maximum of three approved providers who work in that category and serve your metro. Three is a hard limit, not a target. You consent to that sharing explicitly, and we record which providers received it and when.",
   },
   {
     title: "They contact you; you decide",
@@ -42,7 +42,7 @@ const homeownerSteps = [
 const providerSteps = [
   {
     title: "Apply",
-    body: "Tell us about your business: the categories you work in, the Plano ZIP codes you serve, your hours, and your licence, insurance and certification documents.",
+    body: "Tell us about your business: the categories you work in, the metros you serve, your hours, and your licence, insurance and certification documents.",
   },
   {
     title: "We review it",
@@ -64,11 +64,11 @@ export default function HowItWorksPage() {
       <PageHeader
         title="How it works"
         trail={[{ href: "/how-it-works", label: "How it works" }]}
-        description="We are a connection service. We introduce Plano homeowners to local home-service businesses — we do not do the work, and we do not stand behind it."
+        description="We are a connection service. We introduce homeowners to local home-service businesses — we do not do the work, and we do not stand behind it."
       />
 
       <Section
-        title="If you own a home in Plano"
+        title="If you own a home"
         description="Submitting a request is free, and your request is never published."
       >
         <ol className="space-y-4">
@@ -101,7 +101,7 @@ export default function HowItWorksPage() {
 
       <Section
         title="If you run a home-service business"
-        description="Serving Plano is the requirement. Being headquartered here is not."
+        description="Serving the metro is the requirement. Being headquartered in it is not."
         className="bg-surface-sunken border-line border-y"
       >
         <ol className="space-y-4">
@@ -145,7 +145,7 @@ export default function HowItWorksPage() {
           <li>We do not sell homeowner information to unrelated businesses.</li>
           <li>We do not send a request to more than three providers.</li>
           <li>We do not let payment change who receives a request.</li>
-          <li>We do not operate outside Plano, Texas.</li>
+          <li>We do not operate outside Texas and Oklahoma.</li>
         </ul>
       </Container>
     </>

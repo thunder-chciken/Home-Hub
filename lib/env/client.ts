@@ -12,7 +12,7 @@ const clientSchema = z.object({
     .url("NEXT_PUBLIC_APP_URL must be an absolute URL, e.g. http://localhost:3000")
     .default("http://localhost:3000")
     .transform((value) => value.replace(/\/+$/, "")),
-  NEXT_PUBLIC_APP_NAME: z.string().min(1).default("Plano Home Hub"),
+  NEXT_PUBLIC_APP_NAME: z.string().min(1).default("Home Hub"),
   NEXT_PUBLIC_DEMO_MODE: z
     .enum(["true", "false"])
     .default("true")

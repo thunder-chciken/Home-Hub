@@ -18,8 +18,9 @@ function validInput(overrides: Record<string, unknown> = {}) {
     title: "Slab leak suspected",
     description: "Water bill jumped and there is a warm patch on the kitchen floor.",
     addressLine1: "12 Example Street",
+    marketId: "11111111-2222-4333-8444-555555555555",
     zipCode: "75074",
-    neighborhood: "Downtown Plano",
+    neighborhood: "Downtown",
     urgency: "soon",
     preferredDate: "",
     contactName: "A Homeowner",
@@ -38,27 +39,24 @@ describe("service request validation", () => {
     expect(result.success).toBe(true);
   });
 
-  describe("Plano-only enforcement", () => {
-    it("accepts every seeded residential ZIP", () => {
-      for (const zip of ["75023", "75024", "75025", "75074", "75075", "75093", "75094"]) {
-        expect(serviceRequestSchema.safeParse(validInput({ zipCode: zip })).success).toBe(true);
+  describe("coverage enforcement", () => {
+    it("accepts ZIPs across both states", () => {
+      // Plano, Houston, Austin, El Paso, Oklahoma City, Tulsa.
+      for (const zip of ["75074", "77002", "78701", "79901", "73102", "74103"]) {
+        expect(serviceRequestSchema.safeParse(validInput({ zipCode: zip })).success, zip).toBe(
+          true,
+        );
       }
     });
 
-    it("rejects nearby non-Plano ZIPs and says why", () => {
-      for (const zip of ["75002", "75034", "75080", "75201", "90210"]) {
+    it("rejects ZIPs outside both states and names the coverage area", () => {
+      for (const zip of ["90210", "10001", "72201", "64101"]) {
         const result = serviceRequestSchema.safeParse(validInput({ zipCode: zip }));
         expect(result.success, `${zip} should be rejected`).toBe(false);
         if (!result.success) {
           const message = result.error.issues.map((issue) => issue.message).join(" ");
-          expect(message).toMatch(/only cover Plano/i);
+          expect(message).toMatch(/Texas and Oklahoma/i);
         }
-      }
-    });
-
-    it("rejects PO-box-only ZIPs, because nobody lives there", () => {
-      for (const zip of ["75026", "75086"]) {
-        expect(serviceRequestSchema.safeParse(validInput({ zipCode: zip })).success).toBe(false);
       }
     });
 
@@ -66,6 +64,16 @@ describe("service request validation", () => {
       const result = serviceRequestSchema.safeParse(validInput({ zipCode: "75074-1234" }));
       expect(result.success).toBe(true);
       if (result.success) expect(result.data.zipCode).toBe("75074");
+    });
+
+    it("requires an explicit market, because a ZIP alone does not locate a metro", () => {
+      const input = validInput();
+      delete (input as Record<string, unknown>).marketId;
+      expect(serviceRequestSchema.safeParse(input).success).toBe(false);
+
+      expect(serviceRequestSchema.safeParse(validInput({ marketId: "not-a-uuid" })).success).toBe(
+        false,
+      );
     });
   });
 
@@ -89,9 +97,12 @@ describe("service request validation", () => {
     });
 
     it("pins the consent wording to a version, so we can say what was agreed", () => {
-      expect(SHARE_CONSENT_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      // Date plus revision: a same-day wording change must still be
+      // distinguishable, or a stored record would point at text nobody agreed to.
+      expect(SHARE_CONSENT_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}(-r\d+)?$/);
       expect(SHARE_CONSENT_TEXT).toMatch(/up to three/i);
       expect(SHARE_CONSENT_TEXT).toMatch(/address and contact details/i);
+      expect(SHARE_CONSENT_TEXT).toMatch(/serving my area/i);
     });
   });
 

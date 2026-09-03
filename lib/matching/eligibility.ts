@@ -12,8 +12,8 @@ import { createSupabaseAdminClient } from "@/lib/db/admin";
  * Two rules shape the design:
  *
  *   1. **Eligibility is absolute.** A provider that is not approved, not
- *      published, does not offer the category, or does not serve the ZIP is not
- *      in the list at all. There is no score high enough to get past that.
+ *      published, does not offer the category, or does not serve the market is
+ *      not in the list at all. There is no score high enough to get past that.
  *   2. **Payment is not an input.** A paid plan does not appear anywhere in
  *      this file. Sponsored placement changes where a business appears on a
  *      public page and nothing else.
@@ -55,6 +55,9 @@ export type EligibilityResult = {
 export async function findEligibleProviders(params: {
   requestId: string;
   categoryId: string;
+  /** The metro or city the job is in. Market membership is the area test now. */
+  marketId: string;
+  marketName: string;
   zipCode: string;
 }): Promise<EligibilityResult> {
   const admin = createSupabaseAdminClient();
@@ -66,13 +69,13 @@ export async function findEligibleProviders(params: {
       `id, slug, public_name, years_in_business, emergency_available,
        application_status, publication_status, suspended_at,
        provider_services!inner(category_id),
-       provider_service_areas(zip_code)`,
+       provider_markets(market_id)`,
     )
     .eq("provider_services.category_id", params.categoryId);
 
   const excluded: { reason: string; count: number }[] = [];
   let notApproved = 0;
-  let notServingZip = 0;
+  let notServingMarket = 0;
   let suspended = 0;
 
   const shortlist = (candidates ?? []).filter((provider) => {
@@ -84,11 +87,11 @@ export async function findEligibleProviders(params: {
       notApproved += 1;
       return false;
     }
-    const zips = (provider.provider_service_areas ?? []).map(
-      (area: { zip_code: string }) => area.zip_code,
+    const markets = (provider.provider_markets ?? []).map(
+      (entry: { market_id: string }) => entry.market_id,
     );
-    if (!zips.includes(params.zipCode)) {
-      notServingZip += 1;
+    if (!markets.includes(params.marketId)) {
+      notServingMarket += 1;
       return false;
     }
     return true;
@@ -96,8 +99,8 @@ export async function findEligibleProviders(params: {
 
   if (notApproved) excluded.push({ reason: "Not approved or not published", count: notApproved });
   if (suspended) excluded.push({ reason: "Suspended", count: suspended });
-  if (notServingZip)
-    excluded.push({ reason: `Does not serve ${params.zipCode}`, count: notServingZip });
+  if (notServingMarket)
+    excluded.push({ reason: `Does not serve ${params.marketName}`, count: notServingMarket });
 
   if (shortlist.length === 0) return { eligible: [], excluded };
 
@@ -132,7 +135,7 @@ export async function findEligibleProviders(params: {
   const eligible: EligibleProvider[] = shortlist.map((provider) => {
     const id = provider.id as string;
     const stat = stats.get(id)!;
-    const reasons = ["Offers this category", `Serves ${params.zipCode}`];
+    const reasons = ["Offers this category", `Serves ${params.marketName}`];
     if (provider.emergency_available) reasons.push("Available after hours");
     if (stat.recent === 0) reasons.push("No leads in the last 30 days");
 

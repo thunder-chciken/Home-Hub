@@ -1,8 +1,15 @@
-# Plano Home Hub
+# Home Hub
 
-A marketplace for **Plano, Texas only** that connects homeowners with local home-service
-providers, supports clearly labelled sponsored placements, and lets residents post
+A marketplace covering **Texas and Oklahoma statewide** that connects homeowners with local
+home-service providers, supports clearly labelled sponsored placements, and lets residents post
 time-limited garage sales.
+
+Coverage works metro by metro: 37 metros across the two states, plus a catch-all per state so a
+rural address is served rather than turned away. A provider chooses the metros it sells into; a
+homeowner picks where they live; matching happens inside that boundary.
+
+> The build spec in this repository describes the original Plano-only product. Where it and
+> [`IMPLEMENTATION_STATUS.md`](./IMPLEMENTATION_STATUS.md) disagree, the latter is current.
 
 > **Status: in development.** See [`IMPLEMENTATION_STATUS.md`](./IMPLEMENTATION_STATUS.md) for
 > exactly what works today and what does not. Nothing here is production-ready, and all seeded
@@ -59,7 +66,7 @@ fallback when its keys are absent — see [`docs/INTEGRATIONS.md`](./docs/INTEGR
 | Icons         | `lucide-react`                                                |
 | Validation    | Zod v4 (client **and** server for every input)                |
 | Testing       | Vitest + Testing Library (unit/integration), Playwright (e2e) |
-| Database      | PostgreSQL via Supabase — _wiring lands in Milestone 2_       |
+| Database      | PostgreSQL via Supabase                                       |
 | Payments      | Stripe test mode — _wiring lands in Milestone 6_              |
 | Email         | Resend — _wiring lands in Milestone 3_                        |
 
@@ -76,9 +83,10 @@ components/
   garage-sales/         sale cards and browsing filters
   forms/                interactive form components
 lib/
-  config/               site identity, navigation, and Plano locality rules
-  data/                 domain accessors — fixtures today, database queries from
-                        Milestone 2; signatures are already async and filtered
+  config/               site identity, navigation, states and ZIP rules
+  data/                 domain accessors reading the narrow public_* views
+  matching/             deterministic provider eligibility; payment is not an input
+  requests/             service-request actions, queries and admin workflow
   env/                  Zod-validated environment; client.ts is browser-safe,
                         server.ts is guarded by the `server-only` package
   types.ts              public-facing domain types (private fields live elsewhere)
@@ -100,8 +108,10 @@ These come from the build spec and are enforced in review:
 - Validate every input with Zod on both the client and the server.
 - Row Level Security is the real authorization boundary for user-owned data — never a hidden
   UI button.
-- Money is stored in **integer cents**; timestamps are stored in **UTC** and rendered in
-  `America/Chicago`.
+- Money is stored in **integer cents**; timestamps are stored in **UTC** and rendered in the
+  market's timezone (Central for both states today).
+- Geography is two levels: a **state** is the outer boundary, a **market** is the metro a business
+  actually sells into. A ZIP proves the state; the market is the membership test.
 - Integrations sit behind small adapters so they can be swapped or stubbed.
 - Never commit real credentials. `.env.example` holds placeholders only.
 

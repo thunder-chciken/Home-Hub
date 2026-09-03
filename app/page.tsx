@@ -33,8 +33,8 @@ const steps = [
   },
   {
     icon: MapPin,
-    title: "We match up to three Plano providers",
-    body: "A person reads every request and shares it with a small number of relevant local businesses. Three is a hard limit, not a target.",
+    title: "We match up to three local providers",
+    body: "A person reads every request and shares it with a small number of relevant businesses serving your area. Three is a hard limit, not a target — the database refuses a fourth.",
   },
   {
     icon: ShieldCheck,
@@ -45,12 +45,12 @@ const steps = [
 
 const reasons = [
   {
-    title: "One city, not fifty states",
-    body: "We cover Plano and nowhere else. That is why a person can read every request instead of an algorithm broadcasting it.",
+    title: "Local means your metro",
+    body: "We work metro by metro across Texas and Oklahoma, because a roofer two hundred miles away is not a useful answer however good they are.",
   },
   {
     title: "Three providers. Not six phone calls.",
-    body: "Your request goes to at most three businesses that actually serve your ZIP code, and only with your explicit consent.",
+    body: "Your request goes to at most three businesses that actually serve your area, and only with your explicit consent.",
   },
   {
     title: "Reviewed profiles, precise claims",
@@ -83,14 +83,14 @@ export default async function HomePage() {
         <Container width="wide" className="py-14 lg:py-20">
           <div className="max-w-2xl">
             <p className="text-highlight-ink text-sm font-semibold tracking-wide uppercase">
-              {siteConfig.market.label}
+              {siteConfig.coverage.label}
             </p>
             <h1 id="hero-heading" className="mt-3 text-4xl sm:text-5xl">
               {siteConfig.tagline}
             </h1>
             <p className="text-ink-muted mt-5 text-lg leading-relaxed">
-              Tell us what your Plano home needs and we&rsquo;ll connect you with up to three
-              relevant local providers. Free for homeowners, and your request is never published.
+              Tell us what your home needs and we&rsquo;ll connect you with up to three relevant
+              providers serving your area. Free for homeowners, and your request is never published.
             </p>
 
             <CategorySearch categories={categories} />
@@ -113,8 +113,8 @@ export default async function HomePage() {
 
       {/* 3. Popular services */}
       <Section
-        title="Popular services in Plano"
-        description="Ten categories in total, each with providers who serve Plano ZIP codes."
+        title="Popular services"
+        description="Ten categories in total, across every metro we cover."
         action={
           <Link
             href="/services"
@@ -171,7 +171,7 @@ export default async function HomePage() {
 
       {/* 5. Featured (sponsored) providers */}
       <Section
-        title="Featured Plano providers"
+        title="Featured providers"
         description="These businesses pay for placement. It changes where they appear and nothing else — it never affects who receives your request."
       >
         {featured.length === 0 ? (
@@ -184,9 +184,9 @@ export default async function HomePage() {
               </Link>
             }
           >
-            When a Plano business sponsors a category, it appears here, clearly labelled. We leave
-            this space empty rather than filling it with unpaid listings dressed up as featured
-            ones.
+            When a business sponsors a category in its metro, it appears here, clearly labelled. We
+            leave this space empty rather than filling it with unpaid listings dressed up as
+            featured ones.
           </EmptyState>
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -202,7 +202,7 @@ export default async function HomePage() {
       {/* 6. Garage sales this weekend */}
       <Section
         title="Garage sales this weekend"
-        description="Posted by Plano residents, reviewed before they appear, and removed automatically once they finish."
+        description="Posted by neighbours, reviewed before they appear, and removed automatically once they finish."
         className="bg-surface-sunken border-line border-y"
         action={
           <Link
@@ -238,7 +238,7 @@ export default async function HomePage() {
         )}
       </Section>
 
-      {/* 7. Why Plano Home Hub */}
+      {/* 7. Why us */}
       <Section title={`Why ${siteConfig.name}`}>
         <ul className="grid gap-5 sm:grid-cols-2">
           {reasons.map((reason) => (
@@ -264,12 +264,12 @@ export default async function HomePage() {
                 For local businesses
               </p>
               <h2 id="advertise-heading" className="text-ink-inverse mt-3 text-3xl">
-                Advertise to Plano homeowners
+                Advertise to homeowners near you
               </h2>
               <p className="text-ink-inverse-muted mt-4 max-w-xl leading-relaxed">
-                A free listing puts your business in the Plano directory. Paid plans add profile
-                depth, lead notifications and — when a slot is open — one labelled sponsored
-                position on a category page. Five slots per category, and that is the whole
+                A free listing puts your business in the directory. Paid plans add profile depth,
+                lead notifications and — when a slot is open — one labelled sponsored position on a
+                category page. Five slots per category in each metro, and that is the whole
                 inventory.
               </p>
             </div>

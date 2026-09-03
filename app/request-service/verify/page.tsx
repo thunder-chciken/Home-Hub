@@ -130,7 +130,7 @@ export default async function VerifyRequestPage(props: PageProps<"/request-servi
               <p className="text-ink-muted mt-4 leading-relaxed">
                 Thank you — <strong className="text-ink">{outcome.title}</strong> is now in our
                 review queue. A person reads every request before it goes anywhere, and we will
-                share it with at most three relevant Plano providers.
+                share it with at most three relevant local providers.
               </p>
             </>
           ) : null}

@@ -37,6 +37,7 @@ export type HomeownerRequest = {
   status: RequestStatus;
   urgency: string;
   zipCode: string;
+  marketName: string;
   createdAt: string;
   rejectionReason: string | null;
   categoryName: string;
@@ -61,7 +62,7 @@ export async function listHomeownerRequests(): Promise<HomeownerRequest[]> {
     .from("service_requests")
     .select(
       `id, title, description, status, urgency, zip_code, created_at, rejection_reason,
-       service_categories(name),
+       service_categories(name), markets(name),
        lead_assignments(assigned_at, status, assignment_reason, providers(public_name))`,
     )
     .order("created_at", { ascending: false });
@@ -78,6 +79,7 @@ export async function listHomeownerRequests(): Promise<HomeownerRequest[]> {
     status: row.status as RequestStatus,
     urgency: row.urgency as string,
     zipCode: row.zip_code as string,
+    marketName: embeddedOne(row.markets as { name: string }[] | null)?.name ?? "",
     createdAt: row.created_at as string,
     rejectionReason: row.rejection_reason as string | null,
     categoryName:
@@ -107,6 +109,7 @@ export type ProviderLead = {
   urgency: string;
   preferredDate: string | null;
   zipCode: string;
+  marketName: string;
   neighborhood: string | null;
   /** Private homeowner details — visible only because of this assignment. */
   addressLine1: string | null;
@@ -135,7 +138,7 @@ export async function listProviderLeads(): Promise<ProviderLead[]> {
        service_requests(
          title, description, urgency, preferred_date, zip_code, neighborhood,
          address_line1, contact_name, contact_email, contact_phone, preferred_contact,
-         service_categories(name)
+         service_categories(name), markets(name)
        )`,
     )
     .order("assigned_at", { ascending: false });
@@ -167,6 +170,7 @@ export async function listProviderLeads(): Promise<ProviderLead[]> {
         urgency: request.urgency as string,
         preferredDate: request.preferred_date as string | null,
         zipCode: request.zip_code as string,
+        marketName: embeddedOne(request.markets as { name: string }[] | null)?.name ?? "",
         neighborhood: request.neighborhood as string | null,
         addressLine1: request.address_line1 as string | null,
         contactName: request.contact_name as string,
@@ -190,6 +194,9 @@ export type AdminQueueRequest = {
   neighborhood: string | null;
   categoryId: string;
   categoryName: string;
+  marketId: string;
+  marketName: string;
+  stateCode: string;
   contactName: string;
   contactEmail: string;
   contactPhone: string | null;
@@ -213,9 +220,10 @@ export async function listAdminQueue(statuses: RequestStatus[]): Promise<AdminQu
     .from("service_requests")
     .select(
       `id, title, description, status, urgency, created_at, verified_at, zip_code, neighborhood,
-       category_id, contact_name, contact_email, contact_phone, preferred_contact, address_line1,
-       share_consent_at, share_consent_version,
+       category_id, market_id, contact_name, contact_email, contact_phone, preferred_contact,
+       address_line1, share_consent_at, share_consent_version,
        service_categories(name),
+       markets(name, state_code),
        lead_assignments(provider_id, status, assigned_at, providers(public_name))`,
     )
     .in("status", statuses)
@@ -239,6 +247,11 @@ export async function listAdminQueue(statuses: RequestStatus[]): Promise<AdminQu
     categoryId: row.category_id as string,
     categoryName:
       embeddedOne(row.service_categories as { name: string }[] | null)?.name ?? "Service",
+    marketId: row.market_id as string,
+    marketName:
+      embeddedOne(row.markets as { name: string; state_code: string }[] | null)?.name ?? "Unknown",
+    stateCode:
+      embeddedOne(row.markets as { name: string; state_code: string }[] | null)?.state_code ?? "",
     contactName: row.contact_name as string,
     contactEmail: row.contact_email as string,
     contactPhone: row.contact_phone as string | null,

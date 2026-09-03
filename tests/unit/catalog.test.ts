@@ -79,8 +79,10 @@ describe("plans", () => {
     expect(getPlanBySlug("featured")?.priceCents).toBe(19900);
   });
 
-  it("qualifies the per-category price so the total is not understated", () => {
-    expect(getPlanBySlug("featured")?.priceQualifier).toBe("per category");
+  it("qualifies the price so the total is not understated", () => {
+    // Statewide, a sponsor buys one category in one metro — the qualifier has
+    // to say both, or the sticker price reads as far more coverage than it is.
+    expect(getPlanBySlug("featured")?.priceQualifier).toBe("per category, per metro");
   });
 
   it("states that payment never affects lead assignment", () => {
@@ -91,9 +93,9 @@ describe("plans", () => {
 });
 
 describe("sponsored inventory", () => {
-  it("caps a category at five slots", () => {
-    // Also enforced by a trigger and a partial unique index; see
-    // tests/integration/authorization.test.ts.
+  it("caps a category at five slots per metro", () => {
+    // Also enforced by a trigger and a partial unique index on
+    // (category, market, slot); see tests/integration/authorization.test.ts.
     expect(MAX_SPONSORED_SLOTS_PER_CATEGORY).toBe(5);
   });
 });

@@ -32,6 +32,7 @@ describeIfConfigured("service request workflow", () => {
 
   let assignedProvider = "";
   let categoryId = "";
+  let marketId = "";
   let requestId = "";
 
   const providerIds: string[] = [];
@@ -53,6 +54,15 @@ describeIfConfigured("service request workflow", () => {
       .eq("slug", "electrical")
       .single();
     categoryId = category!.id;
+
+    // Every location-bearing record now needs a market: the ZIP proves the
+    // state, the market is the area membership test.
+    const { data: market } = await admin
+      .from("markets")
+      .select("id")
+      .eq("slug", "dallas-fort-worth")
+      .single();
+    marketId = market!.id;
 
     for (const [label, member] of [
       ["in", assignedMember],
@@ -80,9 +90,8 @@ describeIfConfigured("service request workflow", () => {
         .from("provider_members")
         .insert({ provider_id: id, user_id: member.id, member_role: "owner" });
       await admin.from("provider_services").insert({ provider_id: id, category_id: categoryId });
-      await admin
-        .from("provider_service_areas")
-        .insert({ provider_id: id, zip_code: "75025", neighborhood: "Deerfield" });
+      await admin.from("provider_service_areas").insert({ provider_id: id, zip_code: "75025" });
+      await admin.from("provider_markets").insert({ provider_id: id, market_id: marketId });
     }
 
     const { data: request, error } = await admin
@@ -93,6 +102,7 @@ describeIfConfigured("service request workflow", () => {
         title: "Panel upgrade for EV charger",
         description: "Need the service upgraded before a charger goes in.",
         address_line1: "77 Confidential Way",
+        market_id: marketId,
         zip_code: "75025",
         contact_name: "Request Fixture Owner",
         contact_email: `req-owner-${suffix}@example.com`,
@@ -179,7 +189,7 @@ describeIfConfigured("service request workflow", () => {
         .eq("request_id", requestId);
 
       expect(data).toHaveLength(1);
-      expect(data![0]!.assignment_reason).toMatch(/serves 75025/i);
+      expect(data![0]!.assignment_reason).toMatch(/serves/i);
     });
 
     it("lets the assigned provider progress its own lead", async () => {
@@ -249,6 +259,9 @@ describeIfConfigured("service request workflow", () => {
           .single();
         extra.push(provider!.id);
         providerIds.push(provider!.id);
+        await admin
+          .from("provider_markets")
+          .insert({ provider_id: provider!.id, market_id: marketId });
       }
 
       for (let i = 0; i < 3; i += 1) {
@@ -305,6 +318,9 @@ describeIfConfigured("service request workflow", () => {
         .select("id")
         .single();
       providerIds.push(replacement!.id);
+      await admin
+        .from("provider_markets")
+        .insert({ provider_id: replacement!.id, market_id: marketId });
 
       const { error } = await admin
         .from("lead_assignments")

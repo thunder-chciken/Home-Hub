@@ -21,7 +21,7 @@ export function CategoryCard({ category }: { category: ServiceCategory }) {
         </h3>
         <p className="text-ink-muted mt-2 flex-1 leading-relaxed">{category.shortDescription}</p>
         <p className="text-accent mt-4 inline-flex items-center gap-1.5 text-sm font-medium">
-          Plano providers
+          Find providers
           <ArrowRight aria-hidden="true" className="size-4" />
         </p>
       </CardBody>

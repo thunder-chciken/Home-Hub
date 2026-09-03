@@ -1,8 +1,12 @@
+import { siteConfig } from "@/lib/config/site";
 import { cn } from "@/lib/utils";
 
 /**
- * Wordmark. A simple house outline over the product name — deliberately not a
- * cowboy/Texas cliché, per the design direction.
+ * Wordmark. A simple house outline beside the product name.
+ *
+ * The name is read from configuration rather than written here, so a rename is
+ * an environment change rather than a code change — which is exactly what the
+ * move from one city to two states needed.
  */
 export function BrandMark({
   className,
@@ -48,7 +52,7 @@ export function BrandMark({
           inverse ? "text-ink-inverse" : "text-ink-strong",
         )}
       >
-        Plano Home Hub
+        {siteConfig.name}
       </span>
     </span>
   );

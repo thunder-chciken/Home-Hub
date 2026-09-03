@@ -5,7 +5,7 @@ import { PolicyPage } from "@/components/ui/policy-page";
 
 export const metadata: Metadata = {
   title: "Terms of Service (Draft)",
-  description: "Draft terms of service for Plano Home Hub.",
+  description: "Draft terms of service.",
   alternates: { canonical: "/terms" },
 };
 
@@ -15,11 +15,11 @@ export default function TermsPage() {
       title="Terms of service"
       href="/terms"
       lastUpdated="2 September 2026"
-      summary="The rules for using Plano Home Hub, and the limits of what we are responsible for."
+      summary="The rules for using this service, and the limits of what we are responsible for."
     >
       <h2>What this service is</h2>
       <p>
-        Plano Home Hub is a connection platform. We introduce homeowners in Plano, Texas to local
+        This is a connection platform. We introduce homeowners across Texas and Oklahoma to local
         home-service businesses. We do not perform home-service work, we do not employ or control
         the businesses listed here, and we are not a party to any agreement you make with one.
       </p>
@@ -49,7 +49,7 @@ export default function TermsPage() {
       <ul>
         <li>You must give accurate information, and you must have the right to give it.</li>
         <li>
-          You may only submit a service request or garage sale for a location in Plano, Texas.
+          You may only submit a service request or garage sale for a location in Texas or Oklahoma.
         </li>
         <li>
           You may not use the service to harass anyone, to scrape or resell our content, or to

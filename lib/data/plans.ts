@@ -16,7 +16,7 @@ export const plans: readonly Plan[] = [
     priceCents: 0,
     billingInterval: "month",
     priceQualifier: null,
-    summary: "Be findable in the Plano directory at no cost.",
+    summary: "Be findable in the directory at no cost.",
     features: [
       { label: "Basic company information", included: true },
       { label: "One service category", included: true },
@@ -54,12 +54,12 @@ export const plans: readonly Plan[] = [
     slug: "featured",
     priceCents: 19900,
     billingInterval: "month",
-    priceQualifier: "per category",
+    priceQualifier: "per category, per metro",
     summary: "One clearly labelled sponsored position on a category page.",
     features: [
       { label: "Everything in Professional Listing", included: true },
       { label: "One sponsored position on a category page", included: true },
-      { label: "Subject to availability — five slots per category", included: true },
+      { label: "Subject to availability — five slots per category, per metro", included: true },
       { label: "Placement performance report", included: true },
       { label: "Clearly labelled as Sponsored", included: true },
     ],
@@ -80,7 +80,7 @@ export function getPlanBySlug(slug: string): Plan | undefined {
  * and `/advertising-disclosure` so the two pages can never drift apart.
  */
 export const advertisingLimits = [
-  "Sponsored placement is advertising. It changes where a business appears on a category page and nothing else.",
+  "Sponsored placement is advertising. It changes where a business appears on a category page in a metro it already serves, and nothing else.",
   "Paid placement never affects which providers receive a homeowner's service request. Matching is based on category, service area, availability and fairness.",
   "Every sponsored position is labelled “Sponsored” wherever it appears, and is kept in a separate region from organic results.",
   "Paying does not publish an unapproved provider. Admin approval is a separate requirement and cannot be bought.",

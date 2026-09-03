@@ -8,8 +8,7 @@ import { MAX_SPONSORED_SLOTS_PER_CATEGORY } from "@/lib/data/providers";
 
 export const metadata: Metadata = {
   title: "Advertising Disclosure",
-  description:
-    "How paid placement works on Plano Home Hub, what it buys, and what it explicitly does not.",
+  description: "How paid placement works here, what it buys, and what it explicitly does not.",
   alternates: { canonical: "/advertising-disclosure" },
 };
 
@@ -32,12 +31,14 @@ export default function AdvertisingDisclosurePage() {
       <h2>What paying buys</h2>
       <ul>
         <li>
-          One position in the sponsored region of a single category page, subject to availability.
+          One position in the sponsored region of a single category page in a single metro, subject
+          to availability.
         </li>
         <li>
-          Each category has at most {MAX_SPONSORED_SLOTS_PER_CATEGORY} active sponsored positions.
-          The limit is enforced in the database, so it cannot be oversold, and there is no auction
-          to bid past it.
+          Each category has at most {MAX_SPONSORED_SLOTS_PER_CATEGORY} active sponsored positions{" "}
+          <strong>in each metro</strong>. The limit is enforced in the database, so it cannot be
+          oversold, and there is no auction to bid past it. A business can only sponsor a metro it
+          already serves.
         </li>
         <li>An enhanced profile, lead notifications and a performance report on paid plans.</li>
       </ul>

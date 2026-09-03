@@ -8,9 +8,9 @@ import { PendingFeature } from "@/components/ui/pending-feature";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Apply to List Your Business in Plano, TX",
+  title: "Apply to List Your Business",
   description:
-    "Apply to be listed in the Plano Home Hub directory and receive homeowner requests in your categories.",
+    "Apply to be listed in the directory and receive homeowner requests in the categories and areas you serve.",
   alternates: { canonical: "/providers/apply" },
 };
 
@@ -20,7 +20,7 @@ export default function Page() {
       <PageHeader
         title="Apply to list your business"
         trail={[{ href: "/providers/apply", label: "Apply to list your business" }]}
-        description="Apply to be listed in the Plano Home Hub directory and receive homeowner requests in your categories."
+        description="Apply to be listed in the directory and receive homeowner requests in the categories and areas you serve."
       />
       <Container width="default" className="py-12 lg:py-16">
         <PendingFeature
@@ -33,10 +33,10 @@ export default function Page() {
           }
         >
           <p>
-            The application will collect your business details, the Plano ZIP codes and categories
-            you serve, your hours, and your licence, insurance and certification documents.
-            Credential documents are stored privately and are only ever seen by our review team —
-            they are never published. Approval is a human decision and cannot be bought.
+            The application will collect your business details, the metros and categories you serve,
+            your hours, and your licence, insurance and certification documents. Credential
+            documents are stored privately and are only ever seen by our review team — they are
+            never published. Approval is a human decision and cannot be bought.
           </p>
         </PendingFeature>
       </Container>

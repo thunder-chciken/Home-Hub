@@ -7,8 +7,9 @@ import { useFormStatus } from "react-dom";
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
-import { activeLocality } from "@/lib/config/locality";
+import { COVERAGE_LABEL } from "@/lib/config/geography";
 import { submitServiceRequest, type RequestFormState } from "@/lib/requests/actions";
+import type { MarketGroup } from "@/components/forms/service-request-form-types";
 import type { ServiceCategory } from "@/lib/types";
 import {
   CONTACT_METHOD_OPTIONS,
@@ -48,10 +49,12 @@ function SubmitButton() {
  */
 export function ServiceRequestForm({
   categories,
+  marketGroups,
   initialCategorySlug,
   signedInEmail,
 }: {
   categories: readonly ServiceCategory[];
+  marketGroups: readonly MarketGroup[];
   initialCategorySlug?: string;
   signedInEmail?: string | null;
 }) {
@@ -225,33 +228,51 @@ export function ServiceRequestForm({
             </h2>
 
             <div>
-              <label htmlFor="zipCode" className="text-ink-strong block text-sm font-medium">
-                Plano ZIP code
+              <label htmlFor="marketId" className="text-ink-strong block text-sm font-medium">
+                Which area are you in?
               </label>
               <select
-                id="zipCode"
-                name="zipCode"
+                id="marketId"
+                name="marketId"
                 required
                 className={selectClass}
-                aria-describedby={fieldErrors.zipCode ? "zipCode-error" : undefined}
+                aria-describedby={fieldErrors.marketId ? "marketId-error" : "marketId-hint"}
               >
-                <option value="">Choose your ZIP…</option>
-                {activeLocality.residentialZipCodes.map((zip) => (
-                  <option key={zip} value={zip}>
-                    {zip}
-                  </option>
+                <option value="">Choose your city or metro…</option>
+                {/* Grouped by state, because that is how someone locates
+                    themselves in a list of 37. */}
+                {marketGroups.map((group) => (
+                  <optgroup key={group.code} label={group.name}>
+                    {group.markets.map((market) => (
+                      <option key={market.id} value={market.id}>
+                        {market.name}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
-              {fieldErrors.zipCode ? (
-                <p id="zipCode-error" className="text-danger mt-1.5 text-sm">
-                  {fieldErrors.zipCode.join(". ")}
+              {fieldErrors.marketId ? (
+                <p id="marketId-error" className="text-danger mt-1.5 text-sm">
+                  {fieldErrors.marketId.join(". ")}
                 </p>
               ) : (
-                <p className="text-ink-muted mt-1.5 text-sm">
-                  We only cover {activeLocality.city}, {activeLocality.stateAbbr}.
+                <p id="marketId-hint" className="text-ink-muted mt-1.5 text-sm">
+                  Not in one of the metros listed? Choose &ldquo;Elsewhere in&rdquo; your state — we
+                  cover {COVERAGE_LABEL} in full.
                 </p>
               )}
             </div>
+
+            <Field
+              id="zipCode"
+              label="ZIP code"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              required
+              maxLength={10}
+              pattern="\d{5}(-\d{4})?"
+              errors={fieldErrors.zipCode}
+            />
 
             <Field
               id="addressLine1"
@@ -262,19 +283,13 @@ export function ServiceRequestForm({
               errors={fieldErrors.addressLine1}
             />
 
-            <div>
-              <label htmlFor="neighborhood" className="text-ink-strong block text-sm font-medium">
-                Neighbourhood <span className="text-ink-muted font-normal">(optional)</span>
-              </label>
-              <select id="neighborhood" name="neighborhood" className={selectClass}>
-                <option value="">Prefer not to say</option>
-                {activeLocality.neighborhoods.map((neighborhood) => (
-                  <option key={neighborhood} value={neighborhood}>
-                    {neighborhood}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Field
+              id="neighborhood"
+              label="Neighbourhood or area"
+              maxLength={120}
+              hint="Optional. Helps a provider place the job before they call."
+              errors={fieldErrors.neighborhood}
+            />
 
             <fieldset>
               <legend className="text-ink-strong text-sm font-medium">How urgent is it?</legend>
@@ -449,7 +464,7 @@ export function ServiceRequestForm({
 
       <p className="text-ink-muted text-sm leading-relaxed">
         Your request is never published. It goes to our review team and then, with your agreement,
-        to no more than three relevant Plano providers.
+        to no more than three relevant providers serving your area.
       </p>
     </form>
   );

@@ -58,11 +58,11 @@ export default async function ProviderProfilePage(props: PageProps<"/providers/[
         url: new URL(`/providers/${provider.slug}`, siteConfig.url).toString(),
         ...(provider.publicPhone ? { telephone: provider.publicPhone } : {}),
         ...(provider.websiteUrl ? { sameAs: [provider.websiteUrl] } : {}),
-        areaServed: provider.serviceAreaZips.map((zip) => ({
-          "@type": "PostalAddress",
-          addressLocality: siteConfig.market.city,
-          addressRegion: siteConfig.market.stateAbbr,
-          postalCode: zip,
+        // Area served is the markets the business actually named, not a
+        // platform-wide claim on its behalf (spec §18).
+        areaServed: provider.markets.map((market) => ({
+          "@type": "AdministrativeArea",
+          name: market.name,
         })),
       };
 
@@ -197,16 +197,20 @@ export default async function ProviderProfilePage(props: PageProps<"/providers/[
                     <dd className="text-ink mt-0.5">{provider.yearsInBusiness}</dd>
                   </div>
                   <div>
-                    <dt className="text-ink-muted">Plano ZIPs served</dt>
+                    <dt className="text-ink-muted">Areas served</dt>
                     <dd className="text-ink mt-0.5 flex items-start gap-1.5">
                       <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                      <span>{provider.serviceAreaZips.join(", ")}</span>
+                      <span>
+                        {provider.markets.length > 0
+                          ? provider.markets.map((market) => market.name).join(", ")
+                          : "Not stated"}
+                      </span>
                     </dd>
                   </div>
-                  {provider.neighborhoods.length > 0 ? (
+                  {provider.serviceAreaZips.length > 0 ? (
                     <div>
-                      <dt className="text-ink-muted">Areas mentioned</dt>
-                      <dd className="text-ink mt-0.5">{provider.neighborhoods.join(", ")}</dd>
+                      <dt className="text-ink-muted">ZIP codes listed</dt>
+                      <dd className="text-ink mt-0.5">{provider.serviceAreaZips.join(", ")}</dd>
                     </div>
                   ) : null}
                   <div>

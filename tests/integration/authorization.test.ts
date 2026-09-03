@@ -37,6 +37,7 @@ describeIfConfigured("authorization boundaries", () => {
   /** Still awaiting review — the only state in which self-approval is meaningful. */
   let providerPending = "";
   let categoryId = "";
+  let marketId = "";
   let requestId = "";
   let credentialId = "";
 
@@ -62,6 +63,13 @@ describeIfConfigured("authorization boundaries", () => {
       .single();
     categoryId = category!.id;
 
+    const { data: market } = await admin
+      .from("markets")
+      .select("id")
+      .eq("slug", "dallas-fort-worth")
+      .single();
+    marketId = market!.id;
+
     // Two approved, published providers with different owners.
     for (const [label, member] of [
       ["x", memberOfX],
@@ -75,7 +83,7 @@ describeIfConfigured("authorization boundaries", () => {
           public_name: `Test Provider ${label.toUpperCase()} — integration fixture`,
           primary_contact_name: "Fixture Contact",
           address_line1: "1 Private Fixture Road",
-          address_city: "Plano",
+          address_city: "Dallas",
           address_state: "TX",
           address_zip: "75074",
           application_status: "approved",
@@ -97,6 +105,7 @@ describeIfConfigured("authorization boundaries", () => {
       });
       await admin.from("provider_services").insert({ provider_id: id, category_id: categoryId });
       await admin.from("provider_service_areas").insert({ provider_id: id, zip_code: "75074" });
+      await admin.from("provider_markets").insert({ provider_id: id, market_id: marketId });
     }
 
     // A third provider still in the review queue, owned by the same member as
@@ -150,6 +159,7 @@ describeIfConfigured("authorization boundaries", () => {
         title: "Integration fixture request",
         description: "Fixture",
         address_line1: "12 Private Fixture Lane",
+        market_id: marketId,
         zip_code: "75074",
         contact_name: "Fixture Homeowner",
         contact_email: `test-owner-a-${suffix}@example.com`,
@@ -372,6 +382,7 @@ describeIfConfigured("authorization boundaries", () => {
       const { error } = await memberOfX.client.from("sponsored_placements").insert({
         provider_id: providerX,
         category_id: categoryId,
+        market_id: marketId,
         display_order: 2,
         status: "active",
       });
@@ -492,6 +503,7 @@ describeIfConfigured("authorization boundaries", () => {
           .single();
         extraIds.push(data!.id);
         createdProviderIds.push(data!.id);
+        await admin.from("provider_markets").insert({ provider_id: data!.id, market_id: marketId });
       }
 
       // Slots two and three fill normally (provider X already holds one).
@@ -521,18 +533,21 @@ describeIfConfigured("authorization boundaries", () => {
       expect(error!.message).toMatch(/completed request/i);
     });
 
-    it("refuses a service request outside the Plano ZIP allowlist", async () => {
+    it("refuses a service request outside the states we serve", async () => {
       const { error } = await admin.from("service_requests").insert({
         homeowner_id: homeownerA.id,
         category_id: categoryId,
         title: "Out of area",
         description: "Fixture",
+        market_id: marketId,
         zip_code: "90210",
         contact_name: "Fixture",
         contact_email: "out-of-area@example.com",
       });
       expect(error).not.toBeNull();
-      expect(error!.message).toMatch(/outside the active service area/i);
+      expect(error!.message).toMatch(
+        /outside the states we serve|is in .* but the chosen location/i,
+      );
     });
 
     it("refuses a sponsored placement for a category the provider does not offer", async () => {
@@ -545,6 +560,7 @@ describeIfConfigured("authorization boundaries", () => {
       const { error } = await admin.from("sponsored_placements").insert({
         provider_id: providerX,
         category_id: other!.id,
+        market_id: marketId,
         display_order: 1,
         status: "active",
       });

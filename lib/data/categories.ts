@@ -3,26 +3,30 @@ import type { ServiceCategory } from "@/lib/types";
 /**
  * The ten launch categories (spec §6).
  *
- * Copy here is editorial, not promotional: it describes what the work usually
+ * Copy is editorial rather than promotional: it describes what the work usually
  * involves and what a homeowner should ask about. It makes no claim about any
- * particular business, and it deliberately avoids stating specific municipal
- * code requirements — permit rules change, so the copy tells the reader to
- * confirm who is pulling the permit rather than asserting the rule.
+ * particular business.
+ *
+ * Regional detail is kept to what is genuinely true across both states — long
+ * hot summers, spring hail and storm season, expansive clay soils, occasional
+ * hard freezes and ice. Anything narrower than that (a specific city's permit
+ * rules, a specific utility's watering restrictions) is deliberately phrased as
+ * "check yours", because it varies by jurisdiction and we would be guessing.
  */
 export const serviceCategories: readonly ServiceCategory[] = [
   {
     id: "cat-hvac",
     name: "Air Conditioning & Heating",
     slug: "air-conditioning-heating",
-    shortDescription: "Repairs, tune-ups, and system replacement for North Texas summers.",
+    shortDescription: "Repairs, tune-ups, and system replacement for long southern summers.",
     longDescription:
-      "Cooling runs hard and long in Plano, so air conditioning is the service homeowners here call about most. Requests in this category cover emergency repairs, seasonal tune-ups, thermostat and duct work, and full system replacement. Peak demand runs from June through September — if your system is already struggling in May, that is the cheapest time to deal with it.",
+      "Cooling runs hard and long across Texas and Oklahoma, so air conditioning is the service homeowners here call about most. This category covers emergency repairs, seasonal tune-ups, thermostat and duct work, and full system replacement. Demand peaks from June through September, and so do wait times — if your system is already struggling in May, that is the cheapest and easiest time to deal with it.",
     iconKey: "hvac",
     displayOrder: 1,
     isActive: true,
-    seoTitle: "AC & Heating Services in Plano, TX",
+    seoTitle: "AC & Heating Services in Texas & Oklahoma",
     seoDescription:
-      "Describe your air conditioning or heating job and we'll connect you with up to three local Plano providers. Free to homeowners, and your request stays private.",
+      "Describe your air conditioning or heating job and we'll connect you with up to three local providers serving your area. Free to homeowners, and your request stays private.",
     faqs: [
       {
         question: "When should I ask for a tune-up rather than a repair?",
@@ -47,23 +51,23 @@ export const serviceCategories: readonly ServiceCategory[] = [
     slug: "electrical",
     shortDescription: "Panel work, wiring, lighting, EV chargers, and safety inspections.",
     longDescription:
-      "Electrical requests range from a single dead outlet to a panel upgrade or an EV charger install. This is licensed work in Texas, so it is worth confirming licence details before anyone opens a panel. Older Plano homes sometimes need a service upgrade before they can support modern loads like a car charger or a heat pump.",
+      "Electrical requests range from a single dead outlet to a panel upgrade or an EV charger install. This is licensed work in both Texas and Oklahoma, so it is worth confirming licence details before anyone opens a panel. Older houses often need a service upgrade before they can support modern loads like a car charger or a heat pump, and generator interlocks have become a common request after the region's winter storm outages.",
     iconKey: "electrical",
     displayOrder: 2,
     isActive: true,
-    seoTitle: "Electricians in Plano, TX",
+    seoTitle: "Electricians in Texas & Oklahoma",
     seoDescription:
-      "Tell us about your electrical job and we'll share it with up to three relevant Plano electricians. Your request is never published publicly.",
+      "Tell us about your electrical job and we'll share it with up to three relevant electricians serving your area. Your request is never published publicly.",
     faqs: [
       {
         question: "What should I check before hiring an electrician?",
         answer:
-          "Ask for the Texas electrical licence number and confirm it yourself with the Texas Department of Licensing and Regulation. We show which credential documents our team has reviewed, but you should always verify the licence directly.",
+          "Ask for the licence number and confirm it yourself with the state licensing body — the Texas Department of Licensing and Regulation, or the Oklahoma Construction Industries Board. We show which credential documents our team has reviewed, but you should always verify the licence directly.",
       },
       {
         question: "Do I need a permit?",
         answer:
-          "Panel changes, service upgrades and new circuits typically require one. Ask the provider directly whether a permit is needed and who is responsible for pulling it — the answer belongs in the quote, not in a conversation you half remember.",
+          "Panel changes, service upgrades and new circuits typically require one, though the rules are set by your city rather than the state. Ask the provider directly whether a permit is needed and who is responsible for pulling it — the answer belongs in the quote, not in a conversation you half remember.",
       },
     ],
   },
@@ -73,13 +77,13 @@ export const serviceCategories: readonly ServiceCategory[] = [
     slug: "plumbing",
     shortDescription: "Leaks, drains, water heaters, slab leaks, and fixture installation.",
     longDescription:
-      "Plumbing covers everything from a running toilet to a suspected slab leak. North Texas clay soil moves a great deal between wet and dry seasons, which is hard on buried lines, so slab leaks and foundation-related plumbing problems are a recurring local issue. Hard freezes are infrequent but do happen, and burst-pipe calls spike when they do.",
+      "Plumbing covers everything from a running toilet to a suspected slab leak. Much of Texas and Oklahoma sits on expansive clay soils that move a great deal between wet and dry seasons, which is hard on buried lines — so slab leaks and foundation-related plumbing problems are a recurring regional issue. Hard freezes are infrequent but severe when they arrive, and burst-pipe calls spike for weeks afterwards.",
     iconKey: "plumbing",
     displayOrder: 3,
     isActive: true,
-    seoTitle: "Plumbers in Plano, TX",
+    seoTitle: "Plumbers in Texas & Oklahoma",
     seoDescription:
-      "Describe your plumbing problem and we'll connect you with up to three local Plano plumbers. No public listing of your address or contact details.",
+      "Describe your plumbing problem and we'll connect you with up to three local plumbers serving your area. No public listing of your address or contact details.",
     faqs: [
       {
         question: "How do I know if I have a slab leak?",
@@ -99,13 +103,13 @@ export const serviceCategories: readonly ServiceCategory[] = [
     slug: "roofing",
     shortDescription: "Storm and hail damage, leak repairs, inspections, and replacement.",
     longDescription:
-      "Spring storms bring hail to North Texas most years, and roofing is the category where careful hiring matters most. After a significant storm, out-of-area crews arrive quickly and disappear just as quickly. Providers in this directory are businesses that say they serve Plano; we show what credential documents we have reviewed, and we recommend you also confirm anything important yourself before signing.",
+      "Texas and Oklahoma sit squarely in hail country, and spring storm season brings damage across both states most years. Roofing is the category where careful hiring matters most: after a significant storm, out-of-area crews arrive quickly and disappear just as quickly. Providers in this directory are businesses that say they serve your area; we show what credential documents we have reviewed, and we recommend you also confirm anything important yourself before signing.",
     iconKey: "roofing",
     displayOrder: 4,
     isActive: true,
-    seoTitle: "Roofing Contractors in Plano, TX",
+    seoTitle: "Roofing Contractors in Texas & Oklahoma",
     seoDescription:
-      "Hail damage, leaks or a full replacement — describe the job and we'll connect you with up to three Plano roofing providers.",
+      "Hail damage, leaks or a full replacement — describe the job and we'll connect you with up to three roofing providers serving your area.",
     faqs: [
       {
         question: "Should I sign anything at the door after a hailstorm?",
@@ -117,6 +121,11 @@ export const serviceCategories: readonly ServiceCategory[] = [
         answer:
           "You do. A contractor can document damage and meet an adjuster, but be wary of anyone offering to handle the claim on your behalf or to cover your deductible.",
       },
+      {
+        question: "Is a roofer required to be registered?",
+        answer:
+          "Requirements differ by state and by city, and roofing is less uniformly licensed than electrical or plumbing work. Ask for proof of liability insurance and workers' compensation regardless — that is the protection that matters most if something goes wrong on your property.",
+      },
     ],
   },
   {
@@ -125,13 +134,13 @@ export const serviceCategories: readonly ServiceCategory[] = [
     slug: "lawn-care-landscaping",
     shortDescription: "Mowing, irrigation, tree work, cleanups, and landscape design.",
     longDescription:
-      "This category covers recurring mowing and maintenance as well as one-off projects — irrigation repairs, tree trimming, bed rebuilds, sod and drainage work. Summer heat and periodic watering restrictions shape a lot of decisions here, so it is worth asking providers what they recommend for the specific grass and exposure you have.",
+      "This category covers recurring mowing and maintenance as well as one-off projects — irrigation repairs, tree trimming, bed rebuilds, sod and drainage work. Summer heat and periodic watering restrictions shape a lot of decisions here, and restrictions are set locally rather than statewide, so it is worth asking providers what they recommend for the specific grass, soil and exposure you have.",
     iconKey: "lawn",
     displayOrder: 5,
     isActive: true,
-    seoTitle: "Lawn Care & Landscaping in Plano, TX",
+    seoTitle: "Lawn Care & Landscaping in Texas & Oklahoma",
     seoDescription:
-      "Recurring mowing or a one-off landscaping project — tell us what you need and we'll connect you with up to three Plano providers.",
+      "Recurring mowing or a one-off landscaping project — tell us what you need and we'll connect you with up to three providers serving your area.",
     faqs: [
       {
         question: "Recurring service or a one-off visit?",
@@ -141,7 +150,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       {
         question: "What about watering restrictions?",
         answer:
-          "Restrictions in North Texas change with conditions and by provider of water service. Check the current rules with the City of Plano rather than relying on what was true last season.",
+          "Restrictions change with drought conditions and are set by your city or water utility, not by the state. Check the current rules with yours rather than relying on what was true last season.",
       },
     ],
   },
@@ -155,9 +164,9 @@ export const serviceCategories: readonly ServiceCategory[] = [
     iconKey: "garage",
     displayOrder: 6,
     isActive: true,
-    seoTitle: "Garage Door Repair in Plano, TX",
+    seoTitle: "Garage Door Repair in Texas & Oklahoma",
     seoDescription:
-      "Broken spring, failed opener or a door off its track — describe the problem and we'll connect you with up to three Plano garage door providers.",
+      "Broken spring, failed opener or a door off its track — describe the problem and we'll connect you with up to three garage door providers serving your area.",
     faqs: [
       {
         question: "Can I replace a spring myself?",
@@ -181,9 +190,9 @@ export const serviceCategories: readonly ServiceCategory[] = [
     iconKey: "handyman",
     displayOrder: 7,
     isActive: true,
-    seoTitle: "Handyman & Remodeling Services in Plano, TX",
+    seoTitle: "Handyman & Remodeling Services in Texas & Oklahoma",
     seoDescription:
-      "From a punch list of small repairs to a full remodel — describe the work and we'll connect you with up to three Plano providers.",
+      "From a punch list of small repairs to a full remodel — describe the work and we'll connect you with up to three providers serving your area.",
     faqs: [
       {
         question: "How should I describe a punch list?",
@@ -203,13 +212,13 @@ export const serviceCategories: readonly ServiceCategory[] = [
     slug: "painting",
     shortDescription: "Interior and exterior painting, cabinets, and surface prep.",
     longDescription:
-      "Painting requests split into interior work, exterior work, and cabinet refinishing. Exterior painting in North Texas is as much about prep and timing as it is about paint: heat, sun exposure and summer humidity all affect when the work should be scheduled and how long it lasts.",
+      "Painting requests split into interior work, exterior work, and cabinet refinishing. Exterior painting across this region is as much about prep and timing as it is about paint: intense sun, summer heat and wide temperature swings all affect when the work should be scheduled and how long it lasts.",
     iconKey: "painting",
     displayOrder: 8,
     isActive: true,
-    seoTitle: "House Painters in Plano, TX",
+    seoTitle: "House Painters in Texas & Oklahoma",
     seoDescription:
-      "Interior, exterior or cabinet painting — tell us about the job and we'll connect you with up to three Plano painting providers.",
+      "Interior, exterior or cabinet painting — tell us about the job and we'll connect you with up to three painting providers serving your area.",
     faqs: [
       {
         question: "What should a painting quote spell out?",
@@ -229,13 +238,13 @@ export const serviceCategories: readonly ServiceCategory[] = [
     slug: "junk-removal",
     shortDescription: "Hauling, garage and estate cleanouts, and debris removal.",
     longDescription:
-      "Junk removal covers single-item pickups, garage and attic cleanouts, estate clearances, and construction debris. Pricing is usually by volume, so photographs of the pile make a real difference to quote accuracy. Some materials — paint, chemicals, tyres, electronics — are handled separately, so mention them up front.",
+      "Junk removal covers single-item pickups, garage and attic cleanouts, estate clearances, and construction or storm debris. Pricing is usually by volume, so photographs of the pile make a real difference to quote accuracy. Some materials — paint, chemicals, tyres, electronics — are handled separately, so mention them up front.",
     iconKey: "junk",
     displayOrder: 9,
     isActive: true,
-    seoTitle: "Junk Removal in Plano, TX",
+    seoTitle: "Junk Removal in Texas & Oklahoma",
     seoDescription:
-      "Cleanouts, hauling and debris removal — describe what needs to go and we'll connect you with up to three Plano providers.",
+      "Cleanouts, hauling and debris removal — describe what needs to go and we'll connect you with up to three providers serving your area.",
     faqs: [
       {
         question: "How is junk removal priced?",
@@ -255,13 +264,13 @@ export const serviceCategories: readonly ServiceCategory[] = [
     slug: "pest-control",
     shortDescription: "Termites, rodents, ants, mosquitoes, and recurring treatment plans.",
     longDescription:
-      "Pest control requests are either a specific active problem or a recurring preventative plan. Termites are the one worth treating as urgent — the inspection and the treatment are quite different services from general pest control, so say which you are asking about.",
+      "Pest control requests are either a specific active problem or a recurring preventative plan. Termites are the one worth treating as urgent — the inspection and the treatment are quite different services from general pest control, so say which you are asking about. Fire ants, scorpions and seasonal mosquito pressure are common regional requests.",
     iconKey: "pest",
     displayOrder: 10,
     isActive: true,
-    seoTitle: "Pest Control in Plano, TX",
+    seoTitle: "Pest Control in Texas & Oklahoma",
     seoDescription:
-      "Termites, rodents, ants or a recurring plan — describe the problem and we'll connect you with up to three Plano pest control providers.",
+      "Termites, rodents, ants or a recurring plan — describe the problem and we'll connect you with up to three pest control providers serving your area.",
     faqs: [
       {
         question: "One-off treatment or a recurring plan?",

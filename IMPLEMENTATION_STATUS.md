@@ -3,7 +3,12 @@
 Tracks progress against the milestones in `PLANO_HOME_HUB_BUILD_SPEC.md` §26.
 Updated at the end of each milestone.
 
-**Last updated:** 3 September 2026 — end of Milestone 3.
+> **Scope change, 3 September 2026.** The product was specified for Plano only. It now covers
+> **Texas and Oklahoma statewide**, working metro by metro. The spec document still describes the
+> single-city version; where the two disagree, this file is current. See *Statewide expansion*
+> below.
+
+**Last updated:** 3 September 2026 — statewide expansion to Texas and Oklahoma.
 
 ---
 
@@ -304,6 +309,99 @@ from the server log and used, a second click reported "already confirmed", an ad
 approved and assigned it, and the provider saw that lead and accepted it — while **not** seeing a
 second request in a category they do not work in.
 
+## Statewide expansion — Texas and Oklahoma
+
+The build spec describes a Plano-only product, and Milestones 0–3 delivered that. The market
+changed: coverage is now both states in full.
+
+### What the geography model became
+
+One level became two:
+
+| Level      | What it is                                                   | Where it is enforced                      |
+| ---------- | ------------------------------------------------------------ | ----------------------------------------- |
+| **State**  | TX and OK. The outer boundary.                                 | `zip_state()` range check, on write        |
+| **Market** | 37 metros and cities — the unit providers sell into.           | `markets`, `provider_markets`, FK + trigger |
+
+Every state also has a catch-all market (*Elsewhere in Texas*, *Elsewhere in Oklahoma*), so a rural
+address is served rather than turned away. Statewide means statewide.
+
+ZIP codes stay on the record, but they are no longer the membership test — the market is. A ZIP now
+proves which *state* an address is in, and a trigger refuses a record whose ZIP and market disagree
+(a Tulsa market with a Plano ZIP is a data-entry bug, and is now impossible to store).
+
+### Why markets rather than ZIPs, counties or a radius
+
+A provider used to tick seven Plano ZIP codes. Across two states that list is ~3,300 entries, which
+is not a picker anyone can use. Counties are precise but people do not know theirs. A radius needs a
+geocoder, which is not configured. A metro is what a trade business actually sells into and what a
+homeowner says about themselves — "I'm in Tulsa", not "I'm in 74103".
+
+### Sponsored inventory is now per metro
+
+The five-slot cap became five **per category, per metro** — the unique index is
+`(category, market, slot)`. Five slots for the whole of Texas would be simultaneously unsellable and
+irrelevant: a Tulsa homeowner should not see a Houston sponsor. A new trigger check also refuses a
+placement in a metro the provider does not serve, so paying for Houston cannot put a business in
+front of somebody in Tulsa.
+
+### Garage sales are scoped to a market
+
+A statewide weekend list is useless — the product is inherently "drive over on Saturday". Browsing
+filters by metro, and the listing view carries its market.
+
+### The copy changed, not just the place name
+
+Some claims were true of one city and are not true of two states, so several pages were rewritten
+rather than find-and-replaced:
+
+- The About page previously argued *for* the one-city constraint as the differentiator. The honest
+  version now says what actually produces six phone calls is the pay-per-lead business model, not
+  the size of the map — and is explicit that "a person reads every request" is a commitment at
+  current volume rather than a law of nature, with a promise to say so here if that changes.
+- Category copy moved from North-Texas specifics to what is genuinely true across both states, and
+  anything narrower (a city's permit rules, a utility's watering restrictions) is phrased as "check
+  yours" rather than asserted.
+- Consent wording changed, so `SHARE_CONSENT_VERSION` was bumped to `2026-09-03-r2`. A stored
+  consent record must never point at text nobody agreed to.
+
+### The product name
+
+Every reference now reads from `NEXT_PUBLIC_APP_NAME`; nothing is hard-coded in a component. The
+placeholder is **Home Hub** — "Plano Home Hub" no longer describes the product. Renaming is one
+environment variable and a redeploy.
+
+### Migrations
+
+| Migration                     | What it does                                              |
+| ----------------------------- | --------------------------------------------------------- |
+| `0008_statewide_markets.sql`  | States, markets, provider markets, location trigger, per-metro sponsored cap, migrates the Plano data into Dallas–Fort Worth |
+| `0009_directory_markets.sql`  | Public directory and garage-sale views carry markets       |
+
+Nothing was dropped. The old `localities` tables are marked deprecated and retained for one release
+so a rollback does not lose the Plano ZIP list.
+
+### What did not change
+
+The three-provider cap, the consent model, credential rules, and every row-level security policy are
+untouched. Expanding the map relaxed no guarantee — the authorization suite still passes unmodified
+except for fixtures that now need a market.
+
+### Verification
+
+| Check                  | Result                                     |
+| ---------------------- | ------------------------------------------ |
+| `npm run format:check` | Pass                                       |
+| `npm run lint`         | Pass, 0 problems                           |
+| `npm run typecheck`    | Pass                                       |
+| `npm test`             | Pass — 131 tests (68 unit, 63 integration) |
+| `npm run build`        | Pass                                       |
+
+New tests cover the ZIP-to-state boundaries (including El Paso's 885xx block and the two Austin ZIPs
+that sit inside Oklahoma's numeric range), that the TypeScript and SQL copies of that rule agree,
+that a ZIP/market state mismatch is refused, that the sponsored cap is per metro rather than per
+category, and that a provider cannot sponsor a metro it does not serve.
+
 ## Next up — Milestone 4: provider onboarding
 
 1. Draftable provider application with credential uploads to the private bucket.
@@ -334,7 +432,13 @@ second request in a category they do not work in.
   an axe-based check should land in Milestone 7.
 - **`NEXT_PUBLIC_DEMO_MODE=false` is untested.** It should hide the demo banner and leave honest
   empty states; worth verifying before launch.
-- **The neighbourhood list is a working set**, not an authoritative list of Plano neighbourhoods.
+- **Market coverage is a judgement call.** 37 metros is a reasonable launch set, but it is not
+  every city worth naming. Adding one is an admin action, not a deploy.
+- **ZIP-to-state is a range check, not a database.** It rejects out-of-region addresses reliably
+  but cannot know whether a given five digits were ever assigned. Spec §14 calls for a geocoder;
+  this is the documented fallback until one is configured.
+- **SEO has not caught up with the pivot.** There are no per-metro landing pages yet, so the site
+  currently ranks for nothing local. That is the single biggest gap the expansion opened.
 
 ## Documentation deliverables (spec §28)
 

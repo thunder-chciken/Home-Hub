@@ -7,12 +7,13 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PendingFeature } from "@/components/ui/pending-feature";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getActiveCategories, getCategoryBySlug } from "@/lib/data/categories";
+import { listMarketsByState } from "@/lib/data/markets";
 import { features } from "@/lib/env/server";
 
 export const metadata: Metadata = {
-  title: "Request a Home Service in Plano, TX",
+  title: "Request a Home Service in Texas or Oklahoma",
   description:
-    "Describe what your Plano home needs and we will share it with up to three relevant local providers. Free, and your request is never published.",
+    "Describe what your home needs and we will share it with up to three relevant local providers serving your area. Free, and your request is never published.",
   alternates: { canonical: "/request-service" },
 };
 
@@ -21,8 +22,9 @@ export default async function RequestServicePage(props: PageProps<"/request-serv
   const requested = typeof params.category === "string" ? params.category : undefined;
   const category = requested ? getCategoryBySlug(requested) : undefined;
 
-  const [categories, user] = await Promise.all([
+  const [categories, marketGroups, user] = await Promise.all([
     Promise.resolve(getActiveCategories()),
+    listMarketsByState(),
     getCurrentUser(),
   ]);
 
@@ -32,7 +34,7 @@ export default async function RequestServicePage(props: PageProps<"/request-serv
         title="Request a service"
         width="default"
         trail={[{ href: "/request-service", label: "Request a service" }]}
-        description="Tell us what your home needs. A person reads every request, and we share it with at most three local providers who actually serve your ZIP code."
+        description="Tell us what your home needs. A person reads every request, and we share it with at most three providers who actually serve your area."
       />
 
       <Container width="default" className="py-10 lg:py-14">
@@ -40,6 +42,7 @@ export default async function RequestServicePage(props: PageProps<"/request-serv
           <>
             <ServiceRequestForm
               categories={categories}
+              marketGroups={marketGroups}
               initialCategorySlug={category?.slug}
               signedInEmail={user?.email ?? null}
             />
