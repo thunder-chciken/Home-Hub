@@ -68,13 +68,21 @@ fallback when its keys are absent — see [`docs/INTEGRATIONS.md`](./docs/INTEGR
 ```text
 app/                    routes (App Router); server components by default
 components/
-  ui/                   presentational primitives (Button, Card, Badge, Container)
+  ui/                   presentational primitives (Button, Card, Badge, Container,
+                        Section, EmptyState, PageHeader, Breadcrumbs, PolicyPage)
   layout/               header, footer, navigation, demo banner
+  services/             category cards and icon mapping
+  providers/            provider cards and directory filters
+  garage-sales/         sale cards and browsing filters
+  forms/                interactive form components
 lib/
-  config/               site identity and navigation
+  config/               site identity, navigation, and Plano locality rules
+  data/                 domain accessors — fixtures today, database queries from
+                        Milestone 2; signatures are already async and filtered
   env/                  Zod-validated environment; client.ts is browser-safe,
                         server.ts is guarded by the `server-only` package
-  utils.ts              cn(), money and timezone formatting
+  types.ts              public-facing domain types (private fields live elsewhere)
+  utils.ts              cn(), slugify(), money and timezone formatting
 tests/
   unit/                 pure logic and component tests
   integration/          authorization and workflow boundaries

@@ -24,3 +24,13 @@ export function formatInMarketTimezone(
   const date = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat("en-US", { ...options, timeZone }).format(date);
 }
+
+/** Lowercase, hyphenated, ASCII-safe slug. Used for ids and anchors. */
+export function slugify(value: string) {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
