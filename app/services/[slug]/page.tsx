@@ -10,7 +10,9 @@ import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
+import { ZipSearch } from "@/components/forms/zip-search";
 import { getActiveCategories, getCategoryBySlug } from "@/lib/data/categories";
+import { listBrowsableMarkets } from "@/lib/data/markets";
 import { listProviders, listSponsoredProviders } from "@/lib/data/providers";
 import { cn } from "@/lib/utils";
 
@@ -45,10 +47,18 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
   // ordinary organic position. Removing it from the list would understate how
   // many providers cover the category, and could leave the list reading "none"
   // while a paid card sat directly above it.
-  const [sponsored, organic] = await Promise.all([
+  const [sponsored, organic, markets] = await Promise.all([
     listSponsoredProviders(category.slug),
     listProviders({ categorySlug: category.slug }),
+    listBrowsableMarkets(),
   ]);
+
+  // Which metros actually have somebody in this category. Linking only to
+  // those keeps the internal links pointing at pages with content on them,
+  // rather than spraying links at empty ones.
+  const marketsWithProviders = new Set(
+    organic.flatMap((provider) => provider.markets.map((market) => market.slug)),
+  );
 
   const faqJsonLd =
     category.faqs.length > 0
@@ -90,6 +100,17 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
           </>
         }
       />
+
+      <div className="border-line bg-surface-sunken border-b">
+        <Container width="wide" className="py-8">
+          <ZipSearch
+            categorySlug={category.slug}
+            label={`Find ${category.name.toLowerCase()} near you`}
+            hint="Enter your ZIP and we will show providers who serve your area."
+            className="max-w-xl"
+          />
+        </Container>
+      </div>
 
       {sponsored.length > 0 ? (
         <Section
@@ -142,6 +163,38 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
             ))}
           </ul>
         )}
+      </Section>
+
+      <Section
+        title={`${category.name} by area`}
+        description="We work metro by metro. Pick yours to see who covers it."
+        className="bg-surface-sunken border-line border-y"
+      >
+        <ul className="flex flex-wrap gap-2">
+          {markets.map((market) => {
+            const hasProviders = marketsWithProviders.has(market.slug);
+            return (
+              <li key={market.slug}>
+                <Link
+                  href={`/services/${category.slug}/${market.slug}`}
+                  className="border-line-strong bg-surface hover:border-accent rounded-control inline-flex min-h-10 items-center gap-2 border px-3 text-sm"
+                >
+                  {market.name}
+                  <span className="text-ink-muted text-xs">{market.stateCode}</span>
+                  {hasProviders ? (
+                    <span className="bg-green inline-block size-1.5 rounded-full">
+                      <span className="sr-only">has providers</span>
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-ink-muted mt-4 text-sm">
+          A dot marks an area that already has providers in this category. The rest are honestly
+          empty — you can still send a request there.
+        </p>
       </Section>
 
       {category.faqs.length > 0 ? (

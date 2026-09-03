@@ -279,39 +279,63 @@ describeIfConfigured("statewide geography", () => {
   const anon = supabaseConfigured ? anonymousClient() : null!;
   const admin = supabaseConfigured ? adminClient() : null!;
 
-  it("agrees with the TypeScript zipState mirror on every boundary case", async () => {
-    // The SQL function is the one that counts; the TS copy exists for instant
-    // form feedback. Drift between them would show a person one answer and
-    // then refuse their submission with another.
-    const { zipState } = await import("@/lib/config/geography");
-
-    const cases = [
-      "75074",
-      "77002",
-      "78701",
-      "79901",
-      "79999", // TX
-      "88510",
-      "88595", // TX, El Paso block
-      "73301",
-      "73344", // TX, inside Oklahoma's numeric range
-      "73001",
-      "73102",
-      "73199",
-      "73401",
-      "74103",
-      "74966", // OK
-      "90210",
-      "10001",
-      "72201",
-      "64101",
-      "73200",
-      "73250", // neither
+  it("resolves every boundary ZIP to the right state and metro", async () => {
+    const cases: [string, string | null, string | null][] = [
+      ["75074", "TX", "Dallas–Fort Worth"],
+      ["76102", "TX", "Dallas–Fort Worth"],
+      ["77002", "TX", "Houston"],
+      ["78701", "TX", "Austin"],
+      // Two Austin ZIPs that sit inside Oklahoma's numeric range.
+      ["73301", "TX", "Austin"],
+      // El Paso's detached 885xx block.
+      ["88510", "TX", "El Paso"],
+      ["79901", "TX", "El Paso"],
+      ["73102", "OK", "Oklahoma City"],
+      ["74103", "OK", "Tulsa"],
+      // The Oklahoma panhandle has no metro, so it falls to the catch-all
+      // rather than being pinned to a city hours away.
+      ["73942", "OK", "Elsewhere in Oklahoma"],
+      // Outside coverage entirely.
+      ["90210", null, null],
+      ["10001", null, null],
+      ["72201", null, null],
     ];
 
-    for (const zip of cases) {
-      const { data } = await admin.rpc("zip_state", { candidate: zip });
-      expect(data ?? null, `zip ${zip}`).toBe(zipState(zip));
+    for (const [zip, state, market] of cases) {
+      const { data } = await anon.rpc("resolve_zip", { candidate: zip });
+      const row = Array.isArray(data) ? data[0] : data;
+      expect(row?.state_code ?? null, `zip ${zip} state`).toBe(state);
+      expect(row?.market_name ?? null, `zip ${zip} market`).toBe(market);
+    }
+  });
+
+  it("reports honest confidence — a catch-all is not a metro match", async () => {
+    const { data: metro } = await anon.rpc("resolve_zip", { candidate: "75074" });
+    const { data: fallback } = await anon.rpc("resolve_zip", { candidate: "73942" });
+
+    expect((Array.isArray(metro) ? metro[0] : metro)?.confidence).toBe("metro");
+    expect((Array.isArray(fallback) ? fallback[0] : fallback)?.confidence).toBe("state");
+  });
+
+  it("rejects malformed input rather than guessing", async () => {
+    for (const input of ["", "750", "abcde", "7507"]) {
+      const { data } = await anon.rpc("resolve_zip", { candidate: input });
+      expect(Array.isArray(data) ? data.length : data, `input ${input!}`).toBeFalsy();
+    }
+  });
+
+  it("keeps the config coverage labels in step with the active states", async () => {
+    // ACTIVE_STATES and COVERAGE_LABEL are the one place geography is written
+    // twice. This makes forgetting to update them a failing test rather than a
+    // page that quietly lies about where we operate.
+    const { ACTIVE_STATES, COVERAGE_LABEL } = await import("@/lib/config/geography");
+    const { data } = await anon.from("states").select("code, name").eq("is_active", true);
+
+    const fromDb = (data ?? []).map((row) => row.code).toSorted();
+    expect(ACTIVE_STATES.map((state) => state.code).toSorted()).toEqual(fromDb);
+
+    for (const row of data ?? []) {
+      expect(COVERAGE_LABEL, `${row.name} missing from the coverage label`).toContain(row.name);
     }
   });
 
@@ -433,5 +457,99 @@ describeIfConfigured("statewide geography", () => {
 
     expect(error).not.toBeNull();
     expect(error!.message).toMatch(/does not serve/i);
+  });
+});
+
+/**
+ * ZIP lookup and the per-metro pages it feeds.
+ */
+describeIfConfigured("zip lookup", () => {
+  const anon = supabaseConfigured ? anonymousClient() : null!;
+  const admin = supabaseConfigured ? adminClient() : null!;
+
+  it("tolerates the ways people actually type a ZIP", async () => {
+    for (const input of ["75074", " 75074 ", "75074-1234", "75074 1234"]) {
+      const { data } = await anon.rpc("resolve_zip", { candidate: input });
+      const row = Array.isArray(data) ? data[0] : data;
+      expect(row?.market_name, `input ${JSON.stringify(input)}`).toBe("Dallas–Fort Worth");
+    }
+  });
+
+  it("covers every prefix in an active state, so no ZIP falls through", async () => {
+    // Any prefix without a metro must still resolve, via its state's catch-all.
+    // A prefix that resolved to nothing would be a homeowner told we do not
+    // serve them when we do.
+    const { data: prefixes } = await admin
+      .from("zip_prefixes")
+      .select("prefix, state_code, market_id");
+
+    expect(prefixes?.length).toBeGreaterThan(60);
+
+    for (const row of prefixes ?? []) {
+      const zip = `${row.prefix}01`;
+      const { data } = await anon.rpc("resolve_zip", { candidate: zip });
+      const resolved = Array.isArray(data) ? data[0] : data;
+      expect(resolved?.state_code, `prefix ${row.prefix}`).toBe(row.state_code);
+      expect(resolved?.market_id, `prefix ${row.prefix} resolved to nothing`).toBeTruthy();
+    }
+  });
+
+  it("adding a state is data, not a deploy", async () => {
+    // The whole point of the zip_prefixes table. Insert a state, a market and a
+    // prefix, and resolution works immediately — no code change anywhere.
+    await admin.from("states").upsert({
+      code: "ZZ",
+      name: "Testland",
+      slug: "testland",
+      is_active: true,
+      display_order: 99,
+    });
+
+    const { data: market } = await admin
+      .from("markets")
+      .insert({
+        state_code: "ZZ",
+        name: "Test City",
+        slug: "test-city-fixture",
+        kind: "metro",
+      })
+      .select("id")
+      .single();
+
+    await admin.from("zip_prefixes").insert({
+      prefix: "009",
+      state_code: "ZZ",
+      market_id: market!.id,
+      note: "integration fixture",
+    });
+
+    const { data } = await anon.rpc("resolve_zip", { candidate: "00912" });
+    const row = Array.isArray(data) ? data[0] : data;
+    expect(row?.state_code).toBe("ZZ");
+    expect(row?.market_name).toBe("Test City");
+
+    // And deactivating the state takes it back out of coverage.
+    await admin.from("states").update({ is_active: false }).eq("code", "ZZ");
+    const { data: after } = await anon.rpc("resolve_zip", { candidate: "00912" });
+    expect(Array.isArray(after) ? after.length : after).toBeFalsy();
+
+    await admin.from("zip_prefixes").delete().eq("prefix", "009");
+    await admin.from("markets").delete().eq("slug", "test-city-fixture");
+    await admin.from("states").delete().eq("code", "ZZ");
+  });
+
+  it("keeps every prefix pointing at a market in its own state", async () => {
+    // A Texas prefix pointing at an Oklahoma metro would send a homeowner to
+    // providers hundreds of miles away, and nothing else would catch it.
+    const { data } = await admin
+      .from("zip_prefixes")
+      .select("prefix, state_code, markets(state_code)")
+      .not("market_id", "is", null);
+
+    for (const row of data ?? []) {
+      const related = row.markets as { state_code: string }[] | { state_code: string } | null;
+      const marketState = Array.isArray(related) ? related[0]?.state_code : related?.state_code;
+      expect(marketState, `prefix ${row.prefix}`).toBe(row.state_code);
+    }
   });
 });

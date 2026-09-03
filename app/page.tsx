@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 
 import { CategorySearch } from "@/components/forms/category-search";
+import { ZipSearch } from "@/components/forms/zip-search";
 import { GarageSaleCard } from "@/components/garage-sales/garage-sale-card";
 import { ProviderCard } from "@/components/providers/provider-card";
 import { CategoryCard } from "@/components/services/category-card";
@@ -22,6 +23,7 @@ import { Section } from "@/components/ui/section";
 import { siteConfig } from "@/lib/config/site";
 import { getActiveCategories, getPopularCategories } from "@/lib/data/categories";
 import { listGarageSales } from "@/lib/data/garage-sales";
+import { coverageLabel } from "@/lib/data/geography";
 import { listFeaturedProviders } from "@/lib/data/providers";
 import { cn } from "@/lib/utils";
 
@@ -71,9 +73,10 @@ export const revalidate = 900;
 export default async function HomePage() {
   const categories = getActiveCategories();
   const popular = getPopularCategories();
-  const [featured, weekendSales] = await Promise.all([
+  const [featured, weekendSales, coverage] = await Promise.all([
     listFeaturedProviders(3),
     listGarageSales({ thisWeekendOnly: true }),
+    coverageLabel(),
   ]);
 
   return (
@@ -92,6 +95,13 @@ export default async function HomePage() {
               Tell us what your home needs and we&rsquo;ll connect you with up to three relevant
               providers serving your area. Free for homeowners, and your request is never published.
             </p>
+
+            <div className="border-line bg-surface rounded-card shadow-card mt-8 border p-5">
+              <ZipSearch
+                label="Start with your ZIP code"
+                hint={`We will show you who covers your area. Currently ${coverage}.`}
+              />
+            </div>
 
             <CategorySearch categories={categories} />
 

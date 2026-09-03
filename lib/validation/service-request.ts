@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { COVERAGE_LABEL, normalizeZip, zipState } from "@/lib/config/geography";
+import { normalizeZip } from "@/lib/config/geography";
 
 /**
  * Service-request validation (spec §9.1).
@@ -48,7 +48,7 @@ export const SHARE_CONSENT_TEXT =
 export const MARKETING_CONSENT_TEXT =
   "Send me occasional email. Optional, and separate from messages about this request.";
 
-const serviceableZip = z
+const zipCode = z
   .string()
   .trim()
   .min(1, "Enter your ZIP code")
@@ -58,17 +58,14 @@ const serviceableZip = z
       ctx.addIssue({ code: "custom", message: "Enter a 5-digit ZIP code" });
       return z.NEVER;
     }
-    if (!zipState(zip)) {
-      ctx.addIssue({
-        code: "custom",
-        // Naming the coverage area beats "invalid": someone in Kansas deserves
-        // to know why, not just that.
-        message: `We cover ${COVERAGE_LABEL}. ${zip} looks like it is outside both.`,
-      });
-      return z.NEVER;
-    }
     return zip;
   });
+
+// Coverage is deliberately *not* checked here. Which states are active is a
+// database fact, and duplicating it in a client bundle is how a third state
+// ends up rejected by a stale copy of the rules. The location trigger refuses
+// an out-of-area record, and the ZIP lookup tells the person before they get
+// that far.
 
 /** Step 1 — what the job is. */
 export const jobDetailsSchema = z.object({
@@ -90,7 +87,7 @@ export const locationSchema = z.object({
   addressLine1: z.string().trim().max(200).optional().or(z.literal("")),
   /** The metro or city this job is in. Chosen explicitly, not inferred. */
   marketId: z.uuid("Choose the city or metro you are in"),
-  zipCode: serviceableZip,
+  zipCode,
   // Free text now: neighbourhood names do not generalise across 37 markets, so
   // this is a hint for the provider rather than a filter.
   neighborhood: z.string().trim().max(120).optional().or(z.literal("")),

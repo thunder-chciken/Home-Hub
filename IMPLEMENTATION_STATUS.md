@@ -8,7 +8,7 @@ Updated at the end of each milestone.
 > single-city version; where the two disagree, this file is current. See *Statewide expansion*
 > below.
 
-**Last updated:** 3 September 2026 — statewide expansion to Texas and Oklahoma.
+**Last updated:** 3 September 2026 — ZIP lookup and per-metro landing pages.
 
 ---
 
@@ -402,6 +402,67 @@ that sit inside Oklahoma's numeric range), that the TypeScript and SQL copies of
 that a ZIP/market state mismatch is refused, that the sponsored cap is per metro rather than per
 category, and that a provider cannot sponsor a metro it does not serve.
 
+## ZIP lookup and per-metro pages
+
+Two things, pulling the same direction: a homeowner should be able to type a ZIP and see who covers
+them, and coverage will not stop at two states.
+
+### ZIP resolution is data, not code
+
+`zip_prefixes` maps a ZIP3 prefix to a state and a metro. ~69 rows for two states rather than the
+~3,300 individual ZIPs, because the first three digits of a ZIP already correspond closely to
+metropolitan areas — which is exactly the resolution needed.
+
+The previous `zip_state()` hard-coded numeric ranges in SQL, and `lib/config/geography.ts`
+hard-coded them again in TypeScript. Both are gone. **Adding a state is now three INSERTs** — the
+state, its markets, its prefixes — with no deploy, and an integration test proves it by adding a
+fake state, resolving a ZIP in it, deactivating it, and watching resolution stop.
+
+`resolve_zip()` returns state, market and an honest `confidence`: `metro` when the prefix maps to a
+named metro, `state` when it falls through to the catch-all. The interface shows that difference
+rather than hiding it — a catch-all match is labelled *Approximate* with an invitation to pick a
+nearer metro.
+
+Client-side validation no longer decides coverage. It checks ZIP *shape* only; which states are
+active is a database fact, and duplicating it into a browser bundle is how a third state ends up
+rejected by a stale copy of the rules.
+
+### Category × metro landing pages
+
+`/services/[category]/[market]` — "Plumbers in Dallas–Fort Worth". This is the page local search
+actually wants, and the gap the statewide pivot opened: one national category page ranks for
+nothing. 350 combinations, prerendered.
+
+Spec §18 warns against doorway pages, and the guard here is real rather than a note: **a page with
+no providers in that metro is served `noindex`, and is excluded from the sitemap.** It still exists
+and is still useful to a person who navigates to it — it explains the situation and offers the
+request form — but it is not offered to a search engine as an answer, because it is not one yet.
+Pages earn indexing by having something on them. Today that is 11 of 350.
+
+The category index links to every metro, with a marker on the ones that actually have providers, so
+internal links point at pages with content rather than spraying at empty ones.
+
+### Also
+
+- ZIP search on the homepage hero, the providers page and every category page.
+- States gained `display_order`, because `coverageLabel()` was sorting alphabetically ("Oklahoma and
+  Texas") while the config constant said "Texas and Oklahoma". Ordering should reflect where the
+  business operates, which is a judgement rather than a sort.
+
+### Verification
+
+| Check                  | Result                                      |
+| ---------------------- | ------------------------------------------- |
+| `npm run format:check` | Pass                                        |
+| `npm run lint`         | Pass, 0 problems                            |
+| `npm run typecheck`    | Pass                                        |
+| `npm test`             | Pass — 134 tests (73 unit, 61 integration)  |
+| `npm run build`        | Pass — 401 pages                            |
+
+Checked in a browser: `75074` resolves to Dallas–Fort Worth, `74103` to Tulsa, `73942` to *Elsewhere
+in Oklahoma* labelled approximate, and `90210` to an honest "we could not place that". A populated
+metro page is indexable; an empty one is `noindex, follow` and absent from the sitemap.
+
 ## Next up — Milestone 4: provider onboarding
 
 1. Draftable provider application with credential uploads to the private bucket.
@@ -437,8 +498,11 @@ category, and that a provider cannot sponsor a metro it does not serve.
 - **ZIP-to-state is a range check, not a database.** It rejects out-of-region addresses reliably
   but cannot know whether a given five digits were ever assigned. Spec §14 calls for a geocoder;
   this is the documented fallback until one is configured.
-- **SEO has not caught up with the pivot.** There are no per-metro landing pages yet, so the site
-  currently ranks for nothing local. That is the single biggest gap the expansion opened.
+- **ZIP resolution is prefix-level, not address-level.** A ZIP3 that straddles a metro boundary
+  resolves to the larger side. The interface shows its answer back so it can be corrected, and a
+  geocoder would improve it — spec §14 already calls for one.
+- **Metro pages have thin content until providers exist.** They are `noindex` and sitemap-excluded
+  while empty, which is the honest handling, but the SEO benefit only arrives with supply.
 
 ## Documentation deliverables (spec §28)
 

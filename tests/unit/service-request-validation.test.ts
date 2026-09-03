@@ -9,8 +9,12 @@ import {
 } from "@/lib/validation/service-request";
 
 /**
- * The schema the browser and the server both use. The database re-checks the
- * ZIP with its own trigger, proven in the integration suite.
+ * The schema the browser and the server both use.
+ *
+ * It validates *shape*, not coverage. Whether a ZIP is somewhere we operate is
+ * a database question — `resolve_zip` answers it for the interface, and the
+ * location trigger enforces it on write. Keeping coverage out of here is what
+ * lets a new state be an INSERT rather than a deploy.
  */
 function validInput(overrides: Record<string, unknown> = {}) {
   return {
@@ -49,14 +53,24 @@ describe("service request validation", () => {
       }
     });
 
-    it("rejects ZIPs outside both states and names the coverage area", () => {
-      for (const zip of ["90210", "10001", "72201", "64101"]) {
-        const result = serviceRequestSchema.safeParse(validInput({ zipCode: zip }));
-        expect(result.success, `${zip} should be rejected`).toBe(false);
-        if (!result.success) {
-          const message = result.error.issues.map((issue) => issue.message).join(" ");
-          expect(message).toMatch(/Texas and Oklahoma/i);
-        }
+    it("accepts any well-formed ZIP — coverage is not this schema's job", () => {
+      // Deliberate. Which states are active is a database fact, and baking it
+      // into a client bundle is how a third state ends up rejected by a stale
+      // copy of the rules. An out-of-area ZIP is caught by `resolve_zip` (which
+      // tells the person before they submit) and refused outright by the
+      // location trigger — both proven in tests/integration.
+      for (const zip of ["90210", "10001", "72201"]) {
+        expect(serviceRequestSchema.safeParse(validInput({ zipCode: zip })).success, zip).toBe(
+          true,
+        );
+      }
+    });
+
+    it("still rejects a malformed ZIP", () => {
+      for (const zip of ["", "750", "abcde", "7507"]) {
+        expect(serviceRequestSchema.safeParse(validInput({ zipCode: zip })).success, zip).toBe(
+          false,
+        );
       }
     });
 

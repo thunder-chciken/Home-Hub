@@ -3,7 +3,8 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/config/site";
 import { getActiveCategories } from "@/lib/data/categories";
 import { listIndexableGarageSaleSlugs } from "@/lib/data/garage-sales";
-import { listIndexableProviderSlugs } from "@/lib/data/providers";
+import { listBrowsableMarkets } from "@/lib/data/markets";
+import { listIndexableProviderSlugs, listProviders } from "@/lib/data/providers";
 
 /**
  * Sitemap.
@@ -43,10 +44,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/garage-sale-rules", priority: 0.3, changeFrequency: "yearly" },
   ];
 
-  const [providerSlugs, saleSlugs] = await Promise.all([
+  const [providerSlugs, saleSlugs, markets, allProviders] = await Promise.all([
     listIndexableProviderSlugs(),
     listIndexableGarageSaleSlugs(),
+    listBrowsableMarkets(),
+    listProviders(),
   ]);
+
+  /**
+   * Category × metro pages, but only the ones that have providers.
+   *
+   * Every combination is a real route, and a person who navigates to an empty
+   * one gets something useful. But an empty page is served `noindex`, and a
+   * sitemap that lists a noindex URL tells search engines two contradictory
+   * things — which is also exactly the doorway-page pattern spec §18 warns
+   * about. Pages earn their place here by having content.
+   */
+  const categoryMarketRoutes = getActiveCategories().flatMap((category) => {
+    const marketsWithProviders = new Set(
+      allProviders
+        .filter((provider) => provider.categorySlugs.includes(category.slug))
+        .flatMap((provider) => provider.markets.map((market) => market.slug)),
+    );
+
+    return markets
+      .filter((market) => marketsWithProviders.has(market.slug))
+      .map((market) => ({
+        url: `${base}/services/${category.slug}/${market.slug}`,
+        lastModified: now,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      }));
+  });
 
   return [
     ...staticRoutes.map((route) => ({
@@ -67,6 +96,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
+    ...categoryMarketRoutes,
     ...saleSlugs.map((slug) => ({
       url: `${base}/garage-sales/${slug}`,
       lastModified: now,
