@@ -3,7 +3,7 @@
 Tracks progress against the milestones in `PLANO_HOME_HUB_BUILD_SPEC.md` §26.
 Updated at the end of each milestone.
 
-**Last updated:** 3 September 2026 — end of Milestone 2.
+**Last updated:** 3 September 2026 — end of Milestone 3.
 
 ---
 
@@ -14,15 +14,15 @@ Updated at the end of each milestone.
 | 0 — Repository and architecture            | ✅ Complete    |
 | 1 — Public marketplace shell               | ✅ Complete    |
 | 2 — Database and authentication            | ✅ Complete    |
-| 3 — Service-request workflow               | ⬜ Not started |
+| 3 — Service-request workflow               | ✅ Complete    |
 | 4 — Provider onboarding                    | ⬜ Not started |
 | 5 — Garage sales                           | ⬜ Not started |
 | 6 — Payments and sponsored inventory       | ⬜ Not started |
 | 7 — Reviews, reports, and launch hardening | ⬜ Not started |
 
-The site can be browsed end to end and you can sign in, but **nothing can be submitted yet** — the
-request, application, garage-sale and report forms are explicit placeholders. Every provider and
-garage sale is labelled demo content, seeded into the database.
+**The core loop works.** A homeowner can submit a request, confirm it by email, have an
+administrator approve and assign it, and a provider can see and progress that lead — and only that
+lead. Provider applications, garage-sale posting, payments and reviews are still placeholders.
 
 ---
 
@@ -229,22 +229,98 @@ on the admin dashboard; the demo homeowner lands on theirs and is bounced back f
 `/dashboard/admin` and `/dashboard/provider/leads`; category pages render database-backed sponsored
 and organic listings with no console errors.
 
-## Next up — Milestone 3: the service-request workflow
+## Milestone 3 — Service-request workflow ✅
 
-This is the vertical slice the spec asks for (§30): public category page → homeowner request →
+**Exit criteria: the end-to-end request flow works without exposing private requests.** Met, and
+walked through in a browser as well as asserted in tests.
+
+This is the vertical slice the spec asks for in §30: public category page → homeowner request →
 admin approval → assignment to an approved provider → provider lead view.
 
-1. Multi-step request form with Zod validation on both sides and optional photos.
-2. Email verification via a time-limited token, logged locally while Resend is unconfigured.
-3. Admin moderation queue with a deterministic eligibility list.
-4. Assignment capped at three, with the reason recorded.
-5. Provider lead dashboard showing assigned leads only.
-6. Homeowner request dashboard.
+### The flow
+
+- [x] Three-step request form. One `<form>` across all three steps, so nothing typed is lost on a
+      step change, the browser can autofill across steps, and it still submits as a single POST
+      without JavaScript. Hidden steps use the `hidden` attribute, which also removes them from the
+      accessibility tree, and focus moves to each new step heading.
+- [x] Zod validation shared by browser and server; the database re-checks the ZIP independently.
+- [x] Email verification for anonymous submissions. Until the link is clicked the request is not
+      reviewed and is not shared — the confirmation page says exactly that. Signed-in users skip it,
+      because their address is already verified.
+- [x] Tokens are stored as SHA-256 hashes and are single-use; a second click says "already
+      confirmed" rather than erroring. Consumption is a conditional update, so two simultaneous
+      clicks cannot both succeed.
+- [x] Admin moderation queue showing the request, the homeowner's details, and the recorded consent
+      — including which wording version was agreed to — next to the buttons that act on it.
+- [x] Deterministic eligibility list, ordered by fair rotation, then responsiveness, then
+      experience. Excluded providers are counted with reasons.
+- [x] Assignment capped at three, checked in the action for a clear message and enforced by trigger
+      so it holds regardless.
+- [x] Provider lead dashboard: assigned leads only, with status progression.
+- [x] Homeowner dashboard showing which providers received the request, when, and the reason
+      recorded at the time.
+- [x] Transactional email for every step, with an audit entry for every privileged action.
+
+### Decisions worth recording
+
+**Payment is not an input to matching.** `lib/matching/eligibility.ts` does not read a plan, a
+subscription or a placement. Eligibility is absolute — not approved, not published, wrong category
+or wrong ZIP means absent from the list, with no score high enough to get past it.
+
+**Fair rotation leads the ordering.** Sorting on recent lead count first is what stops the same two
+businesses absorbing every request. A provider with no history sorts as if average, so one early
+non-response cannot bury a new business.
+
+**Declining frees a slot; the row stays.** The record of who was given access, and why, survives —
+the homeowner is entitled to see it.
+
+**The provider queries use the session-bound client, not the privileged one.** There is no
+`provider_id` filter in the leads query at all: row-level security supplies the boundary. A
+redundant filter would mask a policy regression rather than reveal it.
+
+**Email degrades rather than blocks.** With Resend unconfigured the message — verification link
+included — is written to the server log, so the whole flow is completable offline. The confirmation
+page says so plainly rather than pretending an email was sent.
+
+### Deviation
+
+Spec §4 suggests React Email for templates. These are plain typed functions returning
+subject/text/html instead: React Email earns its keep across a large template library, and there
+are currently six short messages. Every template ships a text part as well as HTML. Swapping the
+renderer later touches one file.
+
+### Verification
+
+| Check                  | Result                                      |
+| ---------------------- | ------------------------------------------- |
+| `npm run format:check` | Pass                                        |
+| `npm run lint`         | Pass, 0 problems                            |
+| `npm run typecheck`    | Pass                                        |
+| `npm test`             | Pass — 121 tests (66 unit, 55 integration)  |
+| `npm run build`        | Pass — 56 routes                            |
+
+Walked through in a browser: an anonymous request was submitted, the verification link was read
+from the server log and used, a second click reported "already confirmed", an administrator
+approved and assigned it, and the provider saw that lead and accepted it — while **not** seeing a
+second request in a category they do not work in.
+
+## Next up — Milestone 4: provider onboarding
+
+1. Draftable provider application with credential uploads to the private bucket.
+2. Admin review of the business and each credential document separately, writing the exact public
+   sentence rather than generating one.
+3. Public profile publishing, kept separate from approval.
+4. Credential expiry reminders.
 
 ## Known limitations and blockers
 
-- **Nothing can be submitted.** `/request-service`, `/providers/apply`, `/garage-sales/post`,
-  `/report` and `/contact` are explicit placeholders, not working forms. Milestones 3-7.
+- **Photo uploads are not wired into the request form.** The private bucket and its policies
+  exist and are tested, but an anonymous submitter has no session for RLS to check against, so the
+  upload path needs the request to exist first. Deliberately deferred rather than half-built.
+- **`/providers/apply`, `/garage-sales/post`, `/report` and `/contact`** are still explicit
+  placeholders, not working forms. Milestones 4-7.
+- **Rate limiting is modest.** A database-backed count per email address per hour, which stops
+  casual abuse but not a distributed flood — that belongs at the edge and is a launch task.
 - **No email.** Resend is unconfigured, so verification links have nowhere to go yet. The adapter
   will log them locally so flows can be completed without an email account.
 - **No payments.** Stripe is unconfigured; `/advertise` shows plans with checkout disabled.
