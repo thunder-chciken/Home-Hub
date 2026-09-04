@@ -223,3 +223,30 @@ export function fitView(pins: MapPin[], fallback: MapView): MapView {
     zoom,
   };
 }
+
+/**
+ * The pin for one garage sale.
+ *
+ * Fetched from the map projection rather than by widening `GarageSaleSummary`
+ * with coordinates. That type deliberately has nowhere to put a latitude — a
+ * unit test enforces it — and that structural guarantee is worth more than the
+ * convenience of one fewer query. This view resolves rounded-versus-exact in
+ * SQL, so a detail page cannot show a precise pin early even if it tried.
+ */
+export async function getGarageSalePin(slug: string): Promise<GarageSalePin | null> {
+  const pins = await listGarageSalePins();
+  return pins.find((pin) => pin.slug === slug) ?? null;
+}
+
+/**
+ * Every pin for one provider.
+ *
+ * A business that opted in to publishing its address gets a single exact pin.
+ * One that did not gets a pin at the centre of each metro it serves — which on
+ * a profile page reads as coverage, and is the honest answer rather than a
+ * precise-looking dot in the wrong place.
+ */
+export async function getProviderPins(slug: string): Promise<ProviderPin[]> {
+  const pins = await listProviderPins();
+  return pins.filter((pin) => pin.slug === slug);
+}

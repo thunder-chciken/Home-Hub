@@ -10,6 +10,8 @@ import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCategoryBySlug } from "@/lib/data/categories";
+import { LocationMap } from "@/components/maps/location-map";
+import { fitView, getProviderPins } from "@/lib/data/map";
 import { getProviderBySlug, listProviderSlugs } from "@/lib/data/providers";
 import { siteConfig } from "@/lib/config/site";
 import { cn } from "@/lib/utils";
@@ -37,6 +39,12 @@ export default async function ProviderProfilePage(props: PageProps<"/providers/[
   const { slug } = await props.params;
   const provider = await getProviderBySlug(slug);
   if (!provider) notFound();
+
+  // One exact pin if the business chose to publish its address; otherwise a pin
+  // at the centre of each metro it serves, which reads as coverage rather than
+  // as a precise dot in the wrong place.
+  const pins = await getProviderPins(slug);
+  const isExact = pins.some((pin) => pin.isExactLocation);
 
   const categories = provider.categorySlugs
     .map((categorySlug) => getCategoryBySlug(categorySlug))
@@ -135,6 +143,32 @@ export default async function ProviderProfilePage(props: PageProps<"/providers/[
                 ))}
               </ul>
             </section>
+
+            {pins.length > 0 ? (
+              <section aria-labelledby="map-heading">
+                <h2 id="map-heading" className="text-2xl">
+                  {isExact ? "Where they are" : "Where they work"}
+                </h2>
+                <LocationMap
+                  className="mt-4"
+                  pins={pins}
+                  view={
+                    isExact
+                      ? { latitude: pins[0]!.latitude, longitude: pins[0]!.longitude, zoom: 15 }
+                      : fitView(pins, {
+                          latitude: pins[0]!.latitude,
+                          longitude: pins[0]!.longitude,
+                          zoom: 9,
+                        })
+                  }
+                  caption={
+                    isExact
+                      ? "This business publishes its address."
+                      : `Each pin marks the centre of an area this business serves — not where it is based. Most trades work from a home address, which we do not publish.`
+                  }
+                />
+              </section>
+            ) : null}
 
             <section aria-labelledby="reviews-heading">
               <h2 id="reviews-heading" className="text-2xl">

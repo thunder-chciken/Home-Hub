@@ -8,7 +8,7 @@ Updated at the end of each milestone.
 > single-city version; where the two disagree, this file is current. See *Statewide expansion*
 > below.
 
-**Last updated:** 3 September 2026 — live map.
+**Last updated:** 3 September 2026 — live map and detail-page locations.
 
 ---
 
@@ -596,6 +596,26 @@ its metro pin. A slow geocoder must never hold up an approval.
 
 Checked in a browser: real OpenStreetMap tiles, 7 pins, no console errors, sales marked
 *Approximate* before reveal and providers reading "Serves Dallas–Fort Worth" rather than an address.
+
+### Locations on detail pages
+
+Clicking through to a garage sale or a provider now shows that one location on its own map.
+
+The sale page fetches its pin from the map projection rather than from
+`GarageSaleSummary` — that type deliberately has no coordinate field, and a unit test enforces it.
+Keeping the structural guarantee was worth more than saving a query, and the view resolves
+rounded-versus-exact in SQL, so a detail page cannot show a precise pin early even if it tried. Zoom
+follows suit: close in once the address is real, deliberately wide while it is not, so the map does
+not imply precision the pin does not have.
+
+A provider that published its address gets one exact pin. One that did not gets a pin at the centre
+of **each** metro it serves — which on a profile reads as coverage rather than a precise dot in the
+wrong place — with a caption saying so. The demo mechanical business shows two, in Dallas–Fort Worth
+and Oklahoma City.
+
+Neither map is the accessible version of anything: the surrounding page already states the location
+in words (the "Where" card on a sale, "Areas served" on a profile), so the canvas is `aria-hidden`
+and carries a caption explaining what the pin actually means.
 
 ## Next up — Milestone 5: garage sales
 

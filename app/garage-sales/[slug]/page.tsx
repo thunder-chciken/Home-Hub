@@ -7,7 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
+import { LocationMap } from "@/components/maps/location-map";
 import { getGarageSaleBySlug, isAddressRevealed } from "@/lib/data/garage-sales";
+import { getGarageSalePin } from "@/lib/data/map";
 import { formatInMarketTimezone } from "@/lib/utils";
 
 /**
@@ -48,6 +50,11 @@ export default async function GarageSaleDetailPage(props: PageProps<"/garage-sal
 
   const revealed = isAddressRevealed(sale);
 
+  // Fetched from the map projection rather than from the sale itself: that type
+  // has no coordinate field by design, and this view decides rounded-versus-
+  // exact in SQL.
+  const pin = await getGarageSalePin(slug);
+
   return (
     <>
       <PageHeader
@@ -80,6 +87,31 @@ export default async function GarageSaleDetailPage(props: PageProps<"/garage-sal
               </h2>
               <p className="text-ink-muted mt-3 leading-relaxed">{sale.description}</p>
             </section>
+
+            {pin ? (
+              <section aria-labelledby="map-heading">
+                <h2 id="map-heading" className="text-2xl">
+                  Where it is
+                </h2>
+                <LocationMap
+                  className="mt-4"
+                  pins={[pin]}
+                  view={{
+                    latitude: pin.latitude,
+                    longitude: pin.longitude,
+                    // Close in once the address is real; stay wide while it is
+                    // deliberately approximate, so the map does not imply a
+                    // precision the pin does not have.
+                    zoom: pin.addressRevealed ? 15 : 12,
+                  }}
+                  caption={
+                    pin.addressRevealed
+                      ? "The exact address, now that the poster has released it."
+                      : "Approximate. The poster chose when the exact address appears, so this pin is deliberately imprecise until then."
+                  }
+                />
+              </section>
+            ) : null}
 
             {sale.itemCategories.length > 0 ? (
               <section aria-labelledby="items-heading">
