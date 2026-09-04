@@ -26,6 +26,10 @@ export type Market = {
   displayOrder: number;
   /** The fallback market for its state — what makes coverage genuinely statewide. */
   isCatchAll: boolean;
+  /** Approximate centre, for opening a map somewhere sensible. */
+  latitude: number | null;
+  longitude: number | null;
+  mapZoom: number;
 };
 
 type MarketRow = {
@@ -37,6 +41,9 @@ type MarketRow = {
   description: string;
   display_order: number;
   is_catch_all: boolean;
+  latitude: number | null;
+  longitude: number | null;
+  map_zoom: number;
 };
 
 function toMarket(row: MarketRow): Market {
@@ -51,6 +58,9 @@ function toMarket(row: MarketRow): Market {
     description: row.description,
     displayOrder: row.display_order,
     isCatchAll: row.is_catch_all,
+    latitude: row.latitude,
+    longitude: row.longitude,
+    mapZoom: row.map_zoom ?? 10,
   };
 }
 
@@ -60,7 +70,9 @@ const loadMarkets = cache(async (): Promise<Market[]> => {
   const supabase = createSupabasePublicClient();
   const { data, error } = await supabase
     .from("markets")
-    .select("id, state_code, name, slug, kind, description, display_order, is_catch_all")
+    .select(
+      "id, state_code, name, slug, kind, description, display_order, is_catch_all, latitude, longitude, map_zoom",
+    )
     .eq("is_active", true)
     .order("state_code")
     .order("display_order");

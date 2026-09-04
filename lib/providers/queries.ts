@@ -62,7 +62,7 @@ export async function getMyProviderDraft(providerId: string): Promise<ProviderDr
       `id, public_name, legal_name, tagline, description, primary_contact_name,
        public_phone, public_email, website_url, address_line1, address_city,
        address_state, address_zip, years_in_business, emergency_available,
-       financing_available, warranty_information, payment_methods_json,
+       financing_available, show_public_address, warranty_information, payment_methods_json,
        application_status, publication_status, review_notes,
        provider_services(service_categories(slug)),
        provider_markets(market_id)`,
@@ -98,6 +98,7 @@ export async function getMyProviderDraft(providerId: string): Promise<ProviderDr
       data.years_in_business === null ? "" : String(data.years_in_business as number),
     emergencyAvailable: Boolean(data.emergency_available),
     financingAvailable: Boolean(data.financing_available),
+    showPublicAddress: Boolean(data.show_public_address),
     warrantyInformation: (data.warranty_information as string) ?? "",
     categorySlugs,
     marketIds: ((data.provider_markets ?? []) as { market_id: string }[]).map(

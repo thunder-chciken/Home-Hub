@@ -10,6 +10,7 @@ import { getCurrentUser, requireUser } from "@/lib/auth/session";
 import { createSupabaseAdminClient } from "@/lib/db/admin";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { features } from "@/lib/env/server";
+import { geocodeAddress } from "@/lib/maps/geocode";
 import { slugify } from "@/lib/utils";
 import {
   CREDENTIAL_MAX_BYTES,
@@ -62,6 +63,7 @@ function readDraft(formData: FormData) {
     yearsInBusiness: formData.get("yearsInBusiness") ?? "",
     emergencyAvailable: readCheckbox(formData.get("emergencyAvailable")),
     financingAvailable: readCheckbox(formData.get("financingAvailable")),
+    showPublicAddress: readCheckbox(formData.get("showPublicAddress")),
     warrantyInformation: formData.get("warrantyInformation") ?? "",
     categorySlugs: formData.getAll("categorySlugs").map(String),
     marketIds: formData.getAll("marketIds").map(String),
@@ -198,6 +200,7 @@ async function saveDraft(
       years_in_business: typeof input.yearsInBusiness === "number" ? input.yearsInBusiness : null,
       emergency_available: Boolean(input.emergencyAvailable),
       financing_available: Boolean(input.financingAvailable),
+      show_public_address: Boolean(input.showPublicAddress),
       warranty_information: input.warrantyInformation || null,
       payment_methods_json: input.paymentMethods,
       ...(submitting
@@ -220,6 +223,17 @@ async function saveDraft(
 
   await syncCategories(supabase, providerId, input.categorySlugs);
   await syncMarkets(supabase, providerId, input.marketIds);
+
+  // Geocode only when the business asked to be pinned at its address. Opting
+  // out clears the coordinates by trigger, so there is nothing to undo here.
+  if (input.showPublicAddress) {
+    await geocodeProviderAddress(providerId, {
+      line1: input.addressLine1 || null,
+      city: input.addressCity || null,
+      state: input.addressState || null,
+      zip: input.addressZip || null,
+    });
+  }
 
   return { error: null, success: submitting ? "Submitted." : "Saved." };
 }
@@ -493,4 +507,31 @@ export async function getMyProviderId(): Promise<string | null> {
     .maybeSingle();
 
   return (data?.provider_id as string | undefined) ?? null;
+}
+
+/**
+ * Resolve a published business address to coordinates.
+ *
+ * Written with the privileged client because the coordinate columns are not
+ * something a business sets directly — it supplies an address and opts in; we
+ * decide where that is. Failure is non-fatal: no coordinates simply means the
+ * business keeps its metro pin.
+ */
+async function geocodeProviderAddress(
+  providerId: string,
+  parts: { line1: string | null; city: string | null; state: string | null; zip: string | null },
+) {
+  const result = await geocodeAddress(parts);
+  if (!result) return;
+
+  const admin = createSupabaseAdminClient();
+  await admin
+    .from("providers")
+    .update({
+      public_latitude: result.latitude,
+      public_longitude: result.longitude,
+      geocoded_at: new Date().toISOString(),
+    })
+    .eq("id", providerId)
+    .eq("show_public_address", true);
 }

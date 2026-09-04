@@ -37,6 +37,7 @@ export type NavItem = {
 /** Primary header navigation. */
 export const primaryNav: readonly NavItem[] = [
   { href: "/services", label: "Find a Service" },
+  { href: "/map", label: "Map" },
   { href: "/garage-sales", label: "Garage Sales" },
   { href: "/providers", label: "For Providers" },
   { href: "/advertise", label: "Advertise" },
@@ -50,6 +51,7 @@ export const footerNav: readonly { title: string; items: readonly NavItem[] }[] 
       { href: "/services", label: "Browse services" },
       { href: "/request-service", label: "Request a service" },
       { href: "/garage-sales", label: "Garage sales" },
+      { href: "/map", label: "Map" },
       { href: "/how-it-works", label: "How it works" },
     ],
   },

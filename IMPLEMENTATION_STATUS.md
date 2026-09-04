@@ -8,7 +8,7 @@ Updated at the end of each milestone.
 > single-city version; where the two disagree, this file is current. See *Statewide expansion*
 > below.
 
-**Last updated:** 3 September 2026 — end of Milestone 4.
+**Last updated:** 3 September 2026 — live map.
 
 ---
 
@@ -537,6 +537,66 @@ accepted; approve-and-publish worked and wrote an audit entry; and the business 
 public Houston roofing page — which had been `noindex` while empty and became indexable once it had
 a provider — and in the ZIP lookup for 77002.
 
+## Live map
+
+A map at `/map` showing garage sales and providers, filterable by ZIP, metro, service and type.
+
+### Providers are opt-in, and that is the whole design
+
+The application form says, in as many words, **"Business address (never published)"**. The privacy
+doc commits to it and an integration test enforces it. Plotting every provider would have broken
+that promise to every business that had already applied — and a great many trades are run from a
+home address, so it would have been publishing people's homes.
+
+So:
+
+| | Where the pin sits | Address shown |
+| --- | --- | --- |
+| Default (opted out) | Centre of each metro the business serves | None |
+| Opted in | The business's own address | Yes |
+
+The opt-in is a checkbox on the application, off unless ticked, with copy that tells a sole trader
+to leave it alone. Opting back out **erases** the stored coordinates by trigger rather than merely
+hiding them — a latitude sitting in a row we "do not display" is still a stored home address.
+
+Garage sales needed no new privacy work: they already carried rounded public coordinates and exact
+private ones, and the view already chose between them by reveal time. The map just draws what that
+view returns, so a pin is approximate before reveal and disappears entirely when the sale ends.
+
+### Choices worth recording
+
+**Leaflet and OpenStreetMap, not Mapbox.** No API key, so the map works today rather than waiting on
+a plan being bought. `MAP_PROVIDER` remains the switch, and the geocoder already prefers Mapbox when
+a token exists.
+
+**The list is the interface; the map is the enhancement.** Spec §17 requires map information to also
+be available as a list. Here the list always renders, carries the same pins, and reaches every
+destination — and the canvas is `aria-hidden`, because exposing an unusable canvas to a screen
+reader is worse than exposing nothing. It also happens to be what a visitor sees first, since
+Leaflet cannot render on the server.
+
+**Realtime refreshes rather than patching.** A change event says a row changed, not what its *public
+projection* now is — and the projection is where every privacy rule lives. Applying a raw row on the
+client would bypass all of them; re-asking the server cannot. Debounced, so a moderator approving
+five listings causes one refresh.
+
+**Geocoding degrades rather than blocks.** Nominatim by default (rate-limited and identified per its
+usage policy), Mapbox when configured, and null otherwise — in which case the business simply keeps
+its metro pin. A slow geocoder must never hold up an approval.
+
+### Verification
+
+| Check                  | Result                                     |
+| ---------------------- | ------------------------------------------ |
+| `npm run format:check` | Pass                                       |
+| `npm run lint`         | Pass, 0 problems                           |
+| `npm run typecheck`    | Pass                                       |
+| `npm test`             | Pass — 174 tests (90 unit, 84 integration) |
+| `npm run build`        | Pass                                       |
+
+Checked in a browser: real OpenStreetMap tiles, 7 pins, no console errors, sales marked
+*Approximate* before reveal and providers reading "Serves Dallas–Fort Worth" rather than an address.
+
 ## Next up — Milestone 5: garage sales
 
 1. Submission with verification, mirroring the service-request flow.
@@ -554,6 +614,10 @@ a provider — and in the ZIP lookup for 77002.
 - **Credential documents are reviewed outside the app.** The review UI records the outcome, but a
   reviewer currently opens the file through Supabase storage rather than an in-page viewer. The
   signed-URL helper exists; wiring it into the page is a small follow-up.
+- **Supabase Realtime must be enabled per table** for live map updates. Without it the map
+  still works and simply needs a reload — the status line under it says which is happening.
+- **Provider geocoding uses Nominatim by default**, whose usage policy suits occasional lookups at
+  approval time rather than bulk work. A Mapbox token switches it automatically.
 - **No cron schedule is configured.** `/api/cron/credential-expiry` works and is authenticated, but
   nothing calls it yet — that needs a `vercel.json` cron entry and `CRON_SECRET` set in Vercel.
 - **Rate limiting is modest.** A database-backed count per email address per hour, which stops

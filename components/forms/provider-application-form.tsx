@@ -33,6 +33,7 @@ export type ProviderDraft = {
   yearsInBusiness: string;
   emergencyAvailable: boolean;
   financingAvailable: boolean;
+  showPublicAddress: boolean;
   warrantyInformation: string;
   categorySlugs: string[];
   marketIds: string[];
@@ -272,6 +273,36 @@ export function ProviderApplicationForm({
                   placeholder="TX"
                 />
                 <Field id="addressZip" label="ZIP" defaultValue={draft.addressZip} maxLength={10} />
+              </div>
+
+              {/* The one thing that changes "never published". Off unless the
+                  business ticks it, and reversible — opting out erases the
+                  stored coordinates rather than merely hiding them. */}
+              <div className="border-line-strong bg-surface-sunken rounded-control border p-4">
+                <label className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    name="showPublicAddress"
+                    defaultChecked={draft.showPublicAddress}
+                    className="border-line-strong text-accent mt-0.5 size-5 shrink-0 rounded"
+                    aria-describedby="showPublicAddress-hint"
+                  />
+                  <span>
+                    <span className="text-ink-strong block text-sm font-medium">
+                      Publish this address and pin my business on the map
+                    </span>
+                    <span
+                      id="showPublicAddress-hint"
+                      className="text-ink-muted mt-1 block text-sm leading-relaxed"
+                    >
+                      Leave this off unless you have a shop or office you are happy for anyone to
+                      turn up at. With it off — the default — your address stays private and you
+                      appear at the centre of each area you serve, which is how most trades working
+                      from home should have it. You can change your mind at any time; we erase the
+                      map coordinates when you do.
+                    </span>
+                  </span>
+                </label>
               </div>
             </div>
           </fieldset>

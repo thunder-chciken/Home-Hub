@@ -68,6 +68,14 @@ export const providerDraftSchema = z.object({
   yearsInBusiness: z.union([z.coerce.number().int().min(0).max(200), z.literal("")]).optional(),
   emergencyAvailable: z.unknown().optional(),
   financingAvailable: z.unknown().optional(),
+  /**
+   * Publish the business address and pin it on the public map.
+   *
+   * Off unless the business ticks it. The application has always said the
+   * address is never published, and many trades run from a home — so this is a
+   * decision only the business gets to make, and it is reversible.
+   */
+  showPublicAddress: z.unknown().optional(),
   warrantyInformation: optionalText(2000),
   categorySlugs: z.array(z.string()).default([]),
   marketIds: z.array(z.uuid()).default([]),
