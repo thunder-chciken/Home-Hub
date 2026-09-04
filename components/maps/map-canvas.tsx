@@ -41,10 +41,12 @@ function makeIcon(color: string) {
   });
 }
 
+// Kept in step with the brand primitives in app/globals.css. Leaflet builds
+// these into a data: URI at module scope, so they cannot read a CSS variable.
 const ICONS = {
-  provider: makeIcon("#2367a3"),
-  sale: makeIcon("#d69a2d"),
-  selected: makeIcon("#2f7d5b"),
+  provider: makeIcon("#5f7150"),
+  sale: makeIcon("#b08968"),
+  selected: makeIcon("#3f4b35"),
 };
 
 /** Pans the map when the list selection changes. */

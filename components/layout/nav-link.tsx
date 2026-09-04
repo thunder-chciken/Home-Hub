@@ -29,10 +29,13 @@ export function NavLink({
       aria-current={isActive ? "page" : undefined}
       onClick={onNavigate}
       className={cn(
-        "rounded-control px-3 py-2 text-sm font-medium transition-colors",
+        "rounded-control px-3 py-2 text-[0.6875rem] font-medium tracking-[0.14em] uppercase",
+        "transition-colors",
+        // The active item carries an underline as well as a colour shift, so
+        // "you are here" survives greyscale and colour-blindness.
         isActive
-          ? "text-accent-hover bg-accent-soft"
-          : "text-ink hover:text-accent-hover hover:bg-accent-soft/60",
+          ? "text-ink-strong decoration-accent underline decoration-2 underline-offset-[0.6rem]"
+          : "text-ink-muted hover:text-ink-strong",
         className,
       )}
     >

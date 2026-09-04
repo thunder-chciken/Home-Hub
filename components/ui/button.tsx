@@ -13,24 +13,29 @@ import { cn } from "@/lib/utils";
 export const buttonVariants = cva(
   cn(
     "inline-flex items-center justify-center gap-2 rounded-control",
-    "font-medium whitespace-nowrap transition-colors",
+    // Small, tracked-out and uppercase — the label reads as a piece of the
+    // typography rather than as a chunk of UI sitting on top of it.
+    "font-medium tracking-[0.12em] uppercase whitespace-nowrap transition-colors",
     "disabled:pointer-events-none disabled:opacity-55",
     "aria-disabled:pointer-events-none aria-disabled:opacity-55",
     "[&_svg]:pointer-events-none [&_svg]:size-[1.125em] [&_svg]:shrink-0",
+    // Uppercase kills the descenders that normally separate glyphs, so the
+    // icon needs its own breathing room.
+    "[&_svg]:-mr-0.5",
   ),
   {
     variants: {
       variant: {
         primary: "bg-accent text-accent-ink hover:bg-accent-hover",
         secondary: "bg-surface text-ink-strong border border-line-strong hover:bg-surface-sunken",
-        ghost: "text-accent hover:bg-accent-soft",
-        highlight: "bg-highlight text-navy hover:brightness-95",
+        ghost: "text-accent-text hover:bg-accent-soft",
+        highlight: "bg-highlight text-ink-strong hover:brightness-95",
         danger: "bg-danger text-white hover:brightness-110",
       },
       size: {
-        sm: "min-h-9 px-3 text-sm",
-        md: "min-h-11 px-4 text-base",
-        lg: "min-h-12 px-6 text-base sm:text-lg",
+        sm: "min-h-9 px-3.5 text-[0.6875rem]",
+        md: "min-h-11 px-5 text-xs",
+        lg: "min-h-12 px-7 text-xs sm:text-[0.8125rem]",
       },
       block: {
         true: "w-full",

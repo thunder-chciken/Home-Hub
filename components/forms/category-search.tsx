@@ -39,11 +39,11 @@ export function CategorySearch({ categories }: { categories: readonly ServiceCat
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8" role="search">
-      <label htmlFor={inputId} className="text-ink-strong block text-sm font-medium">
+    <form onSubmit={handleSubmit} role="search">
+      <label htmlFor={inputId} className="font-display text-ink-strong block text-2xl">
         What does your home need?
       </label>
-      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search
             aria-hidden="true"
@@ -70,7 +70,7 @@ export function CategorySearch({ categories }: { categories: readonly ServiceCat
           Search
         </Button>
       </div>
-      <p id={hintId} className="text-ink-muted mt-2 text-sm">
+      <p id={hintId} className="text-ink-muted mt-3 text-sm">
         Ten service categories across Texas and Oklahoma. Choose one or describe the job in your own
         words.
       </p>

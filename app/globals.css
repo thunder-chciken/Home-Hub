@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Plano Home Hub — design tokens
+   Home Hub — design tokens
 
    Layer 1 (@theme)        raw brand primitives -> Tailwind utilities
    Layer 2 (:root)         semantic roles, editable in one place
@@ -10,41 +10,56 @@
    Change a brand colour once in Layer 1; change what a colour *means* in
    Layer 2. Components should only ever reference Layer 3 utilities
    (bg-surface, text-ink-muted, border-line, ...), never raw hex values.
+
+   The palette is warm and earthy: a cream ground, deep sage for action, and
+   clay as the one warm accent. Contrast ratios are noted where they are the
+   reason a value is what it is — several greens here are a shade deeper than
+   the reference they came from, because the reference's mid-sage carries white
+   text at about 3.6:1 and body copy needs 4.5:1.
    ========================================================================== */
 
 @theme {
-  /* --- Brand primitives (spec section 16) ------------------------------- */
-  --color-navy: #0b2742; /* Deep navy    — headings, footer, dark surfaces */
-  --color-navy-tint: #16385a;
-  --color-community: #2367a3; /* Community blue — primary actions, links     */
-  --color-community-dark: #1a4f7d;
-  --color-community-tint: #e8f1f9;
-  --color-gold: #d69a2d; /* Warm gold    — accents only, never as text  */
-  --color-gold-tint: #fbf1dd;
-  --color-gold-ink: #85560c; /* Accessible text partner for warm gold      */
-  --color-cream: #f7f4ec; /* Soft cream   — page ground                  */
-  --color-green: #2f7d5b; /* Fresh green  — success, "active" states     */
-  --color-green-tint: #e6f2ec;
-  --color-charcoal: #202a33; /* Charcoal     — body text                    */
-  --color-slate: #5a6672; /* Muted body text — 4.9:1 on white            */
-  --color-line: #e0dcd2; /* Hairline borders on cream                   */
-  --color-line-strong: #c8c2b5;
-  --color-danger: #b3261e; /* Error red — 5.9:1 on white (WCAG AA)        */
-  --color-danger-tint: #fceceb;
+  /* --- Brand primitives ------------------------------------------------- */
+  --color-sage: #5f7150; /* Deep sage    — primary actions. 5.3:1 on white */
+  --color-sage-dark: #4b5a3f; /* Hover                                          */
+  --color-sage-deep: #3f4b35; /* Footer + dark bands. 8.9:1 with white          */
+  --color-sage-tint: #eaeee3; /* Soft fill on cream                             */
+  --color-sage-ink: #3d4a33; /* Sage as text on cream — 7.6:1                   */
+
+  --color-clay: #b08968; /* Warm clay    — accents only, never as body text */
+  --color-clay-tint: #f4ece3;
+  --color-clay-ink: #7a5636; /* Accessible text partner for clay — 5.1:1       */
+
+  --color-cream: #f7f4ee; /* Soft cream   — page ground                     */
+  --color-linen: #efeae1; /* Linen        — sunken surfaces, quiet bands    */
+  --color-bark: #2f2b26; /* Warm near-black — headings, 12.8:1 on cream    */
+  --color-stone: #6a655c; /* Muted body text — 5.3:1 on cream               */
+
+  --color-line: #e3ded4; /* Hairline borders on cream                      */
+  --color-line-strong: #cdc6b8;
+
+  /* Status colours, warmed to sit inside the palette rather than beside it */
+  --color-green: #4b7355; /* Success / "active"                             */
+  --color-green-tint: #e6eee8;
+  --color-danger: #a63a2b; /* 5.4:1 on white                                 */
+  --color-danger-tint: #f8ebe8;
   --color-warning: #8a5a00;
-  --color-warning-tint: #fdf3e0;
+  --color-warning-tint: #fbf1de;
 
-  /* --- Typography ------------------------------------------------------- */
+  /* --- Typography -------------------------------------------------------
+     A high-contrast old-style serif for display, a neutral sans for
+     everything that has to be read at length or at speed. Body copy stays
+     sans on purpose: Cormorant is beautiful at 48px and hard work at 15px. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-figtree), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, "Times New Roman", serif;
 
-  /* --- Radii: subtle, never pill-shaped cards --------------------------- */
-  --radius-card: 0.75rem;
-  --radius-control: 0.5rem;
+  /* --- Radii: squared off. Nothing here is a pill. ---------------------- */
+  --radius-card: 0.125rem;
+  --radius-control: 0.125rem;
 
-  /* --- Restrained elevation -------------------------------------------- */
-  --shadow-card: 0 1px 2px rgb(11 39 66 / 0.06), 0 1px 3px rgb(11 39 66 / 0.04);
-  --shadow-raised: 0 4px 12px rgb(11 39 66 / 0.08), 0 1px 3px rgb(11 39 66 / 0.05);
+  /* --- Elevation: almost none. The look is flat planes and hairlines. --- */
+  --shadow-card: 0 1px 2px rgb(47 43 38 / 0.04);
+  --shadow-raised: 0 8px 28px rgb(47 43 38 / 0.1), 0 2px 6px rgb(47 43 38 / 0.05);
 }
 
 /* --- Semantic roles ------------------------------------------------------ */
@@ -53,28 +68,42 @@
 
   --page: var(--color-cream);
   --surface: #ffffff;
-  --surface-sunken: #faf8f3;
-  --surface-inverse: var(--color-navy);
+  --surface-sunken: var(--color-linen);
+  --surface-inverse: var(--color-sage-deep);
 
-  --ink: var(--color-charcoal);
-  --ink-strong: var(--color-navy);
-  --ink-muted: var(--color-slate);
+  --ink: #443f38; /* Body copy — 8.4:1 on cream */
+  --ink-strong: var(--color-bark);
+  --ink-muted: var(--color-stone);
   --ink-inverse: #ffffff;
-  --ink-inverse-muted: #c3d0dd;
+  --ink-inverse-muted: #ccd3c2;
 
   --line: var(--color-line);
   --line-strong: var(--color-line-strong);
 
-  --accent: var(--color-community);
-  --accent-hover: var(--color-community-dark);
-  --accent-soft: var(--color-community-tint);
+  --accent: var(--color-sage);
+  --accent-hover: var(--color-sage-dark);
+  --accent-soft: var(--color-sage-tint);
   --accent-ink: #ffffff;
+  /* Sage as a *text* colour needs to be darker than sage as a *fill*. */
+  --accent-text: var(--color-sage-ink);
 
-  --highlight: var(--color-gold);
-  --highlight-soft: var(--color-gold-tint);
-  --highlight-ink: var(--color-gold-ink);
+  --highlight: var(--color-clay);
+  --highlight-soft: var(--color-clay-tint);
+  --highlight-ink: var(--color-clay-ink);
 
-  --focus-ring: var(--color-gold);
+  /*
+   * One ring that works on all four grounds we actually use: cream, white,
+   * linen and the deep sage band.
+   *
+   * A single mid-tone ring cannot do that. Clay reads at 1.2:1 against a sage
+   * button and bark reads at 1.5:1 against the sage band — both effectively
+   * invisible, which fails WCAG 2.2 non-text contrast. So the indicator is two
+   * rings: a dark outline with a white collar filling the offset gap. On light
+   * grounds the dark ring carries it (12.8:1 on cream); on dark grounds the
+   * white collar does (9.3:1 on deep sage).
+   */
+  --focus-ring: var(--color-bark);
+  --focus-collar: #ffffff;
 }
 
 @theme inline {
@@ -96,6 +125,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
 
   --color-highlight: var(--highlight);
   --color-highlight-soft: var(--highlight-soft);
@@ -118,21 +148,32 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1rem; /* never smaller than 16px for body copy */
-    line-height: 1.6;
+    line-height: 1.65;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
 
+  /*
+   * Serif headings, set light and open.
+   *
+   * Cormorant runs small and delicate for its nominal size, so headings get a
+   * touch more size and near-neutral tracking rather than the tight negative
+   * tracking a grotesque wants.
+   */
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-display);
     color: var(--ink-strong);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1.15;
     text-wrap: balance;
+  }
+
+  h1 {
+    font-weight: 400;
   }
 
   /* A single, consistently visible focus ring everywhere (WCAG 2.2 AA). */
@@ -140,6 +181,8 @@
     outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
     border-radius: 2px;
+    /* The collar fills the offset gap — see --focus-collar above. */
+    box-shadow: 0 0 0 2px var(--focus-collar);
   }
 
   /* Never rely on the UA default of removing outlines on mouse focus. */
@@ -150,6 +193,37 @@
   ::selection {
     background-color: var(--accent-soft);
     color: var(--ink-strong);
+  }
+}
+
+/* --- Components ---------------------------------------------------------- */
+@layer components {
+  /*
+   * The small tracked-out label that sits above a heading, and the hairline
+   * that trails it. Used often enough across sections to be worth a name.
+   */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  .eyebrow-rule {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .eyebrow-rule::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 1px;
+    background-color: var(--line-strong);
   }
 }
 
@@ -173,5 +247,8 @@
 @media (forced-colors: active) {
   :focus-visible {
     outline-color: Highlight;
+    /* Forced colours drop box-shadow anyway; say so rather than leave a rule
+       that looks like it is doing something. */
+    box-shadow: none;
   }
 }

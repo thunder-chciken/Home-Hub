@@ -23,13 +23,11 @@ export function PageHeader({
     <div className="border-line bg-surface border-b">
       <Container width={width} className="py-8 lg:py-12">
         {trail ? <Breadcrumbs trail={trail} /> : null}
-        {eyebrow ? (
-          <p className="text-highlight-ink mt-4 text-sm font-semibold tracking-wide uppercase">
-            {eyebrow}
-          </p>
-        ) : null}
+        {eyebrow ? <p className="eyebrow mt-4">{eyebrow}</p> : null}
         <h1
-          className={trail && !eyebrow ? "mt-4 text-3xl sm:text-4xl" : "mt-2 text-3xl sm:text-4xl"}
+          className={
+            trail && !eyebrow ? "mt-4 text-4xl sm:text-5xl" : "mt-2.5 text-4xl sm:text-5xl"
+          }
         >
           {title}
         </h1>

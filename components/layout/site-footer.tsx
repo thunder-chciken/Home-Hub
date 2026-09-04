@@ -9,11 +9,11 @@ export function SiteFooter() {
 
   return (
     <footer className="bg-surface-inverse text-ink-inverse-muted mt-auto">
-      <Container width="wide" className="py-12 lg:py-16">
+      <Container width="wide" className="py-14 lg:py-20">
         <div className="grid gap-10 lg:grid-cols-[1.25fr_repeat(4,1fr)]">
           <div className="max-w-xs">
             <BrandMark inverse />
-            <p className="mt-4 text-sm leading-relaxed">
+            <p className="mt-5 text-sm leading-relaxed">
               A connection service for {siteConfig.coverage.label}. We introduce homeowners to local
               home-service businesses — we do not perform the work or guarantee its outcome.
             </p>
@@ -23,16 +23,16 @@ export function SiteFooter() {
             <nav key={group.title} aria-labelledby={`footer-${group.title.toLowerCase()}`}>
               <h2
                 id={`footer-${group.title.toLowerCase()}`}
-                className="text-ink-inverse text-sm font-semibold"
+                className="eyebrow text-ink-inverse font-sans"
               >
                 {group.title}
               </h2>
-              <ul className="mt-3 space-y-2 text-sm">
+              <ul className="mt-4 space-y-2.5 text-sm">
                 {group.items.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="hover:text-ink-inverse rounded-sm transition-colors"
+                      className="hover:text-ink-inverse rounded-sm underline-offset-4 transition-colors hover:underline"
                     >
                       {item.label}
                     </Link>
@@ -43,8 +43,8 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="border-ink-inverse-muted/20 mt-12 border-t pt-6 text-sm">
-          <p className="text-ink-inverse-muted">
+        <div className="border-ink-inverse-muted/25 mt-14 border-t pt-6 text-sm">
+          <p>
             Sponsored placements are paid advertising and are labelled &ldquo;Sponsored&rdquo;
             wherever they appear. Paid placement does not imply endorsement, and never determines
             which providers receive a homeowner&rsquo;s request. See our{" "}

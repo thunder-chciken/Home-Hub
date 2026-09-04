@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Inter } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -14,9 +14,15 @@ const inter = Inter({
   display: "swap",
 });
 
-const figtree = Figtree({
+/**
+ * The display face. Weights are pinned rather than variable because Cormorant
+ * at 300 is too fragile for a card heading and at 700 stops looking like
+ * Cormorant; 400 and 500 are the two that carry the whole scale.
+ */
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-figtree",
+  weight: ["400", "500", "600"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
@@ -49,13 +55,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b2742",
+  themeColor: "#3f4b35",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${figtree.variable}`}>
+    <html lang="en" className={`${inter.variable} ${cormorant.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

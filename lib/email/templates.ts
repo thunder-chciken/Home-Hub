@@ -28,15 +28,15 @@ function escapeHtml(value: string): string {
 /** Shared shell: a readable, restrained layout that survives most mail clients. */
 function layout(bodyHtml: string, footerNote?: string): string {
   return `<!doctype html>
-<html lang="en"><body style="margin:0;padding:24px;background:#f7f4ec;font-family:-apple-system,'Segoe UI',sans-serif;color:#202a33;line-height:1.6">
+<html lang="en"><body style="margin:0;padding:24px;background:#f7f4ee;font-family:-apple-system,'Segoe UI',sans-serif;color:#443f38;line-height:1.6">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto">
     <tr><td style="padding-bottom:16px">
-      <span style="font-size:18px;font-weight:600;color:#0b2742">${escapeHtml(siteConfig.name)}</span>
+      <span style="font-size:18px;font-weight:600;color:#2f2b26">${escapeHtml(siteConfig.name)}</span>
     </td></tr>
-    <tr><td style="background:#ffffff;border:1px solid #e0dcd2;border-radius:12px;padding:24px">
+    <tr><td style="background:#ffffff;border:1px solid #e3ded4;border-radius:12px;padding:24px">
       ${bodyHtml}
     </td></tr>
-    <tr><td style="padding-top:16px;font-size:13px;color:#5a6672">
+    <tr><td style="padding-top:16px;font-size:13px;color:#6a655c">
       ${footerNote ? `<p style="margin:0 0 8px">${footerNote}</p>` : ""}
       <p style="margin:0">${escapeHtml(siteConfig.name)} — serving ${escapeHtml(siteConfig.coverage.label)}.
       We are a connection service; we do not perform the work or guarantee its outcome.</p>
@@ -46,7 +46,7 @@ function layout(bodyHtml: string, footerNote?: string): string {
 }
 
 function button(href: string, label: string): string {
-  return `<p style="margin:24px 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:#2367a3;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:500">${escapeHtml(label)}</a></p>`;
+  return `<p style="margin:24px 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:#5f7150;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:500">${escapeHtml(label)}</a></p>`;
 }
 
 /** Sent to an anonymous submitter. Nothing is shared until they click. */
@@ -79,9 +79,9 @@ nothing will be sent.
   const html = layout(
     `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
      <p style="margin:0 0 12px">Please confirm this email address so we can start work on your request:</p>
-     <p style="margin:0 0 12px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 12px;padding:12px;background:#efeae1;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
      ${button(params.verifyUrl, "Confirm my request")}
-     <p style="margin:0;font-size:14px;color:#5a6672">The link expires in ${params.expiresInHours} hours. Until you confirm, nothing happens — your request is not reviewed and it is not shared with anybody.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">The link expires in ${params.expiresInHours} hours. Until you confirm, nothing happens — your request is not reviewed and it is not shared with anybody.</p>`,
     "If you did not make this request, ignore this email and nothing will be sent.",
   );
 
@@ -116,9 +116,9 @@ will tell you honestly rather than sending it to somebody unsuitable.
   const html = layout(
     `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
      <p style="margin:0 0 12px">Thanks — your request is confirmed:</p>
-     <p style="margin:0 0 16px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 16px;padding:12px;background:#efeae1;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
      <p style="margin:0 0 12px">A person on our team reads every request before it goes anywhere. Once it is reviewed we will share it with up to three local providers who work in that category and serve your ZIP code.</p>
-     <p style="margin:0;font-size:14px;color:#5a6672">If we cannot match it yet, we will tell you honestly rather than sending it to somebody unsuitable.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">If we cannot match it yet, we will tell you honestly rather than sending it to somebody unsuitable.</p>`,
   );
 
   return {
@@ -162,7 +162,7 @@ own questions, and hire the one you want — or nobody at all.
      <p style="margin:0 0 12px">Your request <strong>${escapeHtml(params.title)}</strong> has been shared with ${params.providerNames.length} provider${params.providerNames.length === 1 ? "" : "s"}:</p>
      <ul style="margin:0 0 16px;padding-left:20px">${params.providerNames.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
      <p style="margin:0 0 12px">They can see the details you gave us and may contact you using the method you chose. Nobody else has been given access.</p>
-     <p style="margin:0;font-size:14px;color:#5a6672">You are under no obligation to any of them.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">You are under no obligation to any of them.</p>`,
   );
 
   return {
@@ -205,9 +205,9 @@ and use their details only for this job.
   const html = layout(
     `<p style="margin:0 0 12px">${escapeHtml(params.providerName)},</p>
      <p style="margin:0 0 12px">You have been assigned a new lead:</p>
-     <p style="margin:0 0 12px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.categoryName)}</strong> — ${escapeHtml(params.marketName)} ${escapeHtml(params.zipCode)}</p>
+     <p style="margin:0 0 12px;padding:12px;background:#efeae1;border-radius:8px"><strong>${escapeHtml(params.categoryName)}</strong> — ${escapeHtml(params.marketName)} ${escapeHtml(params.zipCode)}</p>
      ${button(params.leadsUrl, "View the lead")}
-     <p style="margin:0;font-size:14px;color:#5a6672">This request has been shared with no more than three providers. Please contact the homeowner using the method they chose, and use their details only for this job.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">This request has been shared with no more than three providers. Please contact the homeowner using the method they chose, and use their details only for this job.</p>`,
   );
 
   return { to: params.to, subject, text, html, type: "lead.assigned", userId: params.userId };
@@ -239,9 +239,9 @@ think we have got this wrong, reply and tell us — a person reads these.
   const html = layout(
     `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
      <p style="margin:0 0 12px">We are not able to take your request forward:</p>
-     <p style="margin:0 0 12px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 12px;padding:12px;background:#efeae1;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
      <p style="margin:0 0 12px"><strong>Reason:</strong> ${escapeHtml(params.reason)}</p>
-     <p style="margin:0;font-size:14px;color:#5a6672">We would rather tell you straight than pass it to somebody unsuitable. If you think we have got this wrong, reply and tell us — a person reads these.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">We would rather tell you straight than pass it to somebody unsuitable. If you think we have got this wrong, reply and tell us — a person reads these.</p>`,
   );
 
   return {
@@ -290,7 +290,7 @@ before anything on file expires.
          : "Your profile is not published yet — we will let you know as soon as it goes live."
      }</p>
      ${button(`${siteConfig.url}/dashboard/provider/profile`, "Open your dashboard")}
-     <p style="margin:0;font-size:14px;color:#5a6672">Approval means a person reviewed your business and the documents you gave us. It does not mean we verified your licence with the state or confirmed your insurance is currently in force — what we publish says exactly what we looked at, and nothing more.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">Approval means a person reviewed your business and the documents you gave us. It does not mean we verified your licence with the state or confirmed your insurance is currently in force — what we publish says exactly what we looked at, and nothing more.</p>`,
   );
 
   return { to: params.to, subject, text, html, type: "provider.approved", userId: params.userId };
@@ -317,9 +317,9 @@ again — it comes straight back to us.
 
   const html = layout(
     `<p style="margin:0 0 12px">We have looked at the application for <strong>${escapeHtml(params.businessName)}</strong> and need a few things changed before we can approve it:</p>
-     <p style="margin:0 0 16px;padding:12px;background:#faf8f3;border-radius:8px;white-space:pre-wrap">${escapeHtml(params.notes)}</p>
+     <p style="margin:0 0 16px;padding:12px;background:#efeae1;border-radius:8px;white-space:pre-wrap">${escapeHtml(params.notes)}</p>
      ${button(`${siteConfig.url}/dashboard/provider/profile`, "Update your application")}
-     <p style="margin:0;font-size:14px;color:#5a6672">Your application is saved exactly as you left it.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">Your application is saved exactly as you left it.</p>`,
   );
 
   return {
@@ -353,7 +353,7 @@ us — a person reads these.
   const html = layout(
     `<p style="margin:0 0 12px">We are not able to list <strong>${escapeHtml(params.businessName)}</strong> at the moment.</p>
      <p style="margin:0 0 12px"><strong>Reason:</strong> ${escapeHtml(params.reason)}</p>
-     <p style="margin:0;font-size:14px;color:#5a6672">If you think we have got this wrong, or the situation changes, reply and tell us — a person reads these.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">If you think we have got this wrong, or the situation changes, reply and tell us — a person reads these.</p>`,
   );
 
   return { to: params.to, subject, text, html, type: "provider.rejected", userId: params.userId };
@@ -455,9 +455,9 @@ this, ignore this email and the listing will quietly expire.
   const html = layout(
     `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
      <p style="margin:0 0 12px">Please confirm this email address so we can review your listing:</p>
-     <p style="margin:0 0 12px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 12px;padding:12px;background:#efeae1;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
      ${button(params.verifyUrl, "Confirm my listing")}
-     <p style="margin:0;font-size:14px;color:#5a6672">The link expires in ${params.expiresInHours} hours. Until you confirm, your listing does not appear anywhere and your address is not shown to anybody.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">The link expires in ${params.expiresInHours} hours. Until you confirm, your listing does not appear anywhere and your address is not shown to anybody.</p>`,
     "If you did not post this, ignore this email and the listing will quietly expire.",
   );
 
@@ -490,9 +490,9 @@ address becomes visible.
   const html = layout(
     `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
      <p style="margin:0 0 12px">Thanks — your listing is in our review queue:</p>
-     <p style="margin:0 0 16px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 16px;padding:12px;background:#efeae1;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
      <p style="margin:0 0 12px">A person reads every listing before it appears. Until it is published, nothing about it is public — including your address.</p>
-     <p style="margin:0;font-size:14px;color:#5a6672">We will email you as soon as it goes live.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">We will email you as soon as it goes live.</p>`,
   );
 
   return {
@@ -539,10 +539,10 @@ The listing removes itself when the sale ends, and the address goes with it.
   const html = layout(
     `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
      <p style="margin:0 0 12px">Your listing is live:</p>
-     <p style="margin:0 0 16px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 16px;padding:12px;background:#efeae1;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
      <p style="margin:0 0 12px">Until <strong>${escapeHtml(reveal)}</strong> the map shows only the rough area, about a kilometre across. Your exact street address becomes visible at that time, which is what you chose when you posted.</p>
      ${button(fullUrl, "View the listing")}
-     <p style="margin:0;font-size:14px;color:#5a6672">You can change the reveal time or take the listing down from your dashboard. The listing removes itself when the sale ends, and the address goes with it.</p>`,
+     <p style="margin:0;font-size:14px;color:#6a655c">You can change the reveal time or take the listing down from your dashboard. The listing removes itself when the sale ends, and the address goes with it.</p>`,
   );
 
   return {
@@ -581,7 +581,7 @@ sorted out — ${siteConfig.url}/garage-sales/post
   const html = layout(
     `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
      <p style="margin:0 0 12px">We are not able to publish this listing:</p>
-     <p style="margin:0 0 16px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 16px;padding:12px;background:#efeae1;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
      <p style="margin:0 0 12px"><strong>Why:</strong> ${escapeHtml(params.reason)}</p>
      <p style="margin:0 0 12px">We have deleted the address you gave us.</p>
      ${button(`${siteConfig.url}/garage-sales/post`, "Post another sale")}`,
