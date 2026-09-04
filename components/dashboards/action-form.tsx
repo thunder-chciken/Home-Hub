@@ -7,7 +7,9 @@ import { useFormStatus } from "react-dom";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import type { AdminActionState } from "@/lib/requests/admin-actions";
 
-const initialState: AdminActionState = { error: null };
+type ActionState = AdminActionState & { fieldErrors?: Record<string, string[]> };
+
+const initialState: ActionState = { error: null };
 
 function Submit({
   label,
@@ -43,7 +45,7 @@ export function ActionForm({
   children,
   className,
 }: {
-  action: (state: AdminActionState, formData: FormData) => Promise<AdminActionState>;
+  action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   label: string;
   pendingLabel: string;
   variant?: ButtonProps["variant"];
@@ -52,6 +54,8 @@ export function ActionForm({
   className?: string;
 }) {
   const [state, formAction] = useActionState(action, initialState);
+
+  const fieldMessages = Object.values(state.fieldErrors ?? {}).flat();
 
   return (
     <form action={formAction} className={className}>
@@ -63,6 +67,21 @@ export function ActionForm({
           <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {state.error}
         </p>
+      ) : null}
+
+      {/* Field-level rejections are shown too. An action that refuses a value
+          and says nothing looks exactly like one that accepted it — which for
+          something like credential wording would leave a reviewer believing
+          they had published a claim they had not. */}
+      {fieldMessages.length > 0 ? (
+        <ul role="alert" className="mt-2 space-y-1">
+          {fieldMessages.map((message) => (
+            <li key={message} className="text-danger flex items-start gap-1.5 text-sm">
+              <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              {message}
+            </li>
+          ))}
+        </ul>
       ) : null}
       {state.success ? (
         <p role="status" className="text-green mt-2 flex items-start gap-1.5 text-sm">

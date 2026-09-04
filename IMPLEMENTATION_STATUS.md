@@ -8,7 +8,7 @@ Updated at the end of each milestone.
 > single-city version; where the two disagree, this file is current. See *Statewide expansion*
 > below.
 
-**Last updated:** 3 September 2026 — ZIP lookup and per-metro landing pages.
+**Last updated:** 3 September 2026 — end of Milestone 4.
 
 ---
 
@@ -20,7 +20,7 @@ Updated at the end of each milestone.
 | 1 — Public marketplace shell               | ✅ Complete    |
 | 2 — Database and authentication            | ✅ Complete    |
 | 3 — Service-request workflow               | ✅ Complete    |
-| 4 — Provider onboarding                    | ⬜ Not started |
+| 4 — Provider onboarding                    | ✅ Complete    |
 | 5 — Garage sales                           | ⬜ Not started |
 | 6 — Payments and sponsored inventory       | ⬜ Not started |
 | 7 — Reviews, reports, and launch hardening | ⬜ Not started |
@@ -463,21 +463,99 @@ Checked in a browser: `75074` resolves to Dallas–Fort Worth, `74103` to Tulsa,
 in Oklahoma* labelled approximate, and `90210` to an honest "we could not place that". A populated
 metro page is indexable; an empty one is `noindex, follow` and absent from the sitemap.
 
-## Next up — Milestone 4: provider onboarding
+## Milestone 4 — Provider onboarding ✅
 
-1. Draftable provider application with credential uploads to the private bucket.
-2. Admin review of the business and each credential document separately, writing the exact public
-   sentence rather than generating one.
-3. Public profile publishing, kept separate from approval.
-4. Credential expiry reminders.
+**Exit criteria: a provider can apply, be reviewed and publish, without public access to private
+documents.** Met, and walked end to end in a browser.
+
+### The flow
+
+- [x] Draftable application. One long form rather than a wizard — an applicant is working from
+      business records, often across sittings, and a wizard makes it harder to jump to the field you
+      have the answer for. Draft-saving requires only a business name, so nothing is lost for want of
+      a detail you have not looked up.
+- [x] Two schemas, not one flag: a draft holds half-finished work, a submission has to be
+      reviewable.
+- [x] Credential uploads to the private bucket, with server-side type and size validation and a
+      server-generated filename — a client-supplied path is never trusted (spec §12).
+- [x] Admin review of the business and each document separately.
+- [x] Publishing kept separate from approval.
+- [x] Credential expiry reminders and an expiry sweep, on an authenticated cron endpoint.
+
+### A trigger that was blocking the applicant
+
+`guard_provider_privileged_columns` refused *any* change to `application_status` by a non-admin.
+Correct for approval — a business must not approve itself — but it also blocked the one transition
+an applicant must be able to make: handing a finished draft over for review. Without the fix, an
+application could be filled in and never submitted.
+
+`0012` opens exactly two edges for an owner or manager — `draft → pending_review` and
+`changes_requested → pending_review` — and nothing else. The reverse is closed too: an application
+cannot be pulled back out of review to be edited quietly while a reviewer is looking at it.
+
+### The public wording is validated, not just documented
+
+The credential label is the one place the product makes a claim about a business. Spec §29 says we
+must never call a provider licensed, insured, bonded, background-checked or verified unless the
+stored review status supports that exact statement — and we do not run those checks.
+
+So the reviewer writes the sentence by hand, and the schema **refuses** wording that overclaims:
+"verified", "fully insured", "background-checked", "licensed and insured", "vetted", "guaranteed",
+"certified by us", "endorsed". A template was considered and rejected — it would produce a sentence
+nobody read before it was published, and the whole point is that a person opened a document and said
+what they saw.
+
+Marking a credential anything other than `reviewed` clears the label, so a rejected or expired
+document cannot leave a claim standing. The expiry sweep does the same: a sentence saying "reviewed
+through June 2027" stops being displayed once that date passes, because it has stopped being true.
+
+### A UI bug the browser walkthrough caught
+
+Entering deliberately overclaiming wording was correctly refused by the server — nothing was stored
+— but the reviewer saw **nothing at all**. `ActionForm` rendered `error` and `success` and silently
+dropped `fieldErrors`. A silent refusal reads exactly like a silent success, which for credential
+wording would leave a reviewer believing they had published a claim they had not. Fixed, and the
+message now appears inline.
+
+Worth noting the tests did not catch this: they asserted the schema refuses the wording, which it
+did. The gap was between a correct refusal and a person being told about it, and only using the
+thing found it.
+
+### Verification
+
+| Check                  | Result                                       |
+| ---------------------- | -------------------------------------------- |
+| `npm run format:check` | Pass                                         |
+| `npm run lint`         | Pass, 0 problems                             |
+| `npm run typecheck`    | Pass                                         |
+| `npm test`             | Pass — 166 tests (90 unit, 76 integration)   |
+| `npm run build`        | Pass                                         |
+
+Walked through in a browser: a pending application appeared in the queue with its agreement record;
+overclaiming credential wording was refused with a visible explanation; accurate wording was
+accepted; approve-and-publish worked and wrote an audit entry; and the business then appeared on the
+public Houston roofing page — which had been `noindex` while empty and became indexable once it had
+a provider — and in the ZIP lookup for 77002.
+
+## Next up — Milestone 5: garage sales
+
+1. Submission with verification, mirroring the service-request flow.
+2. Admin moderation before publication.
+3. Address-reveal controls in the poster's hands.
+4. Automatic expiry, already enforced on read and by the scheduled job.
 
 ## Known limitations and blockers
 
 - **Photo uploads are not wired into the request form.** The private bucket and its policies
   exist and are tested, but an anonymous submitter has no session for RLS to check against, so the
   upload path needs the request to exist first. Deliberately deferred rather than half-built.
-- **`/providers/apply`, `/garage-sales/post`, `/report` and `/contact`** are still explicit
-  placeholders, not working forms. Milestones 4-7.
+- **`/garage-sales/post`, `/report` and `/contact`** are still explicit placeholders, not working
+  forms. Milestones 5-7.
+- **Credential documents are reviewed outside the app.** The review UI records the outcome, but a
+  reviewer currently opens the file through Supabase storage rather than an in-page viewer. The
+  signed-URL helper exists; wiring it into the page is a small follow-up.
+- **No cron schedule is configured.** `/api/cron/credential-expiry` works and is authenticated, but
+  nothing calls it yet — that needs a `vercel.json` cron entry and `CRON_SECRET` set in Vercel.
 - **Rate limiting is modest.** A database-backed count per email address per hour, which stops
   casual abuse but not a distributed flood — that belongs at the edge and is a launch task.
 - **No email.** Resend is unconfigured, so verification links have nowhere to go yet. The adapter

@@ -253,3 +253,154 @@ think we have got this wrong, reply and tell us — a person reads these.
     userId: params.userId,
   };
 }
+
+/** Sent when an application is approved. */
+export function providerApprovedEmail(params: {
+  to: string;
+  businessName: string;
+  published: boolean;
+  userId?: string | null;
+}): EmailMessage {
+  const subject = `${params.businessName} has been approved`;
+
+  const text = `Good news — ${params.businessName} has been approved.
+
+${
+  params.published
+    ? "Your profile is live, and you can start receiving leads in the categories and areas you listed."
+    : "Your profile is not published yet — we will let you know as soon as it goes live."
+}
+
+A reminder of what approval does and does not mean. It means a person reviewed
+your business and the documents you gave us. It does not mean we have verified
+your licence with the state, confirmed your insurance is currently in force, or
+checked your work. What we publish about your credentials says exactly what we
+looked at, and nothing more.
+
+Please keep your licence and insurance details current. We will remind you
+before anything on file expires.
+
+— ${siteConfig.name}`;
+
+  const html = layout(
+    `<p style="margin:0 0 12px">Good news — <strong>${escapeHtml(params.businessName)}</strong> has been approved.</p>
+     <p style="margin:0 0 12px">${
+       params.published
+         ? "Your profile is live, and you can start receiving leads in the categories and areas you listed."
+         : "Your profile is not published yet — we will let you know as soon as it goes live."
+     }</p>
+     ${button(`${siteConfig.url}/dashboard/provider/profile`, "Open your dashboard")}
+     <p style="margin:0;font-size:14px;color:#5a6672">Approval means a person reviewed your business and the documents you gave us. It does not mean we verified your licence with the state or confirmed your insurance is currently in force — what we publish says exactly what we looked at, and nothing more.</p>`,
+  );
+
+  return { to: params.to, subject, text, html, type: "provider.approved", userId: params.userId };
+}
+
+/** Sent when a reviewer needs something changed before they can approve. */
+export function providerChangesRequestedEmail(params: {
+  to: string;
+  businessName: string;
+  notes: string;
+  userId?: string | null;
+}): EmailMessage {
+  const subject = `We need a little more for ${params.businessName}`;
+
+  const text = `We have looked at the application for ${params.businessName} and need a
+few things changed before we can approve it:
+
+${params.notes}
+
+Your application is saved exactly as you left it. Make the changes and submit
+again — it comes straight back to us.
+
+— ${siteConfig.name}`;
+
+  const html = layout(
+    `<p style="margin:0 0 12px">We have looked at the application for <strong>${escapeHtml(params.businessName)}</strong> and need a few things changed before we can approve it:</p>
+     <p style="margin:0 0 16px;padding:12px;background:#faf8f3;border-radius:8px;white-space:pre-wrap">${escapeHtml(params.notes)}</p>
+     ${button(`${siteConfig.url}/dashboard/provider/profile`, "Update your application")}
+     <p style="margin:0;font-size:14px;color:#5a6672">Your application is saved exactly as you left it.</p>`,
+  );
+
+  return {
+    to: params.to,
+    subject,
+    text,
+    html,
+    type: "provider.changes_requested",
+    userId: params.userId,
+  };
+}
+
+/** Sent when an application will not be taken forward. */
+export function providerRejectedEmail(params: {
+  to: string;
+  businessName: string;
+  reason: string;
+  userId?: string | null;
+}): EmailMessage {
+  const subject = `About the application for ${params.businessName}`;
+
+  const text = `We are not able to list ${params.businessName} at the moment.
+
+Reason: ${params.reason}
+
+If you think we have got this wrong, or the situation changes, reply and tell
+us — a person reads these.
+
+— ${siteConfig.name}`;
+
+  const html = layout(
+    `<p style="margin:0 0 12px">We are not able to list <strong>${escapeHtml(params.businessName)}</strong> at the moment.</p>
+     <p style="margin:0 0 12px"><strong>Reason:</strong> ${escapeHtml(params.reason)}</p>
+     <p style="margin:0;font-size:14px;color:#5a6672">If you think we have got this wrong, or the situation changes, reply and tell us — a person reads these.</p>`,
+  );
+
+  return { to: params.to, subject, text, html, type: "provider.rejected", userId: params.userId };
+}
+
+/** Sent ahead of a credential expiring, and again once it has. */
+export function credentialExpiringEmail(params: {
+  to: string;
+  businessName: string;
+  credentialName: string;
+  expiresAt: string;
+  alreadyExpired: boolean;
+  userId?: string | null;
+}): EmailMessage {
+  const subject = params.alreadyExpired
+    ? `${params.credentialName} has expired`
+    : `${params.credentialName} expires soon`;
+
+  const text = `${params.businessName},
+
+Your ${params.credentialName} ${params.alreadyExpired ? "expired on" : "expires on"} ${params.expiresAt}.
+
+${
+  params.alreadyExpired
+    ? "We have removed the statement about it from your public profile, because it is no longer true. Upload the current document and we will review it."
+    : "Upload the renewed document before then and we will review it, so nothing disappears from your profile."
+}
+
+— ${siteConfig.name}`;
+
+  const html = layout(
+    `<p style="margin:0 0 12px">${escapeHtml(params.businessName)},</p>
+     <p style="margin:0 0 12px">Your <strong>${escapeHtml(params.credentialName)}</strong> ${params.alreadyExpired ? "expired on" : "expires on"} ${escapeHtml(params.expiresAt)}.</p>
+     <p style="margin:0 0 12px">${
+       params.alreadyExpired
+         ? "We have removed the statement about it from your public profile, because it is no longer true. Upload the current document and we will review it."
+         : "Upload the renewed document before then and we will review it, so nothing disappears from your profile."
+     }</p>
+     ${button(`${siteConfig.url}/dashboard/provider/credentials`, "Manage credentials")}`,
+  );
+
+  return {
+    to: params.to,
+    subject,
+    text,
+    html,
+    type: "provider.credential_expiring",
+    userId: params.userId,
+  };
+}
