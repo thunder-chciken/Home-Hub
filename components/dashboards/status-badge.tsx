@@ -52,3 +52,20 @@ export function urgencyLabel(urgency: string): string {
   if (urgency === "soon") return "Soon";
   return "Flexible";
 }
+
+const garageSaleStatuses: Record<
+  string,
+  { label: string; tone: "neutral" | "info" | "success" | "warning" | "danger" }
+> = {
+  draft: { label: "Waiting for you to confirm", tone: "warning" },
+  pending_review: { label: "Awaiting review", tone: "info" },
+  published: { label: "Live", tone: "success" },
+  rejected: { label: "Not published", tone: "danger" },
+  canceled: { label: "Cancelled", tone: "neutral" },
+  expired: { label: "Finished", tone: "neutral" },
+};
+
+export function GarageSaleStatusBadge({ status }: { status: string }) {
+  const entry = garageSaleStatuses[status] ?? { label: status, tone: "neutral" as const };
+  return <Badge tone={entry.tone}>{entry.label}</Badge>;
+}

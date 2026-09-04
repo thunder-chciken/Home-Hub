@@ -404,3 +404,195 @@ ${
     userId: params.userId,
   };
 }
+
+// -----------------------------------------------------------------------------
+// Garage sales
+//
+// Every one of these says something about the address, because that is the part
+// of posting a garage sale that has a consequence. A poster should never have to
+// guess when their street address becomes visible.
+// -----------------------------------------------------------------------------
+
+/** Formats a reveal instant the way a person would say it. */
+function whenInMarketTime(iso: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: siteConfig.coverage.timeZone,
+  }).format(new Date(iso));
+}
+
+/** Sent to an anonymous poster. The listing does nothing until they click. */
+export function verifyGarageSaleEmail(params: {
+  to: string;
+  name: string;
+  title: string;
+  verifyUrl: string;
+  expiresInHours: number;
+}): EmailMessage {
+  const subject = `Confirm your garage sale listing`;
+
+  const text = `Hi ${params.name},
+
+Please confirm this email address so we can review your listing:
+
+  ${params.title}
+
+Confirm it here:
+${params.verifyUrl}
+
+The link expires in ${params.expiresInHours} hours.
+
+Until you confirm, nothing happens: your listing is not reviewed, it does not
+appear anywhere, and your address is not shown to anybody. If you did not post
+this, ignore this email and the listing will quietly expire.
+
+— ${siteConfig.name}`;
+
+  const html = layout(
+    `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
+     <p style="margin:0 0 12px">Please confirm this email address so we can review your listing:</p>
+     <p style="margin:0 0 12px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     ${button(params.verifyUrl, "Confirm my listing")}
+     <p style="margin:0;font-size:14px;color:#5a6672">The link expires in ${params.expiresInHours} hours. Until you confirm, your listing does not appear anywhere and your address is not shown to anybody.</p>`,
+    "If you did not post this, ignore this email and the listing will quietly expire.",
+  );
+
+  return { to: params.to, subject, text, html, type: "garage_sale.verify" };
+}
+
+/** Sent once a listing has entered the review queue. */
+export function garageSaleReceivedEmail(params: {
+  to: string;
+  name: string;
+  title: string;
+  userId?: string | null;
+}): EmailMessage {
+  const subject = "Your garage sale is with us";
+
+  const text = `Hi ${params.name},
+
+Thanks — your listing is in our review queue:
+
+  ${params.title}
+
+A person reads every listing before it appears. Until it is published, nothing
+about it is public — including your address.
+
+We will email you as soon as it goes live, and remind you then when your exact
+address becomes visible.
+
+— ${siteConfig.name}`;
+
+  const html = layout(
+    `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
+     <p style="margin:0 0 12px">Thanks — your listing is in our review queue:</p>
+     <p style="margin:0 0 16px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 12px">A person reads every listing before it appears. Until it is published, nothing about it is public — including your address.</p>
+     <p style="margin:0;font-size:14px;color:#5a6672">We will email you as soon as it goes live.</p>`,
+  );
+
+  return {
+    to: params.to,
+    subject,
+    text,
+    html,
+    type: "garage_sale.received",
+    userId: params.userId,
+  };
+}
+
+/** Sent when a listing goes live. States the reveal time plainly. */
+export function garageSalePublishedEmail(params: {
+  to: string;
+  name: string;
+  title: string;
+  url: string;
+  revealAt: string;
+  userId?: string | null;
+}): EmailMessage {
+  const subject = "Your garage sale is live";
+  const fullUrl = `${siteConfig.url}${params.url}`;
+  const reveal = whenInMarketTime(params.revealAt);
+
+  const text = `Hi ${params.name},
+
+Your listing is live:
+
+  ${params.title}
+  ${fullUrl}
+
+Until ${reveal}, the map shows only the rough area — about a kilometre across.
+Your exact street address becomes visible at ${reveal}, which is what you chose
+when you posted.
+
+You can change that time, or take the listing down entirely, from your
+dashboard: ${siteConfig.url}/dashboard/homeowner/garage-sales
+
+The listing removes itself when the sale ends, and the address goes with it.
+
+— ${siteConfig.name}`;
+
+  const html = layout(
+    `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
+     <p style="margin:0 0 12px">Your listing is live:</p>
+     <p style="margin:0 0 16px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 12px">Until <strong>${escapeHtml(reveal)}</strong> the map shows only the rough area, about a kilometre across. Your exact street address becomes visible at that time, which is what you chose when you posted.</p>
+     ${button(fullUrl, "View the listing")}
+     <p style="margin:0;font-size:14px;color:#5a6672">You can change the reveal time or take the listing down from your dashboard. The listing removes itself when the sale ends, and the address goes with it.</p>`,
+  );
+
+  return {
+    to: params.to,
+    subject,
+    text,
+    html,
+    type: "garage_sale.published",
+    userId: params.userId,
+  };
+}
+
+/** Sent when a listing is refused. Always carries the reason. */
+export function garageSaleRejectedEmail(params: {
+  to: string;
+  name: string;
+  title: string;
+  reason: string;
+  userId?: string | null;
+}): EmailMessage {
+  const subject = "About your garage sale listing";
+
+  const text = `Hi ${params.name},
+
+We are not able to publish this listing:
+
+  ${params.title}
+
+Why: ${params.reason}
+
+We have deleted the address you gave us. You are welcome to post again with that
+sorted out — ${siteConfig.url}/garage-sales/post
+
+— ${siteConfig.name}`;
+
+  const html = layout(
+    `<p style="margin:0 0 12px">Hi ${escapeHtml(params.name)},</p>
+     <p style="margin:0 0 12px">We are not able to publish this listing:</p>
+     <p style="margin:0 0 16px;padding:12px;background:#faf8f3;border-radius:8px"><strong>${escapeHtml(params.title)}</strong></p>
+     <p style="margin:0 0 12px"><strong>Why:</strong> ${escapeHtml(params.reason)}</p>
+     <p style="margin:0 0 12px">We have deleted the address you gave us.</p>
+     ${button(`${siteConfig.url}/garage-sales/post`, "Post another sale")}`,
+  );
+
+  return {
+    to: params.to,
+    subject,
+    text,
+    html,
+    type: "garage_sale.rejected",
+    userId: params.userId,
+  };
+}

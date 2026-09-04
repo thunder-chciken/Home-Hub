@@ -48,8 +48,14 @@ function buildQuery(parts: {
     .join(", ");
 
   // A ZIP alone would geocode to the centre of the ZIP, which is not an address
-  // and would be a misleading pin. Require at least a street and a city.
-  if (!parts.line1?.trim() || !parts.city?.trim()) return null;
+  // and would be a misleading pin. A street is therefore required.
+  //
+  // Beyond that, either a city or a ZIP will do. Garage sales are located by
+  // metro — "Dallas–Fort Worth" is the market name, and it is not a city a
+  // geocoder can resolve — so a street plus a ZIP is the pair that actually
+  // identifies the house in that case.
+  if (!parts.line1?.trim()) return null;
+  if (!parts.city?.trim() && !parts.zip?.trim()) return null;
 
   return query;
 }
