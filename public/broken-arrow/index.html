@@ -733,6 +733,8 @@
         top: 12px;
         left: 12px;
         z-index: 2;
+        /* Sits over a photograph now, so it carries its own contrast. */
+        box-shadow: 0 1px 6px rgba(17, 30, 23, .35);
         background: rgba(27, 61, 46, .92);
         color: #fff;
         text-transform: uppercase;
@@ -2671,7 +2673,9 @@
 
     const sponsors = [
         {
-            trade: "Electrical", rating: 4.9, reviews: 96, hue: 45,
+            trade: "Electrical",
+            photo: "/broken-arrow/ad-electrical.jpg",
+            alt: "An electrician kneeling at an open breaker panel in a garage, testing a circuit with a multimeter", rating: 4.9, reviews: 96, hue: 45,
             name: "Redbud Electric",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Redbud+Electric+Broken+Arrow+OK",
             description: "Electrical repairs, lighting and panel upgrades.",
@@ -2679,7 +2683,9 @@
             icon: '<path d="M13 2 4 14h7l-1 8 10-12h-8z"/>'
         },
         {
-            trade: "Plumbing", rating: 4.6, reviews: 341, hue: 205,
+            trade: "Plumbing",
+            photo: "/broken-arrow/ad-plumbing.jpg",
+            alt: "A plumber working under a kitchen sink with a pipe wrench, toolbox open on the floor", rating: 4.6, reviews: 341, hue: 205,
             name: "Clear Creek Plumbing",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Clear+Creek+Plumbing+Broken+Arrow+OK",
             description: "Dependable plumbing repairs and water heaters.",
@@ -2687,7 +2693,9 @@
             icon: '<path d="M12 3C9 8 5 12 5 15a7 7 0 0 0 14 0c0-3-4-7-7-12z"/><path d="M8 15c0 2 1 3 3 4"/>'
         },
         {
-            trade: "Painting", rating: null, reviews: 0, hue: 340,
+            trade: "Painting",
+            photo: "/broken-arrow/ad-painting.jpg",
+            alt: "A painter on a ladder cutting in the trim on the exterior of a two-storey house", rating: null, reviews: 0, hue: 340,
             name: "Oak & Brush Painting",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Oak+Brush+Painting+Broken+Arrow+OK",
             description: "Interior and exterior painting for your home.",
@@ -2695,7 +2703,9 @@
             icon: '<rect x="3" y="3" width="14" height="6" rx="1"/><path d="M17 6h3v6h-9v4"/><rect x="9" y="16" width="4" height="6" rx="1"/>'
         },
         {
-            trade: "Remodeling", rating: 4.7, reviews: 158, hue: 28,
+            trade: "Remodeling",
+            photo: "/broken-arrow/ad-remodeling.jpg",
+            alt: "A carpenter fitting a run of base cabinets in a half-finished kitchen", rating: 4.7, reviews: 158, hue: 28,
             name: "Heritage Home Works",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Heritage+Home+Works+Broken+Arrow+OK",
             description: "Thoughtful kitchen, bath and whole-home renovations.",
@@ -2703,7 +2713,9 @@
             icon: '<path d="M3 10 12 3l9 7M5 9v12h14V9M10 21v-7h4v7"/>'
         },
         {
-            trade: "Roofing", rating: 4.5, reviews: 402, hue: 12,
+            trade: "Roofing",
+            photo: "/broken-arrow/ad-roofing.jpg",
+            alt: "A roofer laying a course of shingles on a pitched roof, nail gun in hand", rating: 4.5, reviews: 402, hue: 12,
             name: "Prairie Shield Roofing",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Prairie+Shield+Roofing+Broken+Arrow+OK",
             description: "Roof replacement, inspections and storm repairs.",
@@ -2711,7 +2723,9 @@
             icon: '<path d="M2 12 12 4l10 8M5 13l7-6 7 6M5 17h14M8 17v4h8v-4"/>'
         },
         {
-            trade: "HVAC", rating: 4.8, reviews: 271, hue: 195,
+            trade: "HVAC",
+            photo: "/broken-arrow/ad-hvac.jpg",
+            alt: "An HVAC technician checking gauges on an outdoor condenser unit beside a brick house", rating: 4.8, reviews: 271, hue: 195,
             name: "Green Country Comfort",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Green+Country+Comfort+Broken+Arrow+OK",
             description: "Heating, cooling and year-round system maintenance.",
@@ -2795,10 +2809,15 @@
 
                     <div class="sponsor-photo" style="--tint:${business.hue}">
                         <span class="sponsor-label">Sponsored</span>
-                        <svg class="photo-glyph" viewBox="0 0 24 24" aria-hidden="true">
-                            ${business.icon}
-                        </svg>
-                        <span class="photo-note">Photo &middot; 16:9</span>
+                        ${business.photo ? `
+                            <img src="${business.photo}" alt="${business.alt}"
+                                 width="1100" height="620" loading="lazy" decoding="async">
+                        ` : `
+                            <svg class="photo-glyph" viewBox="0 0 24 24" aria-hidden="true">
+                                ${business.icon}
+                            </svg>
+                            <span class="photo-note">Photo &middot; 16:9</span>
+                        `}
                     </div>
 
                     <div class="sponsor-body">
