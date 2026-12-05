@@ -200,6 +200,50 @@
         text-wrap: balance;
     }
 
+    /* ---- video layer ----------------------------------------------
+       The still above stays as the fallback and the poster. The video
+       only loads on a real screen, over a decent connection, for
+       somebody who has not asked for less motion: on a phone a 3.5MB
+       autoplaying background is just somebody else's data bill.     */
+
+    .hero-video {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        /* The band is short and crops hard. Centred, it beheads the people
+           in three of the four shots. */
+        object-position: center 32%;
+        opacity: 0;
+        transition: opacity .9s ease;
+        pointer-events: none;
+    }
+
+    .hero-video.is-ready { opacity: 1; }
+
+    /* Only drawn once the video is actually behind it, otherwise the
+       still would get scrimmed twice and go flat. */
+    .hero-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        opacity: 0;
+        transition: opacity .9s ease;
+        pointer-events: none;
+        background: linear-gradient(100deg,
+            rgba(253,250,245,.97) 0%,
+            rgba(253,250,245,.93) 30%,
+            rgba(253,250,245,.66) 50%,
+            rgba(253,250,245,.16) 68%,
+            rgba(253,250,245,0) 82%);
+    }
+
+    .hero.has-video .hero-scrim { opacity: 1; }
+
+    .hero .container { z-index: 2; }
+
     /* ---- search bar ---- */
 
     .search-bar {
@@ -1584,6 +1628,12 @@
     <!-- HERO -->
 
     <section class="hero">
+
+        <video class="hero-video" id="hero-video" autoplay muted loop playsinline
+               preload="none" aria-hidden="true" tabindex="-1"
+               poster="/broken-arrow/hero-poster.jpg?v=1"></video>
+
+        <div class="hero-scrim" aria-hidden="true"></div>
         <div class="container">
 
             <div class="eyebrow">Your city. Your neighbourhood.</div>
@@ -2783,6 +2833,65 @@
     renderPlaceFilters();
     renderPlaces();
 
+
+
+    /* ============================================================
+       HERO VIDEO
+       Four six-second shots cut together: the neighbourhood from the
+       air, a tradesman on a ladder, a kitchen being cleaned, a lawn
+       being mowed. Real estate on top, the people who keep the place
+       running underneath — which is the whole product in 22 seconds.
+       ============================================================ */
+
+    (function heroVideo() {
+        const video = document.getElementById("hero-video");
+        if (!video) return;
+
+        const wantsLessMotion =
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const connection = navigator.connection || {};
+        const thinPipe = connection.saveData === true ||
+            /^(slow-2g|2g|3g)$/.test(connection.effectiveType || "");
+
+        if (wantsLessMotion || thinPipe) return;
+
+        /* Watched rather than read once: somebody who opens a small window
+           and then maximises it should still get the video. */
+        const wide = window.matchMedia("(min-width: 900px)");
+
+        function start() {
+            if (video.src) return;
+
+            video.addEventListener("canplay", () => {
+                video.classList.add("is-ready");
+                video.closest(".hero").classList.add("has-video");
+                /* Asked for again here: a play() fired before the source
+                   finished loading is rejected and the hero sits frozen. */
+                const resumed = video.play();
+                if (resumed && resumed.catch) resumed.catch(() => {});
+            }, { once: true });
+
+            video.src = "/broken-arrow/hero.mp4?v=1";
+            video.load();
+
+            const started = video.play();
+            if (started && started.catch) started.catch(() => {});
+        }
+
+        if (wide.matches) start();
+
+        wide.addEventListener("change", event => {
+            if (event.matches) {
+                start();
+                const resumed = video.play();
+                if (resumed && resumed.catch) resumed.catch(() => {});
+            } else {
+                /* Narrowed below the breakpoint: stop decoding rather than
+                   play a video nobody sized the layout for. */
+                video.pause();
+            }
+        });
+    })();
 
     /* ============================================================
        MAP VIEW — Leaflet over OpenStreetMap tiles, no API key.
