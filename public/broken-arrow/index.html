@@ -2498,24 +2498,27 @@
 
         ensureMap();
 
-        document.getElementById("map-count").textContent =
-            `${properties.length} homes in this preview`;
+        const selector = document.getElementById("city-selector");
+        const wanted = index === null || index === undefined
+            ? selector.value
+            : "Broken Arrow";          // a home is always in the live city
 
-        // Leaflet measures the container on creation; it was display:none then.
+        if (wanted !== selector.value) selector.value = wanted;
+
+        // Leaflet measures its container on creation, and that happened while
+        // the overlay was still display:none.
         setTimeout(() => {
             map.invalidateSize();
-            if (index === null || index === undefined) {
-                showCity(document.getElementById("city-selector").value);
-                setActive(null, false);
-            } else {
-                if (currentCity !== "Broken Arrow") {
-                    document.getElementById("city-selector").value = "Broken Arrow";
-                    showCity("Broken Arrow");
+
+            showCity(wanted).then(() => {
+                if (index === null || index === undefined) {
+                    setActive(null, false);
+                } else {
+                    document.getElementById("map-title").textContent =
+                        properties[index].address + " · Broken Arrow, OK";
+                    setActive(index, true);
                 }
-                document.getElementById("map-title").textContent =
-                    `${properties[index].address} \u00b7 Broken Arrow, OK`;
-                setActive(index, true);
-            }
+            });
         }, 60);
     }
 
