@@ -1782,6 +1782,10 @@
 
             <div class="places-grid" id="places-grid"></div>
 
+            <button class="show-more" id="show-more-places" type="button">
+                Show all places
+            </button>
+
             <p class="places-note">
                 A city page should answer more than one question. These sit
                 alongside the homes because somebody deciding where to live
@@ -2325,9 +2329,16 @@
             renderProperties(lastList);
         });
 
+    document.getElementById("show-more-places")
+        .addEventListener("click", () => {
+            showAllPlaces = true;
+            renderPlaces();
+        });
+
     window.addEventListener("resize", () => {
-        if (!SMALL_SCREEN()) showAll = false;
+        if (!SMALL_SCREEN()) { showAll = false; showAllPlaces = false; }
         renderProperties(lastList);
+        renderPlaces();
     });
 
     document.getElementById("reset-filters")
@@ -2647,14 +2658,28 @@
         });
     }
 
+    let showAllPlaces = false;
+
     function renderPlaces() {
         const grid = document.getElementById("places-grid");
 
-        grid.innerHTML = places
+        const matching = places
             .map((place, index) => [place, index])
-            .filter(([place]) => placeFilter === "all" || place.cat === placeFilter)
-            .map(([place, index]) => placeCardHTML(place, index))
-            .join("");
+            .filter(([place]) => placeFilter === "all" || place.cat === placeFilter);
+
+        /* Fourteen cards in one phone column is 3,000px of scrolling. Same
+           cap as the listings above: show a handful, then a button.        */
+        const capped = SMALL_SCREEN() && !showAllPlaces;
+        const shown = capped ? matching.slice(0, FIRST_BATCH()) : matching;
+
+        const more = document.getElementById("show-more-places");
+        if (more) {
+            const hidden = matching.length - shown.length;
+            more.hidden = hidden <= 0;
+            more.textContent = `Show ${hidden} more place${hidden === 1 ? "" : "s"}`;
+        }
+
+        grid.innerHTML = shown.map(([place, index]) => placeCardHTML(place, index)).join("");
 
         grid.querySelectorAll(".place-card").forEach(card => {
             const index = Number(card.dataset.place);
@@ -2921,7 +2946,7 @@
                     <div class="pin-specs">${place.kind}</div>
                     <div class="pin-addr">${place.street}</div>
                     <div class="pin-area">${place.price} &middot; Broken Arrow</div>
-                    <a class="pin-details" style="display:block;text-align:center"
+                    <a class="pin-details" style="display:block;text-align:center;color:#fff"
                        href="tel:+1918555${place.phone}">(918) 555-${place.phone}</a>
                 </div>
             </div>`;
