@@ -2648,8 +2648,11 @@
     });
 
     /* ==========================================
-       SIX FICTIONAL SPONSORED BUSINESSES
-       Reserved fictional 555-01XX phone numbers.
+       SIX SPONSORED BUSINESSES
+       Five are placeholders on reserved fictional 555-01XX numbers.
+       Remodeling is a real advertiser (Story Remodeling), so it carries
+       a real name, a real number and its own artwork. Any sponsor may
+       set `tel` + `phoneText` to override the 555 placeholder.
        ========================================== */
 
     /* ==========================================================
@@ -2705,11 +2708,13 @@
         {
             trade: "Remodeling",
             photo: "ad-remodeling.jpg",
-            alt: "A carpenter fitting a run of base cabinets in a half-finished kitchen", rating: 4.7, reviews: 158, hue: 28,
-            name: "Heritage Home Works",
-            reviewUrl: "https://www.google.com/maps/search/?api=1&query=Heritage+Home+Works+Broken+Arrow+OK",
-            description: "Thoughtful kitchen, bath and whole-home renovations.",
+            alt: "Story Remodeling &amp; Restoration advert: a lit craftsman home at sunset, Expert Remodeling, kitchens, bathrooms, additions and whole-home renovations, storyremodeling.com", rating: 4.7, reviews: 158, hue: 28,
+            name: "Story Remodeling",
+            reviewUrl: "https://www.google.com/maps/search/?api=1&query=Story+Remodeling+Broken+Arrow+OK",
+            description: "Kitchens, bathrooms, additions and whole-home renovations.",
+            tel: "+19189556234", phoneText: "(918) 955-6234",
             phone: "0104",
+            website: "https://storyremodeling.com/",
             icon: '<path d="M3 10 12 3l9 7M5 9v12h14V9M10 21v-7h4v7"/>'
         },
         {
@@ -2833,8 +2838,8 @@
                         </p>
 
                         <a class="sponsor-phone"
-                           href="tel:+1918555${business.phone}">
-                            (918) 555-${business.phone}
+                           href="tel:${business.tel || '+1918555' + business.phone}">
+                            ${business.phoneText || '(918) 555-' + business.phone}
                         </a>
 
                     </div>
