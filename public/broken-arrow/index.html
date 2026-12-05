@@ -175,7 +175,7 @@
                 rgba(253,250,245,.62) 50%,
                 rgba(253,250,245,.12) 68%,
                 rgba(253,250,245,0) 82%),
-            url("hero.jpg"),
+            url("/broken-arrow/hero.jpg"),
             linear-gradient(170deg, #e9dcc6 0%, #cfdcc9 45%, #a8bfa4 100%);
         background-size: cover, cover, cover;
         background-position: center, center 42%, center;
@@ -882,7 +882,7 @@
                     rgba(253,250,245,.93) 0%,
                     rgba(253,250,245,.86) 46%,
                     rgba(253,250,245,.55) 100%),
-                url("hero.jpg"),
+                url("/broken-arrow/hero.jpg"),
                 linear-gradient(170deg, #e9dcc6, #a8bfa4); }
         .section-heading h2 { font-size: 24px; }
     }
@@ -1248,10 +1248,11 @@
         ["#d4d7c9","#b0b795","#c8af91","#706057","#879475"]
     ];
 
+    const PHOTO_COUNT = 3;   // bump as generated photos land
     function housePhoto(index) {
         // Real photograph if the generated file is present; otherwise the
         // inline SVG underneath shows through.
-        return `<img src="house-${index + 1}.jpg" alt="" loading="lazy"
+        return `<img src="/broken-arrow/house-${(index % PHOTO_COUNT) + 1}.jpg" alt="" loading="lazy"
                      onerror="this.remove()">`;
     }
 
