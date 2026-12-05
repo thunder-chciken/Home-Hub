@@ -2384,6 +2384,9 @@
 
         if (index === null) return;
 
+        document.getElementById("map-title").textContent =
+            properties[index].address + " · Broken Arrow, OK";
+
         if (pan) {
             map.setView(properties[index].coords, Math.max(map.getZoom(), 15), { animate: true });
             markers[index].openPopup();
@@ -2517,8 +2520,6 @@
                 if (index === null || index === undefined) {
                     setActive(null, false);
                 } else {
-                    document.getElementById("map-title").textContent =
-                        properties[index].address + " · Broken Arrow, OK";
                     setActive(index, true);
                 }
             });
