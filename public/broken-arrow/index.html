@@ -1004,6 +1004,24 @@
         .footer-top { flex-direction: column; gap: 22px; }
     }
 
+    /* --- tablet proper: wide enough for three across and a one-row header --- */
+
+    @media (min-width: 600px) and (max-width: 899px) {
+        .header-inner { flex-wrap: nowrap; }
+
+        .navigation { width: auto; }
+
+        .property-grid  { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; }
+        .sponsored-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+        .directory-group:nth-child(odd)  { padding-left: 22px; border-left: 1px solid var(--border); }
+        .directory-group:nth-child(3n+1) { padding-left: 0;    border-left: 0; }
+
+        .section-heading { flex-direction: row; align-items: flex-end; }
+        .sort-control    { width: auto; }
+    }
+
     /* --- phone --- */
 
     @media (max-width: 599px) {
@@ -1658,7 +1676,8 @@
     /* On a phone, 18 cards is 9 screens of scrolling before anything else on
        the page exists. Show a handful and let the visitor ask for the rest. */
     const SMALL_SCREEN = () => window.matchMedia("(max-width: 899px)").matches;
-    const FIRST_BATCH = 6;
+    const FIRST_BATCH = () =>
+        window.matchMedia("(min-width: 600px)").matches ? 9 : 6;
     let showAll = false;
     let lastList = [];
 
@@ -1667,7 +1686,7 @@
 
         lastList = list;
         const capped = SMALL_SCREEN() && !showAll;
-        const shown = capped ? list.slice(0, FIRST_BATCH) : list;
+        const shown = capped ? list.slice(0, FIRST_BATCH()) : list;
 
         const more = document.getElementById("show-more");
         if (more) {
