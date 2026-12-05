@@ -713,6 +713,210 @@
     .sponsor-phone:hover { background: var(--green); color: #fff; }
 
     /* ============================================================
+       AROUND TOWN — restaurants, coffee, bars and shops.
+       No photographs: a restaurant's own photos belong to whoever
+       shot them, and these cards read fine without them.
+       ============================================================ */
+
+    .places-section {
+        padding: 52px 0 58px;
+        background: var(--page);
+    }
+
+    .place-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 24px;
+    }
+
+    .place-filter {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 100px;
+        padding: 8px 16px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background .15s, color .15s, border-color .15s;
+    }
+
+    .place-filter:hover { border-color: var(--green); color: var(--green-dark); }
+
+    .place-filter.is-on {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+    }
+
+    .places-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .place-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--green);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 15px 16px 16px;
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        cursor: pointer;
+        transition: box-shadow .18s, transform .18s, border-color .18s;
+    }
+
+    .place-card:hover,
+    .place-card:focus-visible {
+        box-shadow: var(--shadow-lift);
+        transform: translateY(-3px);
+    }
+
+    .map-rail .place-card.is-active {
+        border-color: var(--green);
+        box-shadow: 0 0 0 2px var(--green), var(--shadow-lift);
+    }
+
+    .place-card.cat-coffee { border-left-color: var(--gold); }
+    .place-card.cat-bars   { border-left-color: var(--green-deep); }
+    .place-card.cat-shops  { border-left-color: var(--red); }
+
+    .place-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 11px;
+    }
+
+    .place-tag {
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--green);
+        background: var(--green-tint);
+        border-radius: 100px;
+        padding: 5px 10px;
+        white-space: nowrap;
+    }
+
+    .cat-coffee .place-tag { color: #8a5f17; background: #f7efdd; }
+    .cat-bars   .place-tag { color: var(--green-deep); background: var(--green-tint); }
+    .cat-shops  .place-tag { color: var(--red); background: #f8e7e3; }
+
+    .place-dollars {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .05em;
+        color: var(--ink-faint);
+    }
+
+    .place-name {
+        font-size: 16.5px;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -.028em;
+        margin-bottom: 5px;
+    }
+
+    .place-kind {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--ink-faint);
+        margin-bottom: 9px;
+    }
+
+    .place-blurb {
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--ink-soft);
+        margin-bottom: 14px;
+        flex-grow: 1;
+    }
+
+    .place-foot {
+        border-top: 1px solid var(--border-soft);
+        padding-top: 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .place-street { font-size: 12px; color: var(--ink-faint); }
+
+    .place-phone {
+        display: block;
+        text-align: center;
+        padding: 9px 6px;
+        border-radius: 8px;
+        border: 1.5px solid var(--green);
+        color: var(--green-dark);
+        font-weight: 700;
+        font-size: 12.5px;
+        white-space: nowrap;
+        transition: background .15s, color .15s;
+    }
+
+    .place-phone:hover { background: var(--green); color: #fff; }
+
+    .places-note {
+        margin-top: 22px;
+        font-size: 11.5px;
+        color: var(--ink-faint);
+    }
+
+    /* ---- place pins and the map layer toggle ---- */
+
+    .place-pin {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+        line-height: 1;
+        background: #fff;
+        border: 2px solid var(--green);
+        border-radius: 100px;
+        box-shadow: 0 2px 6px rgba(0,0,0,.25);
+        cursor: pointer;
+        transition: transform .15s, border-color .15s;
+    }
+
+    .place-pin.is-active {
+        border-color: var(--red);
+        transform: scale(1.22);
+    }
+
+    .map-layers { display: flex; gap: 6px; }
+
+    .map-layer {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--ink-soft);
+        border-radius: 100px;
+        padding: 7px 14px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .map-layer:hover { border-color: var(--green); color: var(--green-dark); }
+
+    .map-layer.is-on {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+    }
+
+    /* ============================================================
        FREE DIRECTORY
        ============================================================ */
 
@@ -1125,6 +1329,7 @@
         .property-grid  { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .sponsored-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 34px; }
+        .places-grid    { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .directory-group:nth-child(3n+1) { padding-left: 0; border-left: 0; }
     }
 
@@ -1188,6 +1393,7 @@
         .property-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
         .sponsored-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
         .directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+        .places-grid    { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .directory-group:nth-child(odd) { padding-left: 0; border-left: 0; }
 
         .logo-row { gap: 40px; padding-right: 40px; }
@@ -1203,6 +1409,7 @@
     /* --- tablet proper: wide enough for three across and a one-row header --- */
 
     @media (min-width: 600px) and (max-width: 899px) {
+        .places-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .header-inner { flex-wrap: nowrap; }
 
         .navigation { width: auto; }
@@ -1221,6 +1428,11 @@
     /* --- phone --- */
 
     @media (max-width: 599px) {
+        /* The layer pills get their own row rather than squeezing the title. */
+        .map-bar { height: auto; flex-wrap: wrap; padding: 9px 14px; row-gap: 8px; }
+        .map-title { flex: 1 1 auto; min-width: 0; }
+        .map-layers { flex: 1 1 100%; }
+        .map-layer { flex: 1 1 0; padding: 9px 6px; }
         .container { padding: 0 16px; }
 
         .brand { font-size: 18px; }
@@ -1266,6 +1478,7 @@
         .listings-section,
         .services-section,
         .directory-section { padding: 36px 0 38px; }
+        .places-section    { padding: 36px 0 38px; }
 
         .section-heading h2 { font-size: 22px; }
         .section-description { font-size: 14px; }
@@ -1285,6 +1498,7 @@
         .outline-button { width: 100%; padding: 13px; }
 
         .sponsored-grid { grid-template-columns: minmax(0, 1fr); }
+        .places-grid    { grid-template-columns: minmax(0, 1fr); }
         .sponsor-card   { padding: 14px 14px 16px; }
 
         .directory-grid  { grid-template-columns: minmax(0, 1fr); row-gap: 26px; }
@@ -1357,6 +1571,7 @@
         <nav class="navigation" aria-label="Main navigation">
             <a href="#homes" class="active">Homes</a>
             <a href="#services">Home Services</a>
+            <a href="#around">Eat &amp; Shop</a>
             <a href="#directory">Directory</a>
             <a href="#about">About</a>
         </nav>
@@ -1543,6 +1758,39 @@
         </div>
     </section>
 
+    <!-- AROUND TOWN — restaurants, coffee, bars, shops -->
+
+    <section class="places-section" id="around">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">Eat, drink &amp; shop</div>
+                    <h2>Around town in Broken Arrow</h2>
+                    <p class="section-description">
+                        Where people actually go. Tap a place to find it on the map.
+                    </p>
+                </div>
+
+                <p class="advertising-note">
+                    Free listings. Nobody paid to appear in this section.
+                </p>
+            </div>
+
+            <div class="place-filters" id="place-filters" role="group"
+                 aria-label="Filter places by category"></div>
+
+            <div class="places-grid" id="places-grid"></div>
+
+            <p class="places-note">
+                A city page should answer more than one question. These sit
+                alongside the homes because somebody deciding where to live
+                wants to know what is open on a Saturday morning.
+            </p>
+
+        </div>
+    </section>
+
     <!-- FREE BUSINESS DIRECTORY -->
 
     <section class="directory-section" id="directory">
@@ -1603,6 +1851,12 @@
     <div class="map-bar">
         <button class="map-back" id="map-back" type="button">&larr; Back to listings</button>
         <span class="map-title" id="map-title">Broken Arrow, OK</span>
+        <div class="map-layers" role="group" aria-label="What to show on the map">
+            <button type="button" class="map-layer is-on" data-layer="homes"
+                    aria-pressed="true">Homes</button>
+            <button type="button" class="map-layer" data-layer="places"
+                    aria-pressed="false">Eat &amp; shop</button>
+        </div>
         <span class="map-count" id="map-count"></span>
     </div>
     <div class="map-body">
@@ -2236,6 +2490,185 @@
     }
 
     /* ==========================================
+       AROUND TOWN — fictional local businesses.
+       Real Broken Arrow streets, geocoded for the
+       map. Invented names, phones and details.
+       ========================================== */
+
+    const PLACE_CATEGORIES = [
+        { key: "food",   label: "Restaurants",      glyph: "\u{1F374}" },
+        { key: "coffee", label: "Coffee & bakery",  glyph: "\u2615"    },
+        { key: "bars",   label: "Bars & breweries", glyph: "\u{1F37A}" },
+        { key: "shops",  label: "Shops & retail",   glyph: "\u{1F6CD}" }
+    ];
+
+    const places = [
+        {
+            name: "Arrow Diner & Grill", cat: "food", price: "$$",
+            kind: "American \u00b7 Breakfast all day",
+            blurb: "Counter seats, bottomless coffee and a chicken-fried steak the size of the plate.",
+            street: "118 S Main St", phone: "0201",
+            coords: [36.033288, -95.790835]
+        },
+        {
+            name: "Tallgrass Smokehouse", cat: "food", price: "$$",
+            kind: "Barbecue \u00b7 Smoked daily",
+            blurb: "Brisket by the pound until it runs out, which on a Saturday is early afternoon.",
+            street: "2240 W Kenosha St", phone: "0202",
+            coords: [36.060891, -95.820926]
+        },
+        {
+            name: "Rose District Taqueria", cat: "food", price: "$",
+            kind: "Mexican \u00b7 Tacos & tortas",
+            blurb: "Street tacos, three salsas on the table and a line out the door at lunch.",
+            street: "210 S Main St", phone: "0203",
+            coords: [36.0319, -95.7906]
+        },
+        {
+            name: "Cedar & Clay Pizzeria", cat: "food", price: "$$",
+            kind: "Pizza \u00b7 Wood-fired",
+            blurb: "Thin crust out of a brick oven, a short wine list and patio tables in the summer.",
+            street: "1512 E Kenosha St", phone: "0204",
+            coords: [36.0604, -95.78]
+        },
+        {
+            name: "Prairie Noodle House", cat: "food", price: "$$",
+            kind: "Ramen \u00b7 Asian",
+            blurb: "Tonkotsu, spicy miso and a handful of small plates. Narrow room, open late.",
+            street: "905 E New Orleans St", phone: "0205",
+            coords: [36.017401, -95.746232]
+        },
+        {
+            name: "Olive Avenue Fish Fry", cat: "food", price: "$$",
+            kind: "Seafood \u00b7 Family style",
+            blurb: "Catfish, hush puppies and sweet tea in a room that has not changed in thirty years.",
+            street: "3300 S Olive Ave", phone: "0206",
+            coords: [36.018552, -95.833117]
+        },
+        {
+            name: "Water Tower Coffee Co.", cat: "coffee", price: "$",
+            kind: "Coffee \u00b7 Roasted in house",
+            blurb: "Single-origin pour-overs, big windows and enough outlets to work a morning.",
+            street: "124 N Main St", phone: "0207",
+            coords: [36.0351, -95.791]
+        },
+        {
+            name: "Sunrise Flour Bakery", cat: "coffee", price: "$",
+            kind: "Bakery \u00b7 Bread & pastry",
+            blurb: "Sourdough out of the oven at seven, cinnamon rolls gone by ten.",
+            street: "1430 N Aspen Ave", phone: "0208",
+            coords: [36.053452, -95.815334]
+        },
+        {
+            name: "Battle Creek Donut Shop", cat: "coffee", price: "$",
+            kind: "Donuts \u00b7 Open 5am",
+            blurb: "Glazed, cake and apple fritters, cash box on the counter, closed by noon.",
+            street: "2800 E Houston St", phone: "0209",
+            coords: [36.04624, -95.69886]
+        },
+        {
+            name: "Broken Spoke Brewing", cat: "bars", price: "$$",
+            kind: "Brewery \u00b7 Taproom",
+            blurb: "Eight of their own on tap, a food truck most evenings and trivia on Wednesdays.",
+            street: "616 W Washington St", phone: "0210",
+            coords: [36.03195, -95.791088]
+        },
+        {
+            name: "Ninth Street Taproom", cat: "bars", price: "$$",
+            kind: "Bar \u00b7 Craft beer & cocktails",
+            blurb: "Rotating local taps, a shuffleboard table and a patio that catches the evening sun.",
+            street: "1105 N 9th St", phone: "0211",
+            coords: [36.06634, -95.779562]
+        },
+        {
+            name: "Rose District Mercantile", cat: "shops", price: "$$",
+            kind: "Gifts \u00b7 Home goods",
+            blurb: "Candles, cards and local makers. The shop people walk into because the window looks good.",
+            street: "108 S Main St", phone: "0212",
+            coords: [36.0343, -95.7905]
+        },
+        {
+            name: "Elm Place Hardware & Feed", cat: "shops", price: "$",
+            kind: "Hardware \u00b7 Garden & feed",
+            blurb: "Loose screws by the pound, seed in spring and somebody who knows which part you need.",
+            street: "2101 S Elm Place", phone: "0213",
+            coords: [35.991928, -95.797401]
+        },
+        {
+            name: "Cross Timbers Books", cat: "shops", price: "$",
+            kind: "Bookshop \u00b7 New & used",
+            blurb: "Two floors, a reading chair nobody minds you using and a shop cat called Dewey.",
+            street: "740 E Dallas St", phone: "0214",
+            coords: [36.049917, -95.692933]
+        }
+    ];
+
+    function placeCategory(key) {
+        return PLACE_CATEGORIES.find(c => c.key === key);
+    }
+
+    let placeFilter = "all";
+
+    function placeCardHTML(place, index) {
+        const category = placeCategory(place.cat);
+        return `
+            <article class="place-card cat-${place.cat}" data-place="${index}"
+                     tabindex="0" role="button"
+                     aria-label="Show ${place.name} on the map">
+                <div class="place-head">
+                    <span class="place-tag">${category.label}</span>
+                    <span class="place-dollars">${place.price}</span>
+                </div>
+                <h3 class="place-name">${place.name}</h3>
+                <p class="place-kind">${place.kind}</p>
+                <p class="place-blurb">${place.blurb}</p>
+                <div class="place-foot">
+                    <span class="place-street">${place.street}</span>
+                    <a class="place-phone" href="tel:+1918555${place.phone}"
+                       onclick="event.stopPropagation()">(918) 555-${place.phone}</a>
+                </div>
+            </article>`;
+    }
+
+    function renderPlaceFilters() {
+        const options = [{ key: "all", label: "Everything" }].concat(PLACE_CATEGORIES);
+        document.getElementById("place-filters").innerHTML = options.map(option => `
+            <button type="button" class="place-filter${option.key === placeFilter ? " is-on" : ""}"
+                    data-filter="${option.key}" aria-pressed="${option.key === placeFilter}">
+                ${option.label}
+            </button>`).join("");
+
+        document.querySelectorAll("#place-filters .place-filter").forEach(button => {
+            button.addEventListener("click", () => {
+                placeFilter = button.dataset.filter;
+                renderPlaceFilters();
+                renderPlaces();
+            });
+        });
+    }
+
+    function renderPlaces() {
+        const grid = document.getElementById("places-grid");
+
+        grid.innerHTML = places
+            .map((place, index) => [place, index])
+            .filter(([place]) => placeFilter === "all" || place.cat === placeFilter)
+            .map(([place, index]) => placeCardHTML(place, index))
+            .join("");
+
+        grid.querySelectorAll(".place-card").forEach(card => {
+            const index = Number(card.dataset.place);
+            card.addEventListener("click", () => openPlaceMap(index));
+            card.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openPlaceMap(index);
+                }
+            });
+        });
+    }
+
+    /* ==========================================
        TWENTY FICTIONAL FREE DIRECTORY LISTINGS
        ========================================== */
 
@@ -2273,6 +2706,25 @@
         "Lawn & Yard": [
             ["Meadowline Lawn Care", "0129"],
             ["Tallgrass Yard Services", "0130"]
+        ],
+        "Restaurants": [
+            ["Hickory Lane Cafe", "0131"],
+            ["Sagebrush Steak House", "0132"],
+            ["Arrow Wok Kitchen", "0133"]
+        ],
+        "Coffee & Bakeries": [
+            ["Kenosha Coffee Bar", "0134"],
+            ["Stonewall Bake Shop", "0135"],
+            ["Bluestem Espresso", "0136"]
+        ],
+        "Bars & Breweries": [
+            ["Timber Line Tavern", "0137"],
+            ["Arrowhead Ale Works", "0138"]
+        ],
+        "Shops & Retail": [
+            ["Main Street Florist", "0139"],
+            ["Prairie Thread Boutique", "0140"],
+            ["Olive Avenue Pet Supply", "0141"]
         ]
     };
 
@@ -2303,6 +2755,8 @@
     renderProperties(properties);
     renderSponsors();
     renderDirectory();
+    renderPlaceFilters();
+    renderPlaces();
 
 
     /* ============================================================
@@ -2347,6 +2801,8 @@
 
             markers.push(marker);
         });
+
+        buildPlaceMarkers();
 
         return map;
     }
@@ -2431,6 +2887,159 @@
         });
     }
 
+    /* ---- places on the map ------------------------------------------- */
+
+    let placeMarkers = [];
+    let activePlace = null;
+    let layerHomes = true;
+    let layerPlaces = false;
+
+    function buildPlaceMarkers() {
+        places.forEach((place, index) => {
+            const category = placeCategory(place.cat);
+
+            const icon = L.divIcon({
+                className: "",
+                html: `<div class="place-pin" data-place="${index}">${category.glyph}</div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+
+            const marker = L.marker(place.coords, { icon })
+                .bindPopup(placePopup(place), { closeButton: true, offset: [0, -8] })
+                .on("click", () => setActivePlace(index, false));
+
+            placeMarkers.push(marker);
+        });
+    }
+
+    function placePopup(place) {
+        return `
+            <div class="pin-card">
+                <div class="pin-card-body">
+                    <div class="pin-price" style="font-size:17px">${place.name}</div>
+                    <div class="pin-specs">${place.kind}</div>
+                    <div class="pin-addr">${place.street}</div>
+                    <div class="pin-area">${place.price} &middot; Broken Arrow</div>
+                    <a class="pin-details" style="display:block;text-align:center"
+                       href="tel:+1918555${place.phone}">(918) 555-${place.phone}</a>
+                </div>
+            </div>`;
+    }
+
+    function setActivePlace(index, pan) {
+        activePlace = index;
+
+        document.querySelectorAll(".place-pin").forEach(pin => {
+            pin.classList.toggle("is-active", Number(pin.dataset.place) === index);
+        });
+
+        document.querySelectorAll("#map-rail .place-card").forEach(card => {
+            const on = Number(card.dataset.place) === index;
+            card.classList.toggle("is-active", on);
+            if (on) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
+
+        if (index === null) return;
+
+        document.getElementById("map-title").textContent =
+            places[index].name + " \u00b7 Broken Arrow, OK";
+
+        if (pan) {
+            map.setView(places[index].coords, Math.max(map.getZoom(), 16), { animate: true });
+            placeMarkers[index].openPopup();
+        }
+    }
+
+    function renderPlaceRail() {
+        const rail = document.getElementById("map-rail");
+
+        rail.innerHTML = places.map((place, index) => placeCardHTML(place, index)).join("");
+
+        rail.querySelectorAll(".place-card").forEach(card => {
+            const index = Number(card.dataset.place);
+            card.addEventListener("click", () => setActivePlace(index, true));
+            card.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setActivePlace(index, true);
+                }
+            });
+        });
+    }
+
+    /* Which layers are drawn, what the rail lists, and what the count says.
+       Only Broken Arrow has anything in it, so everywhere else is empty. */
+
+    function applyLayers() {
+        const live = currentCity === "Broken Arrow";
+
+        if (!layerHomes && !layerPlaces) layerHomes = true;   // never both off
+
+        markers.forEach(m => (live && layerHomes) ? m.addTo(map) : m.remove());
+        placeMarkers.forEach(m => (live && layerPlaces) ? m.addTo(map) : m.remove());
+
+        document.querySelectorAll(".map-layer").forEach(button => {
+            const on = button.dataset.layer === "homes" ? layerHomes : layerPlaces;
+            button.classList.toggle("is-on", on);
+            button.setAttribute("aria-pressed", String(on));
+        });
+
+        const rail = document.getElementById("map-rail");
+        const count = document.getElementById("map-count");
+
+        if (!live) {
+            count.textContent = "No listings here yet";
+            rail.innerHTML = `
+                <div class="map-empty">
+                    <h3>${currentCity} is not live yet.</h3>
+                    <p>
+                        Broken Arrow is the first city. ${currentCity} shows its
+                        real city limits here so you can see what the next one
+                        looks like before there is anything in it.
+                    </p>
+                </div>`;
+            return;
+        }
+
+        if (layerHomes) {
+            count.textContent = properties.length + " homes in this preview";
+            renderMapRail();
+        } else {
+            count.textContent = places.length + " places in this preview";
+            renderPlaceRail();
+        }
+    }
+
+    function openPlaceMap(index) {
+        layerHomes = false;
+        layerPlaces = true;
+
+        const selector = document.getElementById("city-selector");
+        if (selector.value !== "Broken Arrow") selector.value = "Broken Arrow";
+
+        document.getElementById("map-view").classList.add("open");
+        document.body.classList.add("map-open");
+
+        ensureMap();
+
+        setTimeout(() => {
+            map.invalidateSize();
+            showCity("Broken Arrow").then(() => setActivePlace(index, true));
+        }, 60);
+    }
+
+    document.querySelectorAll(".map-layer").forEach(button => {
+        button.addEventListener("click", () => {
+            if (button.dataset.layer === "homes") {
+                layerHomes = !layerHomes;
+            } else {
+                layerPlaces = !layerPlaces;
+            }
+            applyLayers();
+        });
+    });
+
     /* ---- city switching ----------------------------------------------
        Broken Arrow is the only city with inventory. The others draw their
        real city limits and say plainly that there is nothing in them yet,
@@ -2450,32 +3059,11 @@
 
     function showCity(name) {
         currentCity = name;
-        const hasHomes = name === "Broken Arrow";
-
-        markers.forEach(m => {
-            if (hasHomes) { m.addTo(map); } else { m.remove(); }
-        });
 
         document.getElementById("map-title").textContent = name + ", OK";
-        document.getElementById("map-count").textContent = hasHomes
-            ? properties.length + " homes in this preview"
-            : "No listings here yet";
         document.querySelector(".map-legend").lastChild.textContent = " " + name + " city limits";
 
-        const rail = document.getElementById("map-rail");
-        if (hasHomes) {
-            renderMapRail();
-        } else {
-            rail.innerHTML = `
-                <div class="map-empty">
-                    <h3>${name} is not live yet.</h3>
-                    <p>
-                        Broken Arrow is the first city. ${name} shows its real
-                        city limits here so you can see what the next one looks
-                        like before there is anything in it.
-                    </p>
-                </div>`;
-        }
+        applyLayers();
 
         return loadCities().then(shapes => {
             const shape = shapes[name];
@@ -2503,6 +3091,11 @@
         document.body.classList.add("map-open");
 
         ensureMap();
+
+        if (index !== null && index !== undefined) {
+            layerHomes = true;
+            layerPlaces = false;
+        }
 
         const selector = document.getElementById("city-selector");
         const wanted = index === null || index === undefined
