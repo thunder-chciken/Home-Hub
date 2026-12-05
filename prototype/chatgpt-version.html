@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Broken Arrow Local — Homes & Home Services</title>
+
+<style>
+    :root {
+        --background: #f7f7f3;
+        --surface: #ffffff;
+        --text: #242a25;
+        --muted: #747b73;
+        --accent: #365641;
+        --accent-dark: #243e2d;
+        --border: #e1e4dc;
+        --warm: #f0ece3;
+        --radius: 10px;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                     Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    button, select, input {
+        font: inherit;
+    }
+
+    button, select {
+        cursor: pointer;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+        outline: 3px solid #83a58b;
+        outline-offset: 3px;
+    }
+
+    .container {
+        width: calc(100% - 64px);
+        max-width: 1680px;
+        margin: 0 auto;
+    }
+
+    /* HEADER */
+
+    .site-header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+        min-height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+    }
+
+    .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+    }
+
+    .brand {
+        font-size: 23px;
+        font-weight: 750;
+        letter-spacing: -1.1px;
+        white-space: nowrap;
+    }
+
+    .brand span {
+        color: var(--accent);
+    }
+
+    .city-selector {
+        padding: 9px 30px 9px 12px;
+        color: var(--muted);
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 12px;
+    }
+
+    .navigation {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .navigation a {
+        padding: 26px 0;
+        border-bottom: 2px solid transparent;
+    }
+
+    .navigation a:hover,
+    .navigation a.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+    }
+
+    /* HERO STRIP */
+
+    .hero {
+        padding: 33px 0 27px;
+        background: #eeefe8;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+        color: var(--accent);
+        font-size: 10px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 1.8px;
+        margin-bottom: 7px;
+    }
+
+    h1, h2, h3, p {
+        margin: 0;
+    }
+
+    h1 {
+        font-size: clamp(25px, 2.6vw, 38px);
+        font-weight: 650;
+        letter-spacing: -1.5px;
+        line-height: 1.2;
+        margin-bottom: 21px;
+    }
+
+    .search-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.4fr auto;
+        gap: 10px;
+        max-width: 1000px;
+    }
+
+    .filter {
+        padding: 8px 14px;
+        background: white;
+        border: 1px solid #daddd4;
+        border-radius: 7px;
+        min-width: 0;
+    }
+
+    .filter label {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .65px;
+    }
+
+    .filter select {
+        width: 100%;
+        min-width: 0;
+        padding: 3px 0;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .primary-button {
+        background: var(--accent);
+        color: white;
+        border: 0;
+        border-radius: 7px;
+        padding: 14px 26px;
+        font-weight: 650;
+        transition: background .2s;
+    }
+
+    .primary-button:hover {
+        background: var(--accent-dark);
+    }
+
+    .listing-update {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 14px;
+    }
+
+    .update-dot {
+        width: 7px;
+        height: 7px;
+        background: #6d9473;
+        border-radius: 50%;
+    }
+
+    /* LISTINGS */
+
+    .listings-section {
+        padding: 28px 0 38px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 19px;
+    }
+
+    h2 {
+        font-size: 26px;
+        font-weight: 650;
+        letter-spacing: -.9px;
+        line-height: 1.2;
+    }
+
+    .section-description {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .sort-control {
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        background: white;
+        border-radius: 6px;
+        font-size: 12px;
+        color: #535b52;
+    }
+
+    /* Genuine six-column desktop layout */
+
+    .property-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .property-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        min-width: 0;
+        cursor: pointer;
+        transition: box-shadow .2s, transform .2s;
+    }
+
+    .property-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(30, 45, 32, .09);
+    }
+
+    .property-card:focus-visible {
+        outline: 3px solid #83a58b;
+        outline-offset: 3px;
+    }
+
+    .property-photo {
+        position: relative;
+        aspect-ratio: 1.48;
+        overflow: hidden;
+        background: #d9dfd5;
+    }
+
+    .property-photo svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .status {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        background: #fff;
+        color: #354b36;
+        box-shadow: 0 1px 5px #00000012;
+    }
+
+    .status.new {
+        background: #365641;
+        color: white;
+    }
+
+    .status.price-cut {
+        background: #f7e8db;
+        color: #8e4929;
+    }
+
+    .status.open-sat {
+        background: #fff4d9;
+        color: #805d20;
+    }
+
+    .property-content {
+        padding: 13px 12px 12px;
+    }
+
+    .property-price {
+        font-size: clamp(18px, 1.55vw, 25px);
+        font-weight: 750;
+        letter-spacing: -.7px;
+        line-height: 1.15;
+    }
+
+    .property-specs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        color: #51594f;
+        margin: 8px 0;
+    }
+
+    .property-specs strong {
+        color: var(--text);
+        font-weight: 700;
+    }
+
+    .spec-separator {
+        color: #c2c8bd;
+    }
+
+    .address {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .neighbourhood {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 3px;
+    }
+
+    .card-bottom {
+        margin-top: 11px;
+        padding-top: 9px;
+        border-top: 1px solid #eef0eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .days-tag {
+        display: inline-block;
+        background: #f0f2ed;
+        color: #717b6d;
+        font-size: 10px;
+        padding: 3px 7px;
+        border-radius: 4px;
+    }
+
+    .card-arrow {
+        color: var(--accent);
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    .listing-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-top: 22px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .outline-button {
+        display: inline-block;
+        padding: 10px 18px;
+        background: white;
+        border: 1px solid #cbd4c8;
+        border-radius: 6px;
+        color: var(--accent);
+        font-weight: 650;
+        font-size: 12px;
+    }
+
+    .outline-button:hover {
+        background: #eef2eb;
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 65px 20px;
+        background: white;
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+    }
+
+    /* PAID HOME SERVICES */
+
+    .services-section {
+        background: var(--warm);
+        border-top: 1px solid #e2ddd2;
+        border-bottom: 1px solid #e2ddd2;
+        padding: 36px 0 40px;
+    }
+
+    .advertising-note {
+        color: #827963;
+        font-size: 11px;
+        max-width: 330px;
+    }
+
+    .sponsored-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .sponsor-card {
+        background: white;
+        border: 1px solid #ddd7c8;
+        border-top: 3px solid var(--accent);
+        border-radius: 8px;
+        padding: 16px 13px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .sponsor-label {
+        background: #f1ead8;
+        border: 1px solid #e7dcc1;
+        color: #756034;
+        text-transform: uppercase;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .9px;
+        border-radius: 3px;
+        padding: 4px 7px;
+        margin-bottom: 15px;
+    }
+
+    .trade-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: #eef2eb;
+        border-radius: 8px;
+        color: var(--accent);
+        margin-bottom: 12px;
+    }
+
+    .trade-icon svg {
+        width: 21px;
+        height: 21px;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+    }
+
+    .trade-label {
+        color: #74816f;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .sponsor-name {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -.3px;
+        margin-bottom: 7px;
+    }
+
+    .sponsor-description {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.55;
+        margin-bottom: 16px;
+        flex-grow: 1;
+    }
+
+    .sponsor-phone {
+        display: block;
+        width: 100%;
+        padding: 10px 5px;
+        border-radius: 5px;
+        background: var(--accent);
+        color: white;
+        font-weight: 650;
+        font-size: 12px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .sponsor-phone:hover {
+        background: var(--accent-dark);
+    }
+
+    /* FREE DIRECTORY */
+
+    .directory-section {
+        padding: 36px 0 42px;
+    }
+
+    .directory-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 25px 30px;
+    }
+
+    .directory-group h3 {
+        font-size: 13px;
+        font-weight: 700;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .directory-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .directory-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        padding: 7px 0;
+        color: #62695f;
+        font-size: 11px;
+        border-bottom: 1px solid #e9ebe5;
+    }
+
+    .directory-list a {
+        white-space: nowrap;
+        font-size: 10px;
+    }
+
+    .directory-list a:hover {
+        text-decoration: underline;
+    }
+
+    /* FOOTER */
+
+    .site-footer {
+        padding: 29px 0 20px;
+        background: #eaece5;
+        border-top: 1px solid var(--border);
+    }
+
+    .footer-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 22px;
+    }
+
+    .footer-brand {
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: -.7px;
+    }
+
+    .footer-location {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 3px;
+    }
+
+    .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        font-size: 12px;
+        color: #626a5e;
+    }
+
+    .footer-bottom {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-top: 1px solid #d6dbd0;
+        margin-top: 22px;
+        padding-top: 15px;
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    /* PROPERTY DETAILS DIALOG */
+
+    dialog {
+        width: min(540px, calc(100% - 32px));
+        max-height: 90vh;
+        padding: 0;
+        border: 0;
+        border-radius: 14px;
+        color: var(--text);
+        background: white;
+        box-shadow: 0 25px 100px #00000035;
+    }
+
+    dialog::backdrop {
+        background: #17221ac7;
+    }
+
+    .dialog-image {
+        position: relative;
+        aspect-ratio: 1.9;
+        overflow: hidden;
+    }
+
+    .dialog-image svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    .dialog-content {
+        padding: 25px;
+    }
+
+    .dialog-content h2 {
+        font-size: 32px;
+        margin-bottom: 8px;
+    }
+
+    .dialog-content p {
+        margin-top: 8px;
+    }
+
+    .dialog-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 2;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 50%;
+        background: white;
+        font-size: 22px;
+        color: var(--text);
+    }
+
+    .prototype-notice {
+        padding: 12px 15px;
+        margin-top: 20px;
+        background: #f2f2eb;
+        border-radius: 6px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    /* RESPONSIVE BREAKPOINTS */
+
+    /* Desktop: 6 columns, 1280px and wider */
+
+    @media (max-width: 1279px) {
+        .property-grid,
+        .sponsored-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .directory-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .property-price {
+            font-size: 23px;
+        }
+    }
+
+    /* Small desktop / landscape tablet: 3 columns */
+
+    @media (max-width: 1023px) {
+        .container {
+            width: calc(100% - 40px);
+        }
+
+        .property-grid,
+        .sponsored-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .header-inner {
+            flex-wrap: wrap;
+            gap: 0;
+            padding-top: 15px;
+        }
+
+        .navigation {
+            width: 100%;
+            gap: 25px;
+        }
+
+        .navigation a {
+            padding: 13px 0;
+        }
+
+        .directory-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    /* Tablet and phone: 2 columns */
+
+    @media (max-width: 767px) {
+        .container {
+            width: calc(100% - 28px);
+        }
+
+        .brand-group {
+            width: 100%;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            font-size: 20px;
+        }
+
+        .navigation {
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .hero {
+            padding: 25px 0 20px;
+        }
+
+        .search-bar {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .primary-button {
+            padding: 12px;
+        }
+
+        .property-grid,
+        .sponsored-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .property-price {
+            font-size: 21px;
+        }
+
+        .property-content {
+            padding: 11px 10px;
+        }
+
+        .property-specs {
+            font-size: 10px;
+            gap: 4px;
+        }
+
+        .address {
+            font-size: 11px;
+        }
+
+        h2 {
+            font-size: 23px;
+        }
+
+        .directory-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .directory-list li {
+            font-size: 12px;
+        }
+
+        .directory-list a {
+            font-size: 12px;
+        }
+    }
+
+    /* Particularly narrow phones: 1 column */
+
+    @media (max-width: 359px) {
+        .property-grid,
+        .sponsored-grid,
+        .search-bar {
+            grid-template-columns: 1fr;
+        }
+
+        .brand {
+            font-size: 17px;
+        }
+
+        .city-selector {
+            font-size: 10px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        * {
+            transition: none !important;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="site-header">
+    <div class="container header-inner">
+
+        <div class="brand-group">
+            <a href="#" class="brand">Broken Arrow <span>Local.</span></a>
+
+            <select class="city-selector" aria-label="Select city">
+                <option>Broken Arrow, OK</option>
+            </select>
+        </div>
+
+        <nav class="navigation" aria-label="Main navigation">
+            <a href="#homes" class="active">Homes</a>
+            <a href="#services">Home Services</a>
+            <a href="#directory">Directory</a>
+            <a href="#about">About</a>
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="hero">
+        <div class="container">
+
+            <div class="eyebrow">Your city. Your neighbourhood.</div>
+
+            <h1>Find your next home and trusted local services in Broken Arrow.</h1>
+
+            <form class="search-bar" id="search-form">
+
+                <div class="filter">
+                    <label for="price-filter">Price range</label>
+                    <select id="price-filter">
+                        <option value="all">Any price</option>
+                        <option value="0-250000">Under $250,000</option>
+                        <option value="250000-350000">$250k – $350k</option>
+                        <option value="350000-450000">$350k – $450k</option>
+                        <option value="450000-999999">$450,000+</option>
+                    </select>
+                </div>
+
+                <div class="filter">
+                    <label for="beds-filter">Bedrooms</label>
+                    <select id="beds-filter">
+                        <option value="0">Any beds</option>
+                        <option value="2">2+ bedrooms</option>
+                        <option value="3">3+ bedrooms</option>
+                        <option value="4">4+ bedrooms</option>
+                        <option value="5">5+ bedrooms</option>
+                    </select>
+                </div>
+
+                <div class="filter">
+                    <label for="area-filter">Neighbourhood</label>
+                    <select id="area-filter">
+                        <option value="all">All neighbourhoods</option>
+                        <option>Battle Creek</option>
+                        <option>Forest Ridge</option>
+                        <option>Country Lane Estates</option>
+                        <option>Prairie Creek</option>
+                        <option>Indian Springs</option>
+                        <option>Rose District</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Search homes
+                </button>
+
+            </form>
+
+            <div class="listing-update">
+                <span class="update-dot"></span>
+                Updated weekly &middot; 142 active listings
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PROPERTY LISTINGS -->
+
+    <section class="listings-section" id="homes">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Homes for sale in Broken Arrow</h2>
+                    <p class="section-description">
+                        Explore homes across the city and its neighbourhoods.
+                    </p>
+                </div>
+
+                <select class="sort-control" id="sort-control"
+                        aria-label="Sort property listings">
+                    <option value="featured">Sort: Featured</option>
+                    <option value="newest">Newest listings</option>
+                    <option value="low">Price: Low to high</option>
+                    <option value="high">Price: High to low</option>
+                    <option value="size">Largest homes</option>
+                </select>
+            </div>
+
+            <div class="property-grid" id="property-grid"></div>
+
+            <div class="listing-bottom">
+                <span id="results-count" aria-live="polite">
+                    Showing 18 of 142 listings
+                </span>
+
+                <button class="outline-button" id="reset-filters">
+                    Reset filters
+                </button>
+            </div>
+
+            <noscript>
+                This prototype requires JavaScript to display its
+                fictional property listings.
+            </noscript>
+
+        </div>
+    </section>
+
+    <!-- PAID PLACEMENTS -->
+
+    <section class="services-section" id="services">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">Local business spotlight</div>
+                    <h2>Home services in Broken Arrow</h2>
+                    <p class="section-description">
+                        Local professionals for your next home project.
+                    </p>
+                </div>
+
+                <p class="advertising-note">
+                    These businesses pay for featured placement.
+                    Sponsorship does not imply independent endorsement.
+                </p>
+            </div>
+
+            <div class="sponsored-grid" id="sponsored-grid"></div>
+
+        </div>
+    </section>
+
+    <!-- FREE BUSINESS DIRECTORY -->
+
+    <section class="directory-section" id="directory">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Local business directory</h2>
+                    <p class="section-description">
+                        Browse additional Broken Arrow businesses by trade.
+                        Free, non-sponsored listings.
+                    </p>
+                </div>
+            </div>
+
+            <div class="directory-grid" id="directory-grid"></div>
+
+        </div>
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="site-footer" id="about">
+    <div class="container">
+
+        <div class="footer-top">
+            <div>
+                <a href="#" class="footer-brand">Broken Arrow Local.</a>
+                <p class="footer-location">Broken Arrow, Oklahoma</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="#homes">Find a home</a>
+                <a href="#directory">Business directory</a>
+                <a href="#">Advertise</a>
+                <a href="#">Contact</a>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>&copy; 2026 Broken Arrow Local.</span>
+            <span>
+                Demonstration only. All listings, businesses, prices
+                and contact details are fictional.
+            </span>
+        </div>
+
+    </div>
+</footer>
+
+<!-- PROPERTY DETAIL MODAL -->
+
+<dialog id="property-dialog">
+    <button class="dialog-close" id="dialog-close"
+            aria-label="Close property details">&times;</button>
+    <div id="dialog-body"></div>
+</dialog>
+
+<script>
+    /* ==========================================
+       FICTIONAL PROPERTY DATA
+       Real street and neighbourhood names.
+       Invented addresses, prices and attributes.
+       ========================================== */
+
+    const properties = [
+        {
+            price: 289900, beds: 3, baths: 2, sqft: 1842,
+            address: "2418 S Aspen Ave", area: "Battle Creek",
+            days: 2, status: "New", style: 0
+        },
+        {
+            price: 419000, beds: 4, baths: 3, sqft: 2650,
+            address: "3821 E Kenosha St", area: "Forest Ridge",
+            days: 8, status: "", style: 1
+        },
+        {
+            price: 239500, beds: 3, baths: 2, sqft: 1580,
+            address: "1724 S Elm Place", area: "Country Lane Estates",
+            days: 14, status: "Price cut", style: 2
+        },
+        {
+            price: 345000, beds: 4, baths: 2, sqft: 2215,
+            address: "1912 W New Orleans St", area: "Indian Springs",
+            days: 5, status: "", style: 3
+        },
+        {
+            price: 489900, beds: 4, baths: 3, sqft: 3120,
+            address: "4627 S Olive Ave", area: "Forest Ridge",
+            days: 3, status: "Open Sat", style: 4
+        },
+        {
+            price: 214900, beds: 3, baths: 2, sqft: 1420,
+            address: "827 N Elm Place", area: "Rose District",
+            days: 19, status: "", style: 5
+        },
+        {
+            price: 315000, beds: 3, baths: 2, sqft: 2038,
+            address: "2817 S Olive Ave", area: "Prairie Creek",
+            days: 11, status: "", style: 6
+        },
+        {
+            price: 525000, beds: 5, baths: 4, sqft: 3480,
+            address: "5420 E Houston St", area: "Forest Ridge",
+            days: 4, status: "New", style: 7
+        },
+        {
+            price: 185900, beds: 2, baths: 1, sqft: 1150,
+            address: "614 W Broadway Ave", area: "Rose District",
+            days: 27, status: "Price cut", style: 8
+        },
+        {
+            price: 369900, beds: 4, baths: 3, sqft: 2475,
+            address: "3228 S Aspen Ave", area: "Battle Creek",
+            days: 9, status: "", style: 9
+        },
+        {
+            price: 277500, beds: 3, baths: 2, sqft: 1760,
+            address: "2107 W Albany St", area: "Country Lane Estates",
+            days: 16, status: "", style: 10
+        },
+        {
+            price: 399000, beds: 4, baths: 3, sqft: 2810,
+            address: "4136 S Elm Place", area: "Indian Springs",
+            days: 6, status: "Open Sat", style: 11
+        },
+        {
+            price: 299000, beds: 3, baths: 2, sqft: 1945,
+            address: "1826 E Houston St", area: "Prairie Creek",
+            days: 12, status: "", style: 12
+        },
+        {
+            price: 459900, beds: 4, baths: 3, sqft: 2940,
+            address: "6123 E Kenosha St", area: "Forest Ridge",
+            days: 1, status: "New", style: 13
+        },
+        {
+            price: 249900, beds: 3, baths: 2, sqft: 1615,
+            address: "1309 N Aspen Ave", area: "Battle Creek",
+            days: 22, status: "", style: 14
+        },
+        {
+            price: 329900, beds: 4, baths: 2, sqft: 2180,
+            address: "2716 W New Orleans St", area: "Indian Springs",
+            days: 17, status: "Price cut", style: 15
+        },
+        {
+            price: 385000, beds: 4, baths: 3, sqft: 2586,
+            address: "4208 S Olive Ave", area: "Prairie Creek",
+            days: 7, status: "", style: 16
+        },
+        {
+            price: 224500, beds: 3, baths: 2, sqft: 1490,
+            address: "908 W Detroit St", area: "Rose District",
+            days: 31, status: "", style: 17
+        }
+    ];
+
+    /* ==========================================
+       INLINE SVG PROPERTY ILLUSTRATIONS
+       No photographs or external image requests.
+       Each house has its own colour palette.
+       ========================================== */
+
+    const palettes = [
+        ["#a9c7d8","#8fa77b","#cbb59d","#55504a","#667f59"],
+        ["#bcd1df","#91a77d","#eee6d7","#52575b","#70896b"],
+        ["#b8cbd1","#9bae83","#b68c72","#60544c","#788f65"],
+        ["#c3d5df","#a1ae85","#dcd1bd","#6c6460","#748363"],
+        ["#a5bdcd","#829b73","#e7ded1","#474e51","#5f795d"],
+        ["#d4d9cf","#acb392","#e3c4a2","#716257","#839271"],
+        ["#b8ccd2","#99ad8a","#b29b84","#4d5753","#74896b"],
+        ["#a6c3d6","#8da782","#e4dfd4","#42494c","#657b5d"],
+        ["#d1d8dd","#b5b491","#c0aa91","#716256","#859175"],
+        ["#adc6d5","#9caa7c","#c2a18e","#584d49","#71855f"],
+        ["#cbd5d9","#a2af91","#e6d9bf","#6e6a62","#788970"],
+        ["#b5c7d0","#91a187","#d3bdab","#504e49","#68806b"],
+        ["#bacfdb","#9eb48c","#c7b5a5","#62696a","#779170"],
+        ["#a9c4d4","#8da07b","#f1e8da","#4e5050","#627b61"],
+        ["#c9d2d0","#a6b18c","#bda181","#65594f","#7b8e6e"],
+        ["#c3d1d7","#97a582","#c5b7a7","#5e6060","#718469"],
+        ["#afc8d6","#9db28b","#dcd4c7","#4e5653","#70886a"],
+        ["#d4d7c9","#b0b795","#c8af91","#706057","#879475"]
+    ];
+
+    function houseArt(index) {
+        const [sky, lawn, wall, roof, tree] = palettes[index];
+        const variant = index % 3;
+        const shift = (index % 4) * 5;
+        const doorColor = index % 2 ? "#48554d" : "#78614e";
+
+        return `
+        <svg viewBox="0 0 360 240"
+             xmlns="http://www.w3.org/2000/svg"
+             preserveAspectRatio="xMidYMid slice"
+             role="img"
+             aria-label="Illustrated placeholder house">
+
+            <rect width="360" height="240" fill="${sky}"/>
+
+            <ellipse cx="65" cy="30" rx="48" ry="10"
+                     fill="#ffffff" opacity=".22"/>
+            <ellipse cx="280" cy="50" rx="55" ry="12"
+                     fill="#ffffff" opacity=".18"/>
+
+            <path d="M0 132 Q95 104 180 130 T360 119 V240 H0Z"
+                  fill="${tree}" opacity=".55"/>
+
+            <rect y="156" width="360" height="84" fill="${lawn}"/>
+
+            <ellipse cx="180" cy="198" rx="156" ry="13"
+                     fill="#34452e" opacity=".12"/>
+
+            <!-- Background trees -->
+
+            <rect x="20" y="98" width="8" height="78"
+                  fill="#786a53"/>
+            <circle cx="24" cy="92" r="36" fill="${tree}"/>
+            <circle cx="10" cy="113" r="26" fill="${tree}"/>
+
+            <rect x="328" y="85" width="9" height="90"
+                  fill="#786a53"/>
+            <circle cx="331" cy="76" r="40" fill="${tree}"/>
+            <circle cx="348" cy="107" r="29" fill="${tree}"/>
+
+            <!-- Main house -->
+
+            <g transform="translate(${shift - 7},0)">
+
+                ${variant === 1 ? `
+                    <rect x="111" y="75" width="130" height="118"
+                          fill="${wall}"/>
+                    <polygon points="96,80 176,25 256,80"
+                             fill="${roof}"/>
+                    <rect x="131" y="92" width="30" height="27"
+                          fill="#718d98" stroke="#eee9df" stroke-width="4"/>
+                    <rect x="191" y="92" width="30" height="27"
+                          fill="#718d98" stroke="#eee9df" stroke-width="4"/>
+                ` : ""}
+
+                <rect x="58" y="115" width="250" height="79"
+                      fill="${wall}"/>
+
+                <polygon
+                    points="${variant === 2
+                        ? "43,118 97,65 262,65 323,118"
+                        : "43,118 111,61 250,61 323,118"}"
+                    fill="${roof}"/>
+
+                <path d="M44 118 H322"
+                      stroke="#f3eee5" stroke-width="4"/>
+
+                ${variant === 2 ? `
+                    <polygon points="62,115 132,58 202,115"
+                             fill="${wall}" stroke="${roof}" stroke-width="7"/>
+                    <circle cx="132" cy="93" r="9"
+                            fill="#79939c" stroke="#f3eee5" stroke-width="3"/>
+                ` : ""}
+
+                <!-- Windows -->
+
+                <rect x="77" y="135" width="43" height="34"
+                      fill="#77929f" stroke="#eee9df" stroke-width="5"/>
+                <path d="M98.5 135 V169 M77 152 H120"
+                      stroke="#e8e5db" stroke-width="2"/>
+
+                <rect x="133" y="135" width="32" height="34"
+                      fill="#8da4ac" stroke="#eee9df" stroke-width="5"/>
+                <path d="M149 135 V169 M133 152 H165"
+                      stroke="#e8e5db" stroke-width="2"/>
+
+                <!-- Front door -->
+
+                <rect x="178" y="139" width="27" height="55"
+                      fill="${doorColor}" stroke="#eee9df" stroke-width="3"/>
+                <circle cx="198" cy="170" r="1.8" fill="#e1ce9b"/>
+
+                <!-- Garage -->
+
+                <rect x="219" y="139" width="76" height="55"
+                      fill="#e6e1d5" stroke="#d1ccbf" stroke-width="3"/>
+
+                <g stroke="#c9c4b8" stroke-width="1.5">
+                    <path d="M222 151 H292"/>
+                    <path d="M222 164 H292"/>
+                    <path d="M222 177 H292"/>
+                </g>
+
+                <rect x="169" y="194" width="45" height="5"
+                      fill="#bcb8aa"/>
+
+                <!-- Driveway and entry walkway -->
+
+                <path d="M219 194 H295 L345 240 H205Z"
+                      fill="#d6d3c9"/>
+
+                <path d="M181 199 H204 L197 240 H164Z"
+                      fill="#e1ddd0"/>
+
+                <!-- Landscaping -->
+
+                <ellipse cx="67" cy="193" rx="19" ry="12"
+                         fill="${tree}"/>
+                <ellipse cx="116" cy="192" rx="21" ry="10"
+                         fill="${tree}"/>
+                <ellipse cx="153" cy="194" rx="15" ry="10"
+                         fill="${tree}"/>
+
+            </g>
+
+            <rect width="360" height="240"
+                  fill="#f5e5cf" opacity=".055"/>
+
+        </svg>`;
+    }
+
+    const money = value => "$" + value.toLocaleString("en-US");
+    const number = value => value.toLocaleString("en-US");
+
+    function renderProperties(list) {
+        const grid = document.getElementById("property-grid");
+
+        if (!list.length) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <h3>No homes match these filters.</h3>
+                    <p>Try another price range or neighbourhood.</p>
+                </div>`;
+        } else {
+            grid.innerHTML = list.map(property => {
+                const index = properties.indexOf(property);
+
+                const statusClass = property.status
+                    .toLowerCase()
+                    .replaceAll(" ", "-");
+
+                return `
+                    <article class="property-card"
+                             tabindex="0"
+                             role="button"
+                             data-index="${index}"
+                             aria-label="View home at ${property.address}">
+
+                        <div class="property-photo">
+                            ${houseArt(property.style)}
+                            ${property.status ? `
+                                <span class="status ${statusClass}">
+                                    ${property.status}
+                                </span>` : ""}
+                        </div>
+
+                        <div class="property-content">
+
+                            <div class="property-price">
+                                ${money(property.price)}
+                            </div>
+
+                            <div class="property-specs">
+                                <span>
+                                    <strong>${property.beds}</strong> beds
+                                </span>
+                                <span class="spec-separator">|</span>
+                                <span>
+                                    <strong>${property.baths}</strong> baths
+                                </span>
+                                <span class="spec-separator">|</span>
+                                <span>
+                                    <strong>${number(property.sqft)}</strong> sqft
+                                </span>
+                            </div>
+
+                            <div class="address">${property.address}</div>
+
+                            <div class="neighbourhood">
+                                ${property.area}
+                            </div>
+
+                            <div class="card-bottom">
+                                <span class="days-tag">
+                                    ${property.days}
+                                    ${property.days === 1 ? "day" : "days"} on market
+                                </span>
+                                <span class="card-arrow">&rsaquo;</span>
+                            </div>
+
+                        </div>
+                    </article>`;
+            }).join("");
+        }
+
+        const filtered = (
+            document.getElementById("price-filter").value !== "all" ||
+            document.getElementById("beds-filter").value !== "0" ||
+            document.getElementById("area-filter").value !== "all"
+        );
+
+        document.getElementById("results-count").textContent =
+            filtered
+                ? `${list.length} matching homes in this preview`
+                : `Showing ${list.length} of 142 listings`;
+    }
+
+    /* WORKING SEARCH AND SORT */
+
+    function filterProperties() {
+        const price = document.getElementById("price-filter").value;
+        const beds = Number(document.getElementById("beds-filter").value);
+        const area = document.getElementById("area-filter").value;
+        const sort = document.getElementById("sort-control").value;
+
+        let list = properties.filter(property => {
+            let matchesPrice = true;
+
+            if (price !== "all") {
+                const [minimum, maximum] = price.split("-").map(Number);
+
+                matchesPrice = property.price >= minimum &&
+                               property.price < maximum;
+            }
+
+            return matchesPrice &&
+                   property.beds >= beds &&
+                   (area === "all" || property.area === area);
+        });
+
+        if (sort === "low") {
+            list.sort((a, b) => a.price - b.price);
+        }
+
+        if (sort === "high") {
+            list.sort((a, b) => b.price - a.price);
+        }
+
+        if (sort === "newest") {
+            list.sort((a, b) => a.days - b.days);
+        }
+
+        if (sort === "size") {
+            list.sort((a, b) => b.sqft - a.sqft);
+        }
+
+        renderProperties(list);
+    }
+
+    document.getElementById("search-form")
+        .addEventListener("submit", event => {
+            event.preventDefault();
+            filterProperties();
+        });
+
+    document.getElementById("sort-control")
+        .addEventListener("change", filterProperties);
+
+    document.getElementById("reset-filters")
+        .addEventListener("click", () => {
+            document.getElementById("search-form").reset();
+            document.getElementById("sort-control").value = "featured";
+            renderProperties(properties);
+        });
+
+    /* PROPERTY DETAIL INTERACTION */
+
+    const dialog = document.getElementById("property-dialog");
+
+    function openProperty(index) {
+        const property = properties[index];
+
+        document.getElementById("dialog-body").innerHTML = `
+            <div class="dialog-image">
+                ${houseArt(property.style)}
+            </div>
+
+            <div class="dialog-content">
+
+                <div class="eyebrow">${property.area}</div>
+
+                <h2>${money(property.price)}</h2>
+
+                <h3>${property.address}</h3>
+
+                <p>Broken Arrow, Oklahoma</p>
+
+                <p>
+                    <strong>${property.beds}</strong> bedrooms &middot;
+                    <strong>${property.baths}</strong> bathrooms &middot;
+                    <strong>${number(property.sqft)}</strong> square feet
+                </p>
+
+                <p>${property.days} days on market</p>
+
+                <p class="prototype-notice">
+                    This is a fictional demonstration listing.
+                    No live MLS connection or real-time availability
+                    verification is provided. In a production website,
+                    current availability should be confirmed before
+                    arranging a viewing.
+                </p>
+
+            </div>`;
+
+        dialog.showModal();
+    }
+
+    const propertyGrid = document.getElementById("property-grid");
+
+    propertyGrid.addEventListener("click", event => {
+        const card = event.target.closest(".property-card");
+
+        if (card) {
+            openProperty(Number(card.dataset.index));
+        }
+    });
+
+    propertyGrid.addEventListener("keydown", event => {
+        const card = event.target.closest(".property-card");
+
+        if (card && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            openProperty(Number(card.dataset.index));
+        }
+    });
+
+    document.getElementById("dialog-close")
+        .addEventListener("click", () => dialog.close());
+
+    dialog.addEventListener("click", event => {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+
+    /* ==========================================
+       SIX FICTIONAL SPONSORED BUSINESSES
+       Reserved fictional 555-01XX phone numbers.
+       ========================================== */
+
+    const sponsors = [
+        {
+            trade: "Electrical",
+            name: "Redbud Electric",
+            description: "Electrical repairs, lighting and panel upgrades.",
+            phone: "0101",
+            icon: '<path d="M13 2 4 14h7l-1 8 10-12h-8z"/>'
+        },
+        {
+            trade: "Plumbing",
+            name: "Clear Creek Plumbing",
+            description: "Dependable plumbing repairs and water heaters.",
+            phone: "0102",
+            icon: '<path d="M12 3C9 8 5 12 5 15a7 7 0 0 0 14 0c0-3-4-7-7-12z"/><path d="M8 15c0 2 1 3 3 4"/>'
+        },
+        {
+            trade: "Painting",
+            name: "Oak & Brush Painting",
+            description: "Interior and exterior painting for your home.",
+            phone: "0103",
+            icon: '<rect x="3" y="3" width="14" height="6" rx="1"/><path d="M17 6h3v6h-9v4"/><rect x="9" y="16" width="4" height="6" rx="1"/>'
+        },
+        {
+            trade: "Remodeling",
+            name: "Heritage Home Works",
+            description: "Thoughtful kitchen, bath and whole-home renovations.",
+            phone: "0104",
+            icon: '<path d="M3 10 12 3l9 7M5 9v12h14V9M10 21v-7h4v7"/>'
+        },
+        {
+            trade: "Roofing",
+            name: "Prairie Shield Roofing",
+            description: "Roof replacement, inspections and storm repairs.",
+            phone: "0105",
+            icon: '<path d="M2 12 12 4l10 8M5 13l7-6 7 6M5 17h14M8 17v4h8v-4"/>'
+        },
+        {
+            trade: "HVAC",
+            name: "Green Country Comfort",
+            description: "Heating, cooling and year-round system maintenance.",
+            phone: "0106",
+            icon: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4M21 14l-4 1 1 4M3 14l4 1-1 4M21 10l-4-1 1-4"/>'
+        }
+    ];
+
+    function renderSponsors() {
+        document.getElementById("sponsored-grid").innerHTML =
+            sponsors.map(business => `
+                <article class="sponsor-card">
+
+                    <span class="sponsor-label">Sponsored</span>
+
+                    <div class="trade-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            ${business.icon}
+                        </svg>
+                    </div>
+
+                    <div class="trade-label">${business.trade}</div>
+
+                    <h3 class="sponsor-name">${business.name}</h3>
+
+                    <p class="sponsor-description">
+                        ${business.description}
+                    </p>
+
+                    <a class="sponsor-phone"
+                       href="tel:+1918555${business.phone}">
+                        (918) 555-${business.phone}
+                    </a>
+
+                </article>`
+            ).join("");
+    }
+
+    /* ==========================================
+       TWENTY FICTIONAL FREE DIRECTORY LISTINGS
+       ========================================== */
+
+    const directory = {
+        "Electrical": [
+            ["Aspen Circuit Services", "0111"],
+            ["Copperline Electrical", "0112"],
+            ["Eastwood Power Co.", "0113"]
+        ],
+        "Plumbing": [
+            ["Elm Street Plumbing", "0114"],
+            ["Cedar Creek Drain Co.", "0115"],
+            ["Prairie Pipe Services", "0116"]
+        ],
+        "Painting": [
+            ["Willow Interior Painting", "0117"],
+            ["Southern Shade Painters", "0118"],
+            ["Brushwood Painting Co.", "0119"]
+        ],
+        "Remodeling": [
+            ["Kenosha Home Renovations", "0120"],
+            ["Oakridge Custom Interiors", "0121"],
+            ["Arrowcraft Remodeling", "0122"]
+        ],
+        "Roofing": [
+            ["Summit Prairie Roofing", "0123"],
+            ["Red Clay Roof Co.", "0124"],
+            ["Cross Timbers Roofing", "0125"]
+        ],
+        "HVAC": [
+            ["South Creek Heating & Air", "0126"],
+            ["Ironwood Climate Services", "0127"],
+            ["Rose District Mechanical", "0128"]
+        ],
+        "Lawn & Yard": [
+            ["Meadowline Lawn Care", "0129"],
+            ["Tallgrass Yard Services", "0130"]
+        ]
+    };
+
+    function renderDirectory() {
+        document.getElementById("directory-grid").innerHTML =
+            Object.entries(directory).map(([trade, businesses]) => `
+                <div class="directory-group">
+
+                    <h3>${trade}</h3>
+
+                    <ul class="directory-list">
+                        ${businesses.map(([name, phone]) => `
+                            <li>
+                                <span>${name}</span>
+                                <a href="tel:+1918555${phone}">
+                                    (918) 555-${phone}
+                                </a>
+                            </li>`
+                        ).join("")}
+                    </ul>
+
+                </div>`
+            ).join("");
+    }
+
+    /* INITIAL PAGE RENDER */
+
+    renderProperties(properties);
+    renderSponsors();
+    renderDirectory();
+
+</script>
+
+</body>
+</html>

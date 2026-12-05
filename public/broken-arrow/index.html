@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Broken Arrow Local — Homes & Home Services</title>
+
+<style>
+    /* ============================================================
+       Broken Arrow Local — stylesheet built to the mockup
+       Bold geometric sans, photographic hero, cream + deep green.
+       ============================================================ */
+
+    :root {
+        --page:        #fdfaf5;
+        --cream:       #faf5ea;
+        --cream-deep:  #f4ecdb;
+        --surface:     #ffffff;
+
+        --ink:         #22262a;
+        --ink-soft:    #646b66;
+        --ink-faint:   #8e948f;
+
+        --green:       #2d6a4d;
+        --green-dark:  #22543c;
+        --green-deep:  #1b3d2e;
+        --green-tint:  #e9f1ec;
+
+        --red:         #b23a2a;
+        --red-tint:    #fbeae7;
+        --gold:        #b4802a;
+
+        --border:      #e7e1d4;
+        --border-soft: #efe9dd;
+
+        --radius:      10px;
+        --radius-sm:   6px;
+        --shadow:      0 1px 2px rgba(31,40,35,.05), 0 6px 18px rgba(31,40,35,.06);
+        --shadow-lift: 0 2px 4px rgba(31,40,35,.07), 0 14px 32px rgba(31,40,35,.11);
+
+        --sans: "Poppins", "Montserrat", "Segoe UI Variable Display", "Segoe UI",
+                -apple-system, BlinkMacSystemFont, Inter, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+        margin: 0;
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--ink);
+        background: var(--page);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3 { margin: 0; letter-spacing: -.025em; font-weight: 700; }
+
+    p { margin: 0; }
+
+    a { color: inherit; text-decoration: none; }
+
+    img, svg { display: block; max-width: 100%; }
+
+    button, input, select { font: inherit; color: inherit; }
+
+    button { cursor: pointer; }
+
+    :focus-visible {
+        outline: 3px solid var(--green);
+        outline-offset: 2px;
+        border-radius: 3px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 0 40px;
+    }
+
+    .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: .14em;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--green);
+    }
+
+    /* ============================================================
+       HEADER
+       ============================================================ */
+
+    .site-header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+    }
+
+    .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+        height: 76px;
+    }
+
+    .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        min-width: 0;
+    }
+
+    .brand {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -.035em;
+        color: var(--green-deep);
+        white-space: nowrap;
+    }
+
+    .brand span { color: var(--green); }
+
+    .city-selector {
+        appearance: none;
+        background: var(--green-tint)
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%232d6a4d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+            no-repeat right 12px center / 11px 7px;
+        border: 1px solid #cfe0d5;
+        border-radius: 100px;
+        color: var(--green-dark);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 34px 8px 15px;
+        cursor: pointer;
+    }
+
+    .navigation {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .navigation a {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink-soft);
+        padding: 9px 15px;
+        border-radius: 100px;
+        transition: background .15s, color .15s;
+    }
+
+    .navigation a:hover { background: var(--cream-deep); color: var(--ink); }
+
+    .navigation a.active { background: var(--green); color: #fff; }
+
+    /* ============================================================
+       HERO — photographic band
+       ============================================================ */
+
+    .hero {
+        position: relative;
+        padding: 96px 0 104px;
+        background-color: #cfdcc9;
+        background-image:
+            linear-gradient(100deg,
+                rgba(253,250,245,.96) 0%,
+                rgba(253,250,245,.92) 30%,
+                rgba(253,250,245,.62) 50%,
+                rgba(253,250,245,.12) 68%,
+                rgba(253,250,245,0) 82%),
+            url("hero.jpg"),
+            linear-gradient(170deg, #e9dcc6 0%, #cfdcc9 45%, #a8bfa4 100%);
+        background-size: cover, cover, cover;
+        background-position: center, center 42%, center;
+        background-repeat: no-repeat;
+        border-bottom: 1px solid var(--border);
+        overflow: hidden;
+    }
+
+    .hero .container { position: relative; }
+
+    .hero .eyebrow { margin-bottom: 16px; }
+
+    .hero h1 {
+        font-size: clamp(34px, 3.6vw, 56px);
+        line-height: 1.07;
+        font-weight: 800;
+        letter-spacing: -.035em;
+        color: var(--green-deep);
+        max-width: 17em;
+        margin-bottom: 34px;
+        text-wrap: balance;
+    }
+
+    /* ---- search bar ---- */
+
+    .search-bar {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(31,40,35,.07), 0 18px 40px rgba(31,40,35,.13);
+        padding: 8px;
+        max-width: 880px;
+    }
+
+    .filter {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 6px 16px;
+        border-right: 1px solid var(--border-soft);
+    }
+
+    .filter label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-bottom: 2px;
+    }
+
+    .filter select {
+        appearance: none;
+        border: 0;
+        background: transparent
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23646b66' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+            no-repeat right center / 11px 7px;
+        padding: 0 20px 0 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+        width: 100%;
+        text-overflow: ellipsis;
+    }
+
+    .filter select:focus-visible { outline-offset: 4px; }
+
+    .primary-button {
+        flex: 0 0 auto;
+        border: 0;
+        background: var(--green);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -.01em;
+        padding: 0 34px;
+        border-radius: 8px;
+        transition: background .15s, transform .1s;
+    }
+
+    .primary-button:hover { background: var(--green-dark); }
+    .primary-button:active { transform: translateY(1px); }
+
+    .listing-update {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 22px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--green-dark);
+        background: rgba(255,255,255,.82);
+        border: 1px solid #d8e3da;
+        border-radius: 100px;
+        padding: 7px 16px 7px 13px;
+    }
+
+    .update-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 4px rgba(45,106,77,.16);
+    }
+
+    /* ============================================================
+       SECTION HEADINGS
+       ============================================================ */
+
+    .section-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 32px;
+        margin-bottom: 28px;
+    }
+
+    .section-heading h2 {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -.03em;
+        line-height: 1.15;
+    }
+
+    .section-heading .eyebrow { margin-bottom: 9px; }
+
+    .section-description {
+        margin-top: 7px;
+        font-size: 15px;
+        color: var(--ink-soft);
+        max-width: 48ch;
+    }
+
+    .sort-control {
+        appearance: none;
+        flex: 0 0 auto;
+        background: var(--surface)
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23646b66' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+            no-repeat right 14px center / 11px 7px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 11px 38px 11px 16px;
+        cursor: pointer;
+    }
+
+    /* ============================================================
+       LISTINGS
+       ============================================================ */
+
+    .listings-section { padding: 52px 0 56px; }
+
+    .property-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 26px 22px;
+    }
+
+    .property-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        transition: box-shadow .18s, transform .18s, border-color .18s;
+    }
+
+    .property-card:hover,
+    .property-card:focus-visible {
+        box-shadow: var(--shadow-lift);
+        transform: translateY(-3px);
+        border-color: #d9d2c2;
+    }
+
+    /* ---- photo ---- */
+
+    .property-photo {
+        position: relative;
+        aspect-ratio: 3 / 2;
+        background: var(--cream-deep);
+        overflow: hidden;
+    }
+
+    .property-photo svg,
+    .property-photo img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .property-photo img { z-index: 1; }
+
+    /* ---- status pill ---- */
+
+    .status {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 2;
+        display: inline-block;
+        background: var(--green);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        border-radius: 100px;
+        box-shadow: 0 2px 6px rgba(0,0,0,.2);
+        white-space: nowrap;
+    }
+
+    .status.price-cut { background: var(--red); }
+    .status.open-sat  { background: var(--green-deep); }
+    .status.new       { background: var(--green); }
+
+    /* ---- card body ---- */
+
+    .property-content {
+        padding: 14px 15px 15px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .property-price {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -.03em;
+        line-height: 1.1;
+        color: var(--ink);
+    }
+
+    .property-specs {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 7px;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+    }
+
+    .property-specs strong { font-weight: 700; color: var(--ink); }
+
+    .spec-separator { color: #d6cfbe; }
+
+    .address {
+        margin-top: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .neighbourhood {
+        margin-top: 3px;
+        font-size: 12px;
+        color: var(--ink-faint);
+    }
+
+    .card-bottom {
+        margin-top: auto;
+        padding-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-top: 1px solid var(--border-soft);
+    }
+
+    .days-tag {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-faint);
+        background: var(--cream);
+        border-radius: 100px;
+        padding: 4px 9px;
+    }
+
+    .card-arrow {
+        color: var(--green);
+        font-weight: 800;
+        font-size: 15px;
+        transition: transform .18s;
+    }
+
+    .property-card:hover .card-arrow { transform: translateX(3px); }
+
+    .listing-bottom {
+        margin-top: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        font-size: 14px;
+        color: var(--ink-soft);
+    }
+
+    .outline-button {
+        background: var(--surface);
+        border: 1.5px solid var(--green);
+        color: var(--green-dark);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 22px;
+        border-radius: 8px;
+        transition: background .15s, color .15s;
+    }
+
+    .outline-button:hover { background: var(--green); color: #fff; }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 72px 20px;
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+    }
+
+    .empty-state h3 { font-size: 19px; margin-bottom: 6px; }
+    .empty-state p  { color: var(--ink-soft); font-size: 14px; }
+
+    noscript {
+        display: block;
+        margin-top: 20px;
+        font-size: 14px;
+        color: var(--ink-soft);
+    }
+
+    /* ============================================================
+       PAID HOME SERVICES
+       ============================================================ */
+
+    .services-section {
+        padding: 52px 0 58px;
+        background: linear-gradient(180deg, var(--cream) 0%, var(--cream-deep) 100%);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .advertising-note {
+        flex: 0 0 auto;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--ink-faint);
+        max-width: 300px;
+        text-align: right;
+    }
+
+    .sponsored-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .sponsor-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 16px 16px 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        transition: box-shadow .18s, transform .18s;
+    }
+
+    .sponsor-card:hover {
+        box-shadow: var(--shadow-lift);
+        transform: translateY(-3px);
+    }
+
+    .sponsor-label {
+        align-self: flex-start;
+        background: var(--green);
+        color: #fff;
+        text-transform: uppercase;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: .1em;
+        border-radius: 100px;
+        padding: 5px 11px;
+        margin-bottom: 16px;
+    }
+
+    .trade-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        background: var(--green-tint);
+        border-radius: 12px;
+        color: var(--green);
+        margin-bottom: 14px;
+    }
+
+    .trade-icon svg {
+        width: 23px;
+        height: 23px;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+    }
+
+    .trade-label {
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+
+    .sponsor-name {
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -.028em;
+        margin-bottom: 8px;
+    }
+
+    .sponsor-description {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        line-height: 1.55;
+        margin-bottom: 18px;
+        flex-grow: 1;
+    }
+
+    .sponsor-phone {
+        display: block;
+        width: 100%;
+        padding: 11px 6px;
+        border-radius: 8px;
+        background: var(--surface);
+        border: 1.5px solid var(--green);
+        color: var(--green-dark);
+        font-weight: 700;
+        font-size: 13px;
+        text-align: center;
+        white-space: nowrap;
+        transition: background .15s, color .15s;
+    }
+
+    .sponsor-phone:hover { background: var(--green); color: #fff; }
+
+    /* ============================================================
+       FREE DIRECTORY
+       ============================================================ */
+
+    .directory-section {
+        padding: 52px 0 60px;
+        background: linear-gradient(180deg, var(--page) 0%, var(--cream) 100%);
+    }
+
+    .directory-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0;
+    }
+
+    .directory-group {
+        padding: 0 22px;
+        border-left: 1px solid var(--border);
+    }
+
+    .directory-group:first-child { padding-left: 0; border-left: 0; }
+    .directory-group:last-child  { padding-right: 0; }
+
+    .directory-group h3 {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--green);
+        padding-bottom: 10px;
+        margin-bottom: 4px;
+        border-bottom: 1.5px solid var(--green);
+    }
+
+    .directory-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .directory-list li {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--border-soft);
+        font-size: 13px;
+    }
+
+    .directory-list li:last-child { border-bottom: 0; }
+
+    .directory-list span:first-child { font-weight: 600; }
+
+    .directory-list a,
+    .directory-list span + span {
+        color: var(--ink-faint);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .directory-list a:hover { color: var(--green); }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+
+    .site-footer {
+        background: var(--green-deep);
+        color: rgba(255,255,255,.78);
+        padding: 46px 0 28px;
+    }
+
+    .footer-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 32px;
+        flex-wrap: wrap;
+        padding-bottom: 26px;
+        border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+
+    .footer-brand {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -.035em;
+        color: #fff;
+    }
+
+    .footer-location {
+        margin-top: 5px;
+        font-size: 13px;
+        color: rgba(255,255,255,.62);
+    }
+
+    .footer-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0;
+        font-size: 13.5px;
+        font-weight: 600;
+    }
+
+    .footer-links a {
+        padding: 2px 16px;
+        border-left: 1px solid rgba(255,255,255,.22);
+        color: rgba(255,255,255,.82);
+        transition: color .15s;
+    }
+
+    .footer-links a:first-child { border-left: 0; padding-left: 0; }
+    .footer-links a:last-child  { padding-right: 0; }
+    .footer-links a:hover { color: #fff; }
+
+    .footer-bottom {
+        margin-top: 22px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: rgba(255,255,255,.55);
+    }
+
+    .footer-bottom span:last-child { max-width: 60ch; }
+
+    /* ============================================================
+       PROPERTY MODAL
+       ============================================================ */
+
+    #property-dialog {
+        border: 0;
+        padding: 0;
+        width: min(640px, calc(100vw - 40px));
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: 0 30px 80px rgba(20,28,23,.4);
+        overflow: hidden;
+    }
+
+    #property-dialog::backdrop {
+        background: rgba(22,32,26,.58);
+        backdrop-filter: blur(3px);
+    }
+
+    .dialog-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 3;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,.94);
+        box-shadow: 0 2px 8px rgba(0,0,0,.18);
+        font-size: 22px;
+        line-height: 1;
+        color: var(--ink);
+    }
+
+    .dialog-close:hover { background: #fff; }
+
+    .dialog-image {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background: var(--cream-deep);
+        overflow: hidden;
+    }
+
+    .dialog-image svg,
+    .dialog-image img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .dialog-image img { z-index: 1; }
+
+    .dialog-content { padding: 24px 26px 28px; }
+
+    .dialog-content h2,
+    .dialog-content h3 {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -.03em;
+    }
+
+    .dialog-content p { color: var(--ink-soft); font-size: 14.5px; }
+
+    .prototype-notice {
+        margin-top: 18px;
+        padding: 12px 14px;
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 12.5px;
+        color: var(--ink-soft);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+
+    @media (max-width: 1480px) {
+        .container { padding: 0 28px; }
+    }
+
+    @media (max-width: 1399px) {
+        .property-grid   { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .sponsored-grid  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .directory-grid  { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 34px; }
+        .directory-group:nth-child(3n+1) { padding-left: 0; border-left: 0; }
+    }
+
+    @media (max-width: 1099px) {
+        .hero { padding: 68px 0 76px; }
+        .property-grid  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .search-bar     { flex-wrap: wrap; }
+        .filter         { flex: 1 1 42%; border-right: 0; }
+        .primary-button { flex: 1 1 100%; padding: 15px; margin-top: 4px; }
+    }
+
+    @media (max-width: 860px) {
+        .header-inner    { height: auto; padding: 14px 28px; flex-wrap: wrap; }
+        .navigation      { width: 100%; overflow-x: auto; }
+        .section-heading { flex-direction: column; align-items: flex-start; gap: 16px; }
+        .advertising-note { text-align: left; max-width: none; }
+        .sponsored-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .directory-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .directory-group:nth-child(odd) { padding-left: 0; border-left: 0; }
+    }
+
+    @media (max-width: 767px) {
+        .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+        .hero { background-image:
+                linear-gradient(180deg,
+                    rgba(253,250,245,.93) 0%,
+                    rgba(253,250,245,.86) 46%,
+                    rgba(253,250,245,.55) 100%),
+                url("hero.jpg"),
+                linear-gradient(170deg, #e9dcc6, #a8bfa4); }
+        .section-heading h2 { font-size: 24px; }
+    }
+
+    @media (max-width: 479px) {
+        .container { padding: 0 18px; }
+        .property-grid, .sponsored-grid, .directory-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .directory-group { padding: 0; border-left: 0; }
+        .filter { flex: 1 1 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition-duration: .01ms !important; }
+    }
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="site-header">
+    <div class="container header-inner">
+
+        <div class="brand-group">
+            <a href="#" class="brand">Broken Arrow <span>Local.</span></a>
+
+            <select class="city-selector" aria-label="Select city">
+                <option>Broken Arrow, OK</option>
+            </select>
+        </div>
+
+        <nav class="navigation" aria-label="Main navigation">
+            <a href="#homes" class="active">Homes</a>
+            <a href="#services">Home Services</a>
+            <a href="#directory">Directory</a>
+            <a href="#about">About</a>
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="hero">
+        <div class="container">
+
+            <div class="eyebrow">Your city. Your neighbourhood.</div>
+
+            <h1>Find your next home and trusted local services in Broken Arrow.</h1>
+
+            <form class="search-bar" id="search-form">
+
+                <div class="filter">
+                    <label for="price-filter">Price range</label>
+                    <select id="price-filter">
+                        <option value="all">Any price</option>
+                        <option value="0-250000">Under $250,000</option>
+                        <option value="250000-350000">$250k – $350k</option>
+                        <option value="350000-450000">$350k – $450k</option>
+                        <option value="450000-999999">$450,000+</option>
+                    </select>
+                </div>
+
+                <div class="filter">
+                    <label for="beds-filter">Bedrooms</label>
+                    <select id="beds-filter">
+                        <option value="0">Any beds</option>
+                        <option value="2">2+ bedrooms</option>
+                        <option value="3">3+ bedrooms</option>
+                        <option value="4">4+ bedrooms</option>
+                        <option value="5">5+ bedrooms</option>
+                    </select>
+                </div>
+
+                <div class="filter">
+                    <label for="area-filter">Neighbourhood</label>
+                    <select id="area-filter">
+                        <option value="all">All neighbourhoods</option>
+                        <option>Battle Creek</option>
+                        <option>Forest Ridge</option>
+                        <option>Country Lane Estates</option>
+                        <option>Prairie Creek</option>
+                        <option>Indian Springs</option>
+                        <option>Rose District</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Search homes
+                </button>
+
+            </form>
+
+            <div class="listing-update">
+                <span class="update-dot"></span>
+                Updated weekly &middot; 142 active listings
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PROPERTY LISTINGS -->
+
+    <section class="listings-section" id="homes">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Homes for sale in Broken Arrow</h2>
+                    <p class="section-description">
+                        Explore homes across the city and its neighbourhoods.
+                    </p>
+                </div>
+
+                <select class="sort-control" id="sort-control"
+                        aria-label="Sort property listings">
+                    <option value="featured">Sort: Featured</option>
+                    <option value="newest">Newest listings</option>
+                    <option value="low">Price: Low to high</option>
+                    <option value="high">Price: High to low</option>
+                    <option value="size">Largest homes</option>
+                </select>
+            </div>
+
+            <div class="property-grid" id="property-grid"></div>
+
+            <div class="listing-bottom">
+                <span id="results-count" aria-live="polite">
+                    Showing 18 of 142 listings
+                </span>
+
+                <button class="outline-button" id="reset-filters">
+                    Reset filters
+                </button>
+            </div>
+
+            <noscript>
+                This prototype requires JavaScript to display its
+                fictional property listings.
+            </noscript>
+
+        </div>
+    </section>
+
+    <!-- PAID PLACEMENTS -->
+
+    <section class="services-section" id="services">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">Local business spotlight</div>
+                    <h2>Home services in Broken Arrow</h2>
+                    <p class="section-description">
+                        Local professionals for your next home project.
+                    </p>
+                </div>
+
+                <p class="advertising-note">
+                    These businesses pay for featured placement.
+                    Sponsorship does not imply independent endorsement.
+                </p>
+            </div>
+
+            <div class="sponsored-grid" id="sponsored-grid"></div>
+
+        </div>
+    </section>
+
+    <!-- FREE BUSINESS DIRECTORY -->
+
+    <section class="directory-section" id="directory">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Local business directory</h2>
+                    <p class="section-description">
+                        Browse additional Broken Arrow businesses by trade.
+                        Free, non-sponsored listings.
+                    </p>
+                </div>
+            </div>
+
+            <div class="directory-grid" id="directory-grid"></div>
+
+        </div>
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="site-footer" id="about">
+    <div class="container">
+
+        <div class="footer-top">
+            <div>
+                <a href="#" class="footer-brand">Broken Arrow Local.</a>
+                <p class="footer-location">Broken Arrow, Oklahoma</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="#homes">Find a home</a>
+                <a href="#directory">Business directory</a>
+                <a href="#">Advertise</a>
+                <a href="#">Contact</a>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>&copy; 2026 Broken Arrow Local.</span>
+            <span>
+                Demonstration only. All listings, businesses, prices
+                and contact details are fictional.
+            </span>
+        </div>
+
+    </div>
+</footer>
+
+<!-- PROPERTY DETAIL MODAL -->
+
+<dialog id="property-dialog">
+    <button class="dialog-close" id="dialog-close"
+            aria-label="Close property details">&times;</button>
+    <div id="dialog-body"></div>
+</dialog>
+
+<script>
+    /* ==========================================
+       FICTIONAL PROPERTY DATA
+       Real street and neighbourhood names.
+       Invented addresses, prices and attributes.
+       ========================================== */
+
+    const properties = [
+        {
+            price: 289900, beds: 3, baths: 2, sqft: 1842,
+            address: "2418 S Aspen Ave", area: "Battle Creek",
+            days: 2, status: "New", style: 0
+        },
+        {
+            price: 419000, beds: 4, baths: 3, sqft: 2650,
+            address: "3821 E Kenosha St", area: "Forest Ridge",
+            days: 8, status: "", style: 1
+        },
+        {
+            price: 239500, beds: 3, baths: 2, sqft: 1580,
+            address: "1724 S Elm Place", area: "Country Lane Estates",
+            days: 14, status: "Price cut", style: 2
+        },
+        {
+            price: 345000, beds: 4, baths: 2, sqft: 2215,
+            address: "1912 W New Orleans St", area: "Indian Springs",
+            days: 5, status: "", style: 3
+        },
+        {
+            price: 489900, beds: 4, baths: 3, sqft: 3120,
+            address: "4627 S Olive Ave", area: "Forest Ridge",
+            days: 3, status: "Open Sat", style: 4
+        },
+        {
+            price: 214900, beds: 3, baths: 2, sqft: 1420,
+            address: "827 N Elm Place", area: "Rose District",
+            days: 19, status: "", style: 5
+        },
+        {
+            price: 315000, beds: 3, baths: 2, sqft: 2038,
+            address: "2817 S Olive Ave", area: "Prairie Creek",
+            days: 11, status: "", style: 6
+        },
+        {
+            price: 525000, beds: 5, baths: 4, sqft: 3480,
+            address: "5420 E Houston St", area: "Forest Ridge",
+            days: 4, status: "New", style: 7
+        },
+        {
+            price: 185900, beds: 2, baths: 1, sqft: 1150,
+            address: "614 W Broadway Ave", area: "Rose District",
+            days: 27, status: "Price cut", style: 8
+        },
+        {
+            price: 369900, beds: 4, baths: 3, sqft: 2475,
+            address: "3228 S Aspen Ave", area: "Battle Creek",
+            days: 9, status: "", style: 9
+        },
+        {
+            price: 277500, beds: 3, baths: 2, sqft: 1760,
+            address: "2107 W Albany St", area: "Country Lane Estates",
+            days: 16, status: "", style: 10
+        },
+        {
+            price: 399000, beds: 4, baths: 3, sqft: 2810,
+            address: "4136 S Elm Place", area: "Indian Springs",
+            days: 6, status: "Open Sat", style: 11
+        },
+        {
+            price: 299000, beds: 3, baths: 2, sqft: 1945,
+            address: "1826 E Houston St", area: "Prairie Creek",
+            days: 12, status: "", style: 12
+        },
+        {
+            price: 459900, beds: 4, baths: 3, sqft: 2940,
+            address: "6123 E Kenosha St", area: "Forest Ridge",
+            days: 1, status: "New", style: 13
+        },
+        {
+            price: 249900, beds: 3, baths: 2, sqft: 1615,
+            address: "1309 N Aspen Ave", area: "Battle Creek",
+            days: 22, status: "", style: 14
+        },
+        {
+            price: 329900, beds: 4, baths: 2, sqft: 2180,
+            address: "2716 W New Orleans St", area: "Indian Springs",
+            days: 17, status: "Price cut", style: 15
+        },
+        {
+            price: 385000, beds: 4, baths: 3, sqft: 2586,
+            address: "4208 S Olive Ave", area: "Prairie Creek",
+            days: 7, status: "", style: 16
+        },
+        {
+            price: 224500, beds: 3, baths: 2, sqft: 1490,
+            address: "908 W Detroit St", area: "Rose District",
+            days: 31, status: "", style: 17
+        }
+    ];
+
+    /* ==========================================
+       INLINE SVG PROPERTY ILLUSTRATIONS
+       No photographs or external image requests.
+       Each house has its own colour palette.
+       ========================================== */
+
+    const palettes = [
+        ["#a9c7d8","#8fa77b","#cbb59d","#55504a","#667f59"],
+        ["#bcd1df","#91a77d","#eee6d7","#52575b","#70896b"],
+        ["#b8cbd1","#9bae83","#b68c72","#60544c","#788f65"],
+        ["#c3d5df","#a1ae85","#dcd1bd","#6c6460","#748363"],
+        ["#a5bdcd","#829b73","#e7ded1","#474e51","#5f795d"],
+        ["#d4d9cf","#acb392","#e3c4a2","#716257","#839271"],
+        ["#b8ccd2","#99ad8a","#b29b84","#4d5753","#74896b"],
+        ["#a6c3d6","#8da782","#e4dfd4","#42494c","#657b5d"],
+        ["#d1d8dd","#b5b491","#c0aa91","#716256","#859175"],
+        ["#adc6d5","#9caa7c","#c2a18e","#584d49","#71855f"],
+        ["#cbd5d9","#a2af91","#e6d9bf","#6e6a62","#788970"],
+        ["#b5c7d0","#91a187","#d3bdab","#504e49","#68806b"],
+        ["#bacfdb","#9eb48c","#c7b5a5","#62696a","#779170"],
+        ["#a9c4d4","#8da07b","#f1e8da","#4e5050","#627b61"],
+        ["#c9d2d0","#a6b18c","#bda181","#65594f","#7b8e6e"],
+        ["#c3d1d7","#97a582","#c5b7a7","#5e6060","#718469"],
+        ["#afc8d6","#9db28b","#dcd4c7","#4e5653","#70886a"],
+        ["#d4d7c9","#b0b795","#c8af91","#706057","#879475"]
+    ];
+
+    function housePhoto(index) {
+        // Real photograph if the generated file is present; otherwise the
+        // inline SVG underneath shows through.
+        return `<img src="house-${index + 1}.jpg" alt="" loading="lazy"
+                     onerror="this.remove()">`;
+    }
+
+    function houseArt(index) {
+        const [sky, lawn, wall, roof, tree] = palettes[index];
+        const variant = index % 3;
+        const shift = (index % 4) * 5;
+        const doorColor = index % 2 ? "#48554d" : "#78614e";
+
+        return `
+        <svg viewBox="0 0 360 240"
+             xmlns="http://www.w3.org/2000/svg"
+             preserveAspectRatio="xMidYMid slice"
+             role="img"
+             aria-label="Illustrated placeholder house">
+
+            <rect width="360" height="240" fill="${sky}"/>
+
+            <ellipse cx="65" cy="30" rx="48" ry="10"
+                     fill="#ffffff" opacity=".22"/>
+            <ellipse cx="280" cy="50" rx="55" ry="12"
+                     fill="#ffffff" opacity=".18"/>
+
+            <path d="M0 132 Q95 104 180 130 T360 119 V240 H0Z"
+                  fill="${tree}" opacity=".55"/>
+
+            <rect y="156" width="360" height="84" fill="${lawn}"/>
+
+            <ellipse cx="180" cy="198" rx="156" ry="13"
+                     fill="#34452e" opacity=".12"/>
+
+            <!-- Background trees -->
+
+            <rect x="20" y="98" width="8" height="78"
+                  fill="#786a53"/>
+            <circle cx="24" cy="92" r="36" fill="${tree}"/>
+            <circle cx="10" cy="113" r="26" fill="${tree}"/>
+
+            <rect x="328" y="85" width="9" height="90"
+                  fill="#786a53"/>
+            <circle cx="331" cy="76" r="40" fill="${tree}"/>
+            <circle cx="348" cy="107" r="29" fill="${tree}"/>
+
+            <!-- Main house -->
+
+            <g transform="translate(${shift - 7},0)">
+
+                ${variant === 1 ? `
+                    <rect x="111" y="75" width="130" height="118"
+                          fill="${wall}"/>
+                    <polygon points="96,80 176,25 256,80"
+                             fill="${roof}"/>
+                    <rect x="131" y="92" width="30" height="27"
+                          fill="#718d98" stroke="#eee9df" stroke-width="4"/>
+                    <rect x="191" y="92" width="30" height="27"
+                          fill="#718d98" stroke="#eee9df" stroke-width="4"/>
+                ` : ""}
+
+                <rect x="58" y="115" width="250" height="79"
+                      fill="${wall}"/>
+
+                <polygon
+                    points="${variant === 2
+                        ? "43,118 97,65 262,65 323,118"
+                        : "43,118 111,61 250,61 323,118"}"
+                    fill="${roof}"/>
+
+                <path d="M44 118 H322"
+                      stroke="#f3eee5" stroke-width="4"/>
+
+                ${variant === 2 ? `
+                    <polygon points="62,115 132,58 202,115"
+                             fill="${wall}" stroke="${roof}" stroke-width="7"/>
+                    <circle cx="132" cy="93" r="9"
+                            fill="#79939c" stroke="#f3eee5" stroke-width="3"/>
+                ` : ""}
+
+                <!-- Windows -->
+
+                <rect x="77" y="135" width="43" height="34"
+                      fill="#77929f" stroke="#eee9df" stroke-width="5"/>
+                <path d="M98.5 135 V169 M77 152 H120"
+                      stroke="#e8e5db" stroke-width="2"/>
+
+                <rect x="133" y="135" width="32" height="34"
+                      fill="#8da4ac" stroke="#eee9df" stroke-width="5"/>
+                <path d="M149 135 V169 M133 152 H165"
+                      stroke="#e8e5db" stroke-width="2"/>
+
+                <!-- Front door -->
+
+                <rect x="178" y="139" width="27" height="55"
+                      fill="${doorColor}" stroke="#eee9df" stroke-width="3"/>
+                <circle cx="198" cy="170" r="1.8" fill="#e1ce9b"/>
+
+                <!-- Garage -->
+
+                <rect x="219" y="139" width="76" height="55"
+                      fill="#e6e1d5" stroke="#d1ccbf" stroke-width="3"/>
+
+                <g stroke="#c9c4b8" stroke-width="1.5">
+                    <path d="M222 151 H292"/>
+                    <path d="M222 164 H292"/>
+                    <path d="M222 177 H292"/>
+                </g>
+
+                <rect x="169" y="194" width="45" height="5"
+                      fill="#bcb8aa"/>
+
+                <!-- Driveway and entry walkway -->
+
+                <path d="M219 194 H295 L345 240 H205Z"
+                      fill="#d6d3c9"/>
+
+                <path d="M181 199 H204 L197 240 H164Z"
+                      fill="#e1ddd0"/>
+
+                <!-- Landscaping -->
+
+                <ellipse cx="67" cy="193" rx="19" ry="12"
+                         fill="${tree}"/>
+                <ellipse cx="116" cy="192" rx="21" ry="10"
+                         fill="${tree}"/>
+                <ellipse cx="153" cy="194" rx="15" ry="10"
+                         fill="${tree}"/>
+
+            </g>
+
+            <rect width="360" height="240"
+                  fill="#f5e5cf" opacity=".055"/>
+
+        </svg>`;
+    }
+
+    const money = value => "$" + value.toLocaleString("en-US");
+    const number = value => value.toLocaleString("en-US");
+
+    function renderProperties(list) {
+        const grid = document.getElementById("property-grid");
+
+        if (!list.length) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <h3>No homes match these filters.</h3>
+                    <p>Try another price range or neighbourhood.</p>
+                </div>`;
+        } else {
+            grid.innerHTML = list.map(property => {
+                const index = properties.indexOf(property);
+
+                const statusClass = property.status
+                    .toLowerCase()
+                    .replaceAll(" ", "-");
+
+                return `
+                    <article class="property-card"
+                             tabindex="0"
+                             role="button"
+                             data-index="${index}"
+                             aria-label="View home at ${property.address}">
+
+                        <div class="property-photo">
+                            ${houseArt(property.style)}
+                            ${housePhoto(property.style)}
+                            ${property.status ? `
+                                <span class="status ${statusClass}">
+                                    ${property.status}
+                                </span>` : ""}
+                        </div>
+
+                        <div class="property-content">
+
+                            <div class="property-price">
+                                ${money(property.price)}
+                            </div>
+
+                            <div class="property-specs">
+                                <span>
+                                    <strong>${property.beds}</strong> beds
+                                </span>
+                                <span class="spec-separator">|</span>
+                                <span>
+                                    <strong>${property.baths}</strong> baths
+                                </span>
+                                <span class="spec-separator">|</span>
+                                <span>
+                                    <strong>${number(property.sqft)}</strong> sqft
+                                </span>
+                            </div>
+
+                            <div class="address">${property.address}</div>
+
+                            <div class="neighbourhood">
+                                ${property.area}
+                            </div>
+
+                            <div class="card-bottom">
+                                <span class="days-tag">
+                                    ${property.days}
+                                    ${property.days === 1 ? "day" : "days"} on market
+                                </span>
+                                <span class="card-arrow">&rsaquo;</span>
+                            </div>
+
+                        </div>
+                    </article>`;
+            }).join("");
+        }
+
+        const filtered = (
+            document.getElementById("price-filter").value !== "all" ||
+            document.getElementById("beds-filter").value !== "0" ||
+            document.getElementById("area-filter").value !== "all"
+        );
+
+        document.getElementById("results-count").textContent =
+            filtered
+                ? `${list.length} matching homes in this preview`
+                : `Showing ${list.length} of 142 listings`;
+    }
+
+    /* WORKING SEARCH AND SORT */
+
+    function filterProperties() {
+        const price = document.getElementById("price-filter").value;
+        const beds = Number(document.getElementById("beds-filter").value);
+        const area = document.getElementById("area-filter").value;
+        const sort = document.getElementById("sort-control").value;
+
+        let list = properties.filter(property => {
+            let matchesPrice = true;
+
+            if (price !== "all") {
+                const [minimum, maximum] = price.split("-").map(Number);
+
+                matchesPrice = property.price >= minimum &&
+                               property.price < maximum;
+            }
+
+            return matchesPrice &&
+                   property.beds >= beds &&
+                   (area === "all" || property.area === area);
+        });
+
+        if (sort === "low") {
+            list.sort((a, b) => a.price - b.price);
+        }
+
+        if (sort === "high") {
+            list.sort((a, b) => b.price - a.price);
+        }
+
+        if (sort === "newest") {
+            list.sort((a, b) => a.days - b.days);
+        }
+
+        if (sort === "size") {
+            list.sort((a, b) => b.sqft - a.sqft);
+        }
+
+        renderProperties(list);
+    }
+
+    document.getElementById("search-form")
+        .addEventListener("submit", event => {
+            event.preventDefault();
+            filterProperties();
+        });
+
+    document.getElementById("sort-control")
+        .addEventListener("change", filterProperties);
+
+    document.getElementById("reset-filters")
+        .addEventListener("click", () => {
+            document.getElementById("search-form").reset();
+            document.getElementById("sort-control").value = "featured";
+            renderProperties(properties);
+        });
+
+    /* PROPERTY DETAIL INTERACTION */
+
+    const dialog = document.getElementById("property-dialog");
+
+    function openProperty(index) {
+        const property = properties[index];
+
+        document.getElementById("dialog-body").innerHTML = `
+            <div class="dialog-image">
+                ${houseArt(property.style)}${housePhoto(property.style)}
+                            ${housePhoto(property.style)}
+            </div>
+
+            <div class="dialog-content">
+
+                <div class="eyebrow">${property.area}</div>
+
+                <h2>${money(property.price)}</h2>
+
+                <h3>${property.address}</h3>
+
+                <p>Broken Arrow, Oklahoma</p>
+
+                <p>
+                    <strong>${property.beds}</strong> bedrooms &middot;
+                    <strong>${property.baths}</strong> bathrooms &middot;
+                    <strong>${number(property.sqft)}</strong> square feet
+                </p>
+
+                <p>${property.days} days on market</p>
+
+                <p class="prototype-notice">
+                    This is a fictional demonstration listing.
+                    No live MLS connection or real-time availability
+                    verification is provided. In a production website,
+                    current availability should be confirmed before
+                    arranging a viewing.
+                </p>
+
+            </div>`;
+
+        dialog.showModal();
+    }
+
+    const propertyGrid = document.getElementById("property-grid");
+
+    propertyGrid.addEventListener("click", event => {
+        const card = event.target.closest(".property-card");
+
+        if (card) {
+            openProperty(Number(card.dataset.index));
+        }
+    });
+
+    propertyGrid.addEventListener("keydown", event => {
+        const card = event.target.closest(".property-card");
+
+        if (card && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            openProperty(Number(card.dataset.index));
+        }
+    });
+
+    document.getElementById("dialog-close")
+        .addEventListener("click", () => dialog.close());
+
+    dialog.addEventListener("click", event => {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+
+    /* ==========================================
+       SIX FICTIONAL SPONSORED BUSINESSES
+       Reserved fictional 555-01XX phone numbers.
+       ========================================== */
+
+    const sponsors = [
+        {
+            trade: "Electrical",
+            name: "Redbud Electric",
+            description: "Electrical repairs, lighting and panel upgrades.",
+            phone: "0101",
+            icon: '<path d="M13 2 4 14h7l-1 8 10-12h-8z"/>'
+        },
+        {
+            trade: "Plumbing",
+            name: "Clear Creek Plumbing",
+            description: "Dependable plumbing repairs and water heaters.",
+            phone: "0102",
+            icon: '<path d="M12 3C9 8 5 12 5 15a7 7 0 0 0 14 0c0-3-4-7-7-12z"/><path d="M8 15c0 2 1 3 3 4"/>'
+        },
+        {
+            trade: "Painting",
+            name: "Oak & Brush Painting",
+            description: "Interior and exterior painting for your home.",
+            phone: "0103",
+            icon: '<rect x="3" y="3" width="14" height="6" rx="1"/><path d="M17 6h3v6h-9v4"/><rect x="9" y="16" width="4" height="6" rx="1"/>'
+        },
+        {
+            trade: "Remodeling",
+            name: "Heritage Home Works",
+            description: "Thoughtful kitchen, bath and whole-home renovations.",
+            phone: "0104",
+            icon: '<path d="M3 10 12 3l9 7M5 9v12h14V9M10 21v-7h4v7"/>'
+        },
+        {
+            trade: "Roofing",
+            name: "Prairie Shield Roofing",
+            description: "Roof replacement, inspections and storm repairs.",
+            phone: "0105",
+            icon: '<path d="M2 12 12 4l10 8M5 13l7-6 7 6M5 17h14M8 17v4h8v-4"/>'
+        },
+        {
+            trade: "HVAC",
+            name: "Green Country Comfort",
+            description: "Heating, cooling and year-round system maintenance.",
+            phone: "0106",
+            icon: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4M21 14l-4 1 1 4M3 14l4 1-1 4M21 10l-4-1 1-4"/>'
+        }
+    ];
+
+    function renderSponsors() {
+        document.getElementById("sponsored-grid").innerHTML =
+            sponsors.map(business => `
+                <article class="sponsor-card">
+
+                    <span class="sponsor-label">Sponsored</span>
+
+                    <div class="trade-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            ${business.icon}
+                        </svg>
+                    </div>
+
+                    <div class="trade-label">${business.trade}</div>
+
+                    <h3 class="sponsor-name">${business.name}</h3>
+
+                    <p class="sponsor-description">
+                        ${business.description}
+                    </p>
+
+                    <a class="sponsor-phone"
+                       href="tel:+1918555${business.phone}">
+                        (918) 555-${business.phone}
+                    </a>
+
+                </article>`
+            ).join("");
+    }
+
+    /* ==========================================
+       TWENTY FICTIONAL FREE DIRECTORY LISTINGS
+       ========================================== */
+
+    const directory = {
+        "Electrical": [
+            ["Aspen Circuit Services", "0111"],
+            ["Copperline Electrical", "0112"],
+            ["Eastwood Power Co.", "0113"]
+        ],
+        "Plumbing": [
+            ["Elm Street Plumbing", "0114"],
+            ["Cedar Creek Drain Co.", "0115"],
+            ["Prairie Pipe Services", "0116"]
+        ],
+        "Painting": [
+            ["Willow Interior Painting", "0117"],
+            ["Southern Shade Painters", "0118"],
+            ["Brushwood Painting Co.", "0119"]
+        ],
+        "Remodeling": [
+            ["Kenosha Home Renovations", "0120"],
+            ["Oakridge Custom Interiors", "0121"],
+            ["Arrowcraft Remodeling", "0122"]
+        ],
+        "Roofing": [
+            ["Summit Prairie Roofing", "0123"],
+            ["Red Clay Roof Co.", "0124"],
+            ["Cross Timbers Roofing", "0125"]
+        ],
+        "HVAC": [
+            ["South Creek Heating & Air", "0126"],
+            ["Ironwood Climate Services", "0127"],
+            ["Rose District Mechanical", "0128"]
+        ],
+        "Lawn & Yard": [
+            ["Meadowline Lawn Care", "0129"],
+            ["Tallgrass Yard Services", "0130"]
+        ]
+    };
+
+    function renderDirectory() {
+        document.getElementById("directory-grid").innerHTML =
+            Object.entries(directory).map(([trade, businesses]) => `
+                <div class="directory-group">
+
+                    <h3>${trade}</h3>
+
+                    <ul class="directory-list">
+                        ${businesses.map(([name, phone]) => `
+                            <li>
+                                <span>${name}</span>
+                                <a href="tel:+1918555${phone}">
+                                    (918) 555-${phone}
+                                </a>
+                            </li>`
+                        ).join("")}
+                    </ul>
+
+                </div>`
+            ).join("");
+    }
+
+    /* INITIAL PAGE RENDER */
+
+    renderProperties(properties);
+    renderSponsors();
+    renderDirectory();
+
+</script>
+
+</body>
+</html>
