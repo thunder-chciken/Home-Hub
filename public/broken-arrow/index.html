@@ -523,7 +523,7 @@
        ============================================================ */
 
     .logo-band {
-        padding: 26px 0 28px;
+        padding: 26px 0 30px;
         background: var(--surface);
         border-top: 1px solid var(--border);
         border-bottom: 1px solid var(--border);
@@ -537,7 +537,7 @@
         letter-spacing: .18em;
         text-transform: uppercase;
         color: var(--ink-faint);
-        margin-bottom: 20px;
+        margin-bottom: 22px;
     }
 
     .logo-marquee {
@@ -550,7 +550,7 @@
     .logo-track {
         display: flex;
         width: max-content;
-        animation: logo-scroll 46s linear infinite;
+        animation: logo-scroll 52s linear infinite;
     }
 
     .logo-marquee:hover .logo-track { animation-play-state: paused; }
@@ -558,8 +558,8 @@
     .logo-row {
         display: flex;
         align-items: center;
-        gap: 54px;
-        padding-right: 54px;
+        gap: 62px;
+        padding-right: 62px;
     }
 
     @keyframes logo-scroll {
@@ -567,25 +567,23 @@
         to   { transform: translateX(-50%); }
     }
 
-    .logo-chip {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        white-space: nowrap;
+    .logo-mark {
+        width: auto;
+        flex: 0 0 auto;
+        object-fit: contain;
         filter: grayscale(1);
-        opacity: .5;
+        opacity: .46;
         transition: filter .25s, opacity .25s;
     }
 
-    .logo-chip:hover { filter: grayscale(0); opacity: 1; }
+    .logo-marquee:hover .logo-mark { opacity: .34; }
+    .logo-mark:hover { filter: grayscale(0); opacity: 1; }
 
-    .logo-chip svg { width: 26px; height: 26px; flex: 0 0 auto; }
-
-    .logo-chip span {
-        font-size: 19px;
-        font-weight: 800;
-        letter-spacing: -.035em;
-        color: var(--ink);
+    .logo-note {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 10.5px;
+        color: var(--ink-faint);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1112,42 +1110,45 @@
 
     <!-- SUPPLIER / BRAND MARQUEE -->
 
-    <section class="logo-band" aria-label="Brands stocked by local trades">
+    <section class="logo-band" aria-label="Brands sold and used locally">
         <div class="container">
-            <p class="logo-band-label">Trades on this page work with</p>
+            <p class="logo-band-label">Brands you'll find on Broken Arrow job sites</p>
         </div>
 
         <div class="logo-marquee">
             <div class="logo-track">
-                <div class="logo-row" aria-hidden="false">
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#F96302" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>Home Depot</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#004990" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>Lowe's</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#C8102E" fill="currentColor"><path d="M5 4 12 12 5 20 M13 4 20 12 13 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Floor &amp; Decor</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#0168B3" fill="currentColor"><path d="M12 3c4 5 6 7.6 6 10.2A6 6 0 0 1 6 13.2C6 10.6 8 8 12 3Z"/></svg><span>Sherwin-Williams</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#E4002B" fill="currentColor"><path d="M5 4 12 12 5 20 M13 4 20 12 13 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ace Hardware</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#FEBD17" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>DeWalt</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#9ACA3C" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg><span>Ryobi</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#DB011C" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg><span>Milwaukee</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#005EB8" fill="currentColor"><path d="M12 3c4 5 6 7.6 6 10.2A6 6 0 0 1 6 13.2C6 10.6 8 8 12 3Z"/></svg><span>Ferguson</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#0B6E4F" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>Locke Supply</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#9E1B32" fill="currentColor"><path d="M5 4 12 12 5 20 M13 4 20 12 13 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Atwoods</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#A4343A" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>Tractor Supply</span></div>
+                <div class="logo-row">
+                    <img class="logo-mark" src="/broken-arrow/logos/home-depot.svg" alt="The Home Depot" style="height:34px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/lowes.svg" alt="Lowe's" style="height:32px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/floor-decor.svg" alt="Floor & Decor" style="height:30px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/sherwin-williams.svg" alt="Sherwin-Williams" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ace-hardware.svg" alt="Ace Hardware" style="height:36px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/dewalt.svg" alt="DeWalt" style="height:28px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ryobi.svg" alt="Ryobi" style="height:28px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/milwaukee.svg" alt="Milwaukee Tool" style="height:30px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ferguson.svg" alt="Ferguson" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/makita.svg" alt="Makita" style="height:26px" loading="lazy">
                 </div>
                 <div class="logo-row" aria-hidden="true">
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#F96302" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>Home Depot</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#004990" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>Lowe's</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#C8102E" fill="currentColor"><path d="M5 4 12 12 5 20 M13 4 20 12 13 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Floor &amp; Decor</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#0168B3" fill="currentColor"><path d="M12 3c4 5 6 7.6 6 10.2A6 6 0 0 1 6 13.2C6 10.6 8 8 12 3Z"/></svg><span>Sherwin-Williams</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#E4002B" fill="currentColor"><path d="M5 4 12 12 5 20 M13 4 20 12 13 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ace Hardware</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#FEBD17" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>DeWalt</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#9ACA3C" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg><span>Ryobi</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#DB011C" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg><span>Milwaukee</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#005EB8" fill="currentColor"><path d="M12 3c4 5 6 7.6 6 10.2A6 6 0 0 1 6 13.2C6 10.6 8 8 12 3Z"/></svg><span>Ferguson</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#0B6E4F" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>Locke Supply</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#9E1B32" fill="currentColor"><path d="M5 4 12 12 5 20 M13 4 20 12 13 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Atwoods</span></div>
-                    <div class="logo-chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#A4343A" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>Tractor Supply</span></div>
+                    <img class="logo-mark" src="/broken-arrow/logos/home-depot.svg" alt="The Home Depot" style="height:34px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/lowes.svg" alt="Lowe's" style="height:32px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/floor-decor.svg" alt="Floor & Decor" style="height:30px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/sherwin-williams.svg" alt="Sherwin-Williams" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ace-hardware.svg" alt="Ace Hardware" style="height:36px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/dewalt.svg" alt="DeWalt" style="height:28px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ryobi.svg" alt="Ryobi" style="height:28px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/milwaukee.svg" alt="Milwaukee Tool" style="height:30px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ferguson.svg" alt="Ferguson" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/makita.svg" alt="Makita" style="height:26px" loading="lazy">
                 </div>
             </div>
+        </div>
+
+        <div class="container">
+            <p class="logo-note">
+                Trademarks are the property of their respective owners.
+                No affiliation, sponsorship or endorsement is implied.
+            </p>
         </div>
     </section>
 
