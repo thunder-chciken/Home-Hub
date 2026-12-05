@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Broken Arrow Local — Homes & Home Services</title>
 
+<link rel="stylesheet" href="vendor/leaflet.css">
 <style>
     /* ============================================================
        Broken Arrow Local — stylesheet built to the mockup
@@ -916,6 +917,198 @@
     }
 
     /* ============================================================
+       MAP VIEW
+       ============================================================ */
+
+    .map-view {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        background: var(--page);
+    }
+
+    .map-view.open { display: flex; }
+
+    body.map-open { overflow: hidden; }
+
+    .map-bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 18px;
+        height: 62px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .map-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1.5px solid var(--green);
+        background: var(--surface);
+        color: var(--green-dark);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 9px 16px;
+        border-radius: 8px;
+        white-space: nowrap;
+    }
+
+    .map-back:hover { background: var(--green); color: #fff; }
+
+    .map-title {
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -.025em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .map-count {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-soft);
+        white-space: nowrap;
+    }
+
+    .map-body {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 392px;
+    }
+
+    #map-canvas {
+        height: 100%;
+        width: 100%;
+        background: #e8eae4;
+    }
+
+    .map-rail {
+        border-left: 1px solid var(--border);
+        background: var(--page);
+        overflow-y: auto;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
+        align-content: start;
+    }
+
+    .map-rail .property-card { cursor: pointer; }
+
+    .map-rail .property-card.is-active {
+        border-color: var(--green);
+        box-shadow: 0 0 0 2px var(--green), var(--shadow-lift);
+    }
+
+    /* ---- price pins ---- */
+
+    .price-pin {
+        background: var(--green);
+        color: #fff;
+        font-family: var(--sans);
+        font-size: 12.5px;
+        font-weight: 800;
+        letter-spacing: -.02em;
+        padding: 5px 9px;
+        border-radius: 100px;
+        border: 2px solid #fff;
+        box-shadow: 0 2px 6px rgba(20,30,24,.35);
+        white-space: nowrap;
+        text-align: center;
+        transition: transform .12s;
+    }
+
+    .price-pin:hover { transform: scale(1.08); }
+
+    .price-pin.is-active {
+        background: var(--clay, #9c4a2f);
+        transform: scale(1.14);
+        z-index: 1000 !important;
+    }
+
+    .leaflet-popup-content-wrapper { border-radius: 10px; padding: 0; overflow: hidden; }
+    .leaflet-popup-content { margin: 0; width: 232px !important; }
+    .leaflet-container { font-family: var(--sans); }
+
+    .pin-card img { width: 100%; height: 132px; object-fit: cover; display: block; }
+    .pin-card-body { padding: 11px 12px 13px; }
+    .pin-price { font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+    .pin-specs { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+    .pin-addr  { font-size: 12.5px; font-weight: 600; margin-top: 7px; }
+    .pin-area  { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
+
+    .pin-details {
+        margin-top: 11px;
+        width: 100%;
+        padding: 8px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--green);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+
+    .pin-details:hover { background: var(--green-dark); }
+
+    .map-legend {
+        position: absolute;
+        left: 12px;
+        bottom: 24px;
+        z-index: 500;
+        background: rgba(255,255,255,.94);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 11px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--ink-soft);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+    }
+
+    .legend-swatch {
+        width: 16px;
+        height: 11px;
+        border: 2px solid var(--green);
+        background: rgba(45,106,77,.1);
+        border-radius: 2px;
+    }
+
+    .map-empty {
+        grid-column: 1 / -1;
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        padding: 26px 22px;
+    }
+
+    .map-empty h3 { font-size: 17px; font-weight: 800; letter-spacing: -.025em; }
+    .map-empty p  { margin-top: 8px; font-size: 13.5px; line-height: 1.6; color: var(--ink-soft); }
+
+    @media (max-width: 899px) {
+        .map-bar { height: 56px; padding: 0 14px; gap: 10px; }
+        .map-title { font-size: 15px; }
+        .map-count { display: none; }
+        .map-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 54% minmax(0, 1fr); }
+        .map-rail { border-left: 0; border-top: 1px solid var(--border); padding: 13px; }
+    }
+
+    @media (max-width: 479px) {
+        .map-rail { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* ============================================================
        RESPONSIVE
        ============================================================ */
 
@@ -1148,8 +1341,13 @@
         <div class="brand-group">
             <a href="#" class="brand">Broken Arrow <span>Local.</span></a>
 
-            <select class="city-selector" aria-label="Select city">
-                <option>Broken Arrow, OK</option>
+            <select class="city-selector" id="city-selector" aria-label="Select city">
+                <option value="Broken Arrow">Broken Arrow, OK</option>
+                <option value="Bixby">Bixby, OK</option>
+                <option value="Coweta">Coweta, OK</option>
+                <option value="Jenks">Jenks, OK</option>
+                <option value="Owasso">Owasso, OK</option>
+                <option value="Tulsa">Tulsa, OK</option>
             </select>
         </div>
 
@@ -1396,6 +1594,23 @@
     </div>
 </footer>
 
+<!-- MAP VIEW -->
+
+<div class="map-view" id="map-view" role="dialog" aria-modal="true" aria-label="Map of homes">
+    <div class="map-bar">
+        <button class="map-back" id="map-back" type="button">&larr; Back to listings</button>
+        <span class="map-title" id="map-title">Broken Arrow, OK</span>
+        <span class="map-count" id="map-count"></span>
+    </div>
+    <div class="map-body">
+        <div style="position:relative">
+            <div id="map-canvas"></div>
+            <div class="map-legend"><span class="legend-swatch"></span> Broken Arrow city limits</div>
+        </div>
+        <div class="map-rail" id="map-rail"></div>
+    </div>
+</div>
+
 <!-- PROPERTY DETAIL MODAL -->
 
 <dialog id="property-dialog">
@@ -1403,6 +1618,8 @@
             aria-label="Close property details">&times;</button>
     <div id="dialog-body"></div>
 </dialog>
+
+<script src="vendor/leaflet.js"></script>
 
 <script>
     /* ==========================================
@@ -1415,92 +1632,110 @@
         {
             price: 289900, beds: 3, baths: 2, sqft: 1842,
             address: "2418 S Aspen Ave", area: "Battle Creek",
-            days: 2, status: "New", style: 0
+            days: 2, status: "New", style: 0,
+            coords: [36.07631, -95.81539]
         },
         {
             price: 419000, beds: 4, baths: 3, sqft: 2650,
             address: "3821 E Kenosha St", area: "Forest Ridge",
-            days: 8, status: "", style: 1
+            days: 8, status: "", style: 1,
+            coords: [36.060977, -95.744878]
         },
         {
             price: 239500, beds: 3, baths: 2, sqft: 1580,
             address: "1724 S Elm Place", area: "Country Lane Estates",
-            days: 14, status: "Price cut", style: 2
+            days: 14, status: "Price cut", style: 2,
+            coords: [36.035184, -95.797608]
         },
         {
             price: 345000, beds: 4, baths: 2, sqft: 2215,
             address: "1912 W New Orleans St", area: "Indian Springs",
-            days: 5, status: "", style: 3
+            days: 5, status: "", style: 3,
+            coords: [36.017385, -95.814318]
         },
         {
             price: 489900, beds: 4, baths: 3, sqft: 3120,
             address: "4627 S Olive Ave", area: "Forest Ridge",
-            days: 3, status: "Open Sat", style: 4
+            days: 3, status: "Open Sat", style: 4,
+            coords: [36.037869, -95.833171]
         },
         {
             price: 214900, beds: 3, baths: 2, sqft: 1420,
             address: "827 N Elm Place", area: "Rose District",
-            days: 19, status: "", style: 5
+            days: 19, status: "", style: 5,
+            coords: [36.059854, -95.797305]
         },
         {
             price: 315000, beds: 3, baths: 2, sqft: 2038,
             address: "2817 S Olive Ave", area: "Prairie Creek",
-            days: 11, status: "", style: 6
+            days: 11, status: "", style: 6,
+            coords: [36.024547, -95.833329]
         },
         {
             price: 525000, beds: 5, baths: 4, sqft: 3480,
             address: "5420 E Houston St", area: "Forest Ridge",
-            days: 4, status: "New", style: 7
+            days: 4, status: "New", style: 7,
+            coords: [36.04624, -95.69886]
         },
         {
             price: 185900, beds: 2, baths: 1, sqft: 1150,
             address: "614 W Broadway Ave", area: "Rose District",
-            days: 27, status: "Price cut", style: 8
+            days: 27, status: "Price cut", style: 8,
+            coords: [36.052502, -95.797108]
         },
         {
             price: 369900, beds: 4, baths: 3, sqft: 2475,
             address: "3228 S Aspen Ave", area: "Battle Creek",
-            days: 9, status: "", style: 9
+            days: 9, status: "", style: 9,
+            coords: [36.085391, -95.815364]
         },
         {
             price: 277500, beds: 3, baths: 2, sqft: 1760,
             address: "2107 W Albany St", area: "Country Lane Estates",
-            days: 16, status: "", style: 10
+            days: 16, status: "", style: 10,
+            coords: [36.075438, -95.840041]
         },
         {
             price: 399000, beds: 4, baths: 3, sqft: 2810,
             address: "4136 S Elm Place", area: "Indian Springs",
-            days: 6, status: "Open Sat", style: 11
+            days: 6, status: "Open Sat", style: 11,
+            coords: [36.010908, -95.797525]
         },
         {
             price: 299000, beds: 3, baths: 2, sqft: 1945,
             address: "1826 E Houston St", area: "Prairie Creek",
-            days: 12, status: "", style: 12
+            days: 12, status: "", style: 12,
+            coords: [36.04629, -95.708417]
         },
         {
             price: 459900, beds: 4, baths: 3, sqft: 2940,
             address: "6123 E Kenosha St", area: "Forest Ridge",
-            days: 1, status: "New", style: 13
+            days: 1, status: "New", style: 13,
+            coords: [36.0609, -95.7316]
         },
         {
             price: 249900, beds: 3, baths: 2, sqft: 1615,
             address: "1309 N Aspen Ave", area: "Battle Creek",
-            days: 22, status: "", style: 14
+            days: 22, status: "", style: 14,
+            coords: [36.05247, -95.815336]
         },
         {
             price: 329900, beds: 4, baths: 2, sqft: 2180,
             address: "2716 W New Orleans St", area: "Indian Springs",
-            days: 17, status: "Price cut", style: 15
+            days: 17, status: "Price cut", style: 15,
+            coords: [36.01739, -95.832781]
         },
         {
             price: 385000, beds: 4, baths: 3, sqft: 2586,
             address: "4208 S Olive Ave", area: "Prairie Creek",
-            days: 7, status: "", style: 16
+            days: 7, status: "", style: 16,
+            coords: [36.039469, -95.831271]
         },
         {
             price: 224500, beds: 3, baths: 2, sqft: 1490,
             address: "908 W Detroit St", area: "Rose District",
-            days: 31, status: "", style: 17
+            days: 31, status: "", style: 17,
+            coords: [36.054438, -95.794115]
         }
     ];
 
@@ -1895,7 +2130,7 @@
         const card = event.target.closest(".property-card");
 
         if (card) {
-            openProperty(Number(card.dataset.index));
+            openMap(Number(card.dataset.index));
         }
     });
 
@@ -1904,7 +2139,7 @@
 
         if (card && (event.key === "Enter" || event.key === " ")) {
             event.preventDefault();
-            openProperty(Number(card.dataset.index));
+            openMap(Number(card.dataset.index));
         }
     });
 
@@ -2065,6 +2300,244 @@
     renderProperties(properties);
     renderSponsors();
     renderDirectory();
+
+
+    /* ============================================================
+       MAP VIEW — Leaflet over OpenStreetMap tiles, no API key.
+       ============================================================ */
+
+    const BA_CENTER = [36.0526, -95.7908];
+
+    let map = null;
+    let markers = [];
+    let activeIndex = null;
+
+    function priceShort(value) {
+        return value >= 1000000
+            ? "$" + (value / 1000000).toFixed(1) + "M"
+            : "$" + Math.round(value / 1000) + "K";
+    }
+
+    function ensureMap() {
+        if (map) return map;
+
+        map = L.map("map-canvas", { zoomControl: true, scrollWheelZoom: true })
+               .setView(BA_CENTER, 12);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        properties.forEach((property, index) => {
+            const icon = L.divIcon({
+                className: "",
+                html: `<div class="price-pin" data-index="${index}">${priceShort(property.price)}</div>`,
+                iconSize: [58, 26],
+                iconAnchor: [29, 13]
+            });
+
+            const marker = L.marker(property.coords, { icon })
+                .addTo(map)
+                .bindPopup(pinCard(property, index), { closeButton: true, offset: [0, -8] })
+                .on("click", () => setActive(index, false));
+
+            markers.push(marker);
+        });
+
+        return map;
+    }
+
+    function pinCard(property, index) {
+        return `
+            <div class="pin-card">
+                <img src="house-${(property.style % PHOTO_COUNT) + 1}.jpg?v=3" alt="">
+                <div class="pin-card-body">
+                    <div class="pin-price">${money(property.price)}</div>
+                    <div class="pin-specs">
+                        ${property.beds} beds &middot; ${property.baths} baths
+                        &middot; ${number(property.sqft)} sqft
+                    </div>
+                    <div class="pin-addr">${property.address}</div>
+                    <div class="pin-area">${property.area}</div>
+                    <button class="pin-details" type="button"
+                            onclick="openProperty(${index})">See details</button>
+                </div>
+            </div>`;
+    }
+
+    function setActive(index, pan) {
+        activeIndex = index;
+
+        document.querySelectorAll(".price-pin").forEach(pin => {
+            pin.classList.toggle("is-active", Number(pin.dataset.index) === index);
+        });
+
+        document.querySelectorAll("#map-rail .property-card").forEach(card => {
+            const on = Number(card.dataset.index) === index;
+            card.classList.toggle("is-active", on);
+            if (on) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
+
+        if (index === null) return;
+
+        if (pan) {
+            map.setView(properties[index].coords, Math.max(map.getZoom(), 15), { animate: true });
+            markers[index].openPopup();
+        }
+    }
+
+    function renderMapRail() {
+        document.getElementById("map-rail").innerHTML = properties.map((property, index) => {
+            const statusClass = property.status.toLowerCase().replaceAll(" ", "-");
+            return `
+                <article class="property-card" data-index="${index}" tabindex="0"
+                         role="button" aria-label="Show ${property.address} on the map">
+                    <div class="property-photo">
+                        <img src="house-${(property.style % PHOTO_COUNT) + 1}.jpg?v=3"
+                             alt="" loading="lazy">
+                        ${property.status ? `<span class="status ${statusClass}">${property.status}</span>` : ""}
+                    </div>
+                    <div class="property-content">
+                        <div class="property-price">${money(property.price)}</div>
+                        <div class="property-specs">
+                            <span><strong>${property.beds}</strong> bd</span>
+                            <span class="spec-separator">|</span>
+                            <span><strong>${property.baths}</strong> ba</span>
+                            <span class="spec-separator">|</span>
+                            <span><strong>${number(property.sqft)}</strong> sqft</span>
+                        </div>
+                        <div class="address">${property.address}</div>
+                        <div class="neighbourhood">${property.area}</div>
+                    </div>
+                </article>`;
+        }).join("");
+
+        document.querySelectorAll("#map-rail .property-card").forEach(card => {
+            const index = Number(card.dataset.index);
+            card.addEventListener("click", () => setActive(index, true));
+            card.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setActive(index, true);
+                }
+            });
+        });
+    }
+
+    /* ---- city switching ----------------------------------------------
+       Broken Arrow is the only city with inventory. The others draw their
+       real city limits and say plainly that there is nothing in them yet,
+       which is what expanding city by city actually looks like.         */
+
+    let cityShapes = null;
+    let cityLayer = null;
+    let currentCity = "Broken Arrow";
+
+    function loadCities() {
+        if (cityShapes) return Promise.resolve(cityShapes);
+        return fetch("cities.json")
+            .then(r => r.json())
+            .then(d => (cityShapes = d))
+            .catch(() => (cityShapes = {}));
+    }
+
+    function showCity(name) {
+        currentCity = name;
+        const hasHomes = name === "Broken Arrow";
+
+        markers.forEach(m => {
+            if (hasHomes) { m.addTo(map); } else { m.remove(); }
+        });
+
+        document.getElementById("map-title").textContent = name + ", OK";
+        document.getElementById("map-count").textContent = hasHomes
+            ? properties.length + " homes in this preview"
+            : "No listings here yet";
+        document.querySelector(".map-legend").lastChild.textContent = " " + name + " city limits";
+
+        const rail = document.getElementById("map-rail");
+        if (hasHomes) {
+            renderMapRail();
+        } else {
+            rail.innerHTML = `
+                <div class="map-empty">
+                    <h3>${name} is not live yet.</h3>
+                    <p>
+                        Broken Arrow is the first city. ${name} shows its real
+                        city limits here so you can see what the next one looks
+                        like before there is anything in it.
+                    </p>
+                </div>`;
+        }
+
+        return loadCities().then(shapes => {
+            const shape = shapes[name];
+            if (cityLayer) { cityLayer.remove(); cityLayer = null; }
+            if (!shape) { map.setView(BA_CENTER, 12); return; }
+
+            cityLayer = L.geoJSON(
+                { type: "Feature", geometry: { type: shape.type, coordinates: shape.coordinates } },
+                {
+                    interactive: false,
+                    style: {
+                        color: "#2d6a4d", weight: 2.5, opacity: .9,
+                        fillColor: "#2d6a4d", fillOpacity: .07
+                    }
+                }
+            ).addTo(map);
+
+            map.fitBounds(cityLayer.getBounds(), { padding: [30, 30] });
+        });
+    }
+
+    function openMap(index) {
+        const view = document.getElementById("map-view");
+        view.classList.add("open");
+        document.body.classList.add("map-open");
+
+        ensureMap();
+
+        document.getElementById("map-count").textContent =
+            `${properties.length} homes in this preview`;
+
+        // Leaflet measures the container on creation; it was display:none then.
+        setTimeout(() => {
+            map.invalidateSize();
+            if (index === null || index === undefined) {
+                showCity(document.getElementById("city-selector").value);
+                setActive(null, false);
+            } else {
+                if (currentCity !== "Broken Arrow") {
+                    document.getElementById("city-selector").value = "Broken Arrow";
+                    showCity("Broken Arrow");
+                }
+                document.getElementById("map-title").textContent =
+                    `${properties[index].address} \u00b7 Broken Arrow, OK`;
+                setActive(index, true);
+            }
+        }, 60);
+    }
+
+    function closeMap() {
+        document.getElementById("map-view").classList.remove("open");
+        document.body.classList.remove("map-open");
+    }
+
+    document.getElementById("map-back").addEventListener("click", closeMap);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" &&
+            document.getElementById("map-view").classList.contains("open")) {
+            closeMap();
+        }
+    });
+
+    // Picking a city opens the city-wide map, the way the big portals do.
+    document.getElementById("city-selector").addEventListener("change", event => {
+        openMap(null);
+        if (map) showCity(event.target.value);
+    });
 
 </script>
 
