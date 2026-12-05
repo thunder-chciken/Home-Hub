@@ -857,6 +857,39 @@
         font-style: italic;
     }
 
+    /* ---- Google review link (the Week 1 mechanism) --------------------
+       A button, not a number. Nothing is stored, nothing can go stale,
+       and the site makes no claim it has not verified. The star row
+       above is what replaces this once the Places UI Kit goes in.      */
+
+    .review-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 10px;
+        padding: 7px 13px 7px 11px;
+        border: 1px solid var(--border);
+        border-radius: 100px;
+        background: var(--surface);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        transition: border-color .15s, color .15s, background .15s;
+    }
+
+    .review-link:hover {
+        border-color: var(--green);
+        color: var(--green-dark);
+        background: var(--green-tint);
+    }
+
+    .review-link svg { width: 13px; height: 13px; display: block; flex: 0 0 auto; }
+
+    .review-link .arrow {
+        font-size: 11px;
+        opacity: .5;
+    }
+
     .sponsor-description {
         font-size: 12.5px;
         color: var(--ink-soft);
@@ -1926,8 +1959,8 @@
                 <p class="advertising-note">
                     These businesses pay for featured placement.
                     Sponsorship does not imply independent endorsement.
-                    Star ratings are pulled from each business&rsquo;s own
-                    Google profile and are not edited by us.
+                    Reviews are each business&rsquo;s own on Google. We don&rsquo;t
+                    host, edit or score them.
                 </p>
             </div>
 
@@ -2616,10 +2649,30 @@
        Reserved fictional 555-01XX phone numbers.
        ========================================== */
 
+    /* ==========================================================
+       How the rating slot is filled.
+
+       "linkout" — Week 1, shipping now. The advertiser supplies their
+       own public Google review URL and the card shows a button. No
+       number is displayed, nothing is stored, no Google Cloud project
+       and no approval from Google is needed.
+
+       "live" — Week 2, once a Cloud project with billing exists. The
+       Places UI Kit Essentials Place Details Element renders the real
+       rating. Legal beside this page's OpenStreetMap map under section
+       16.1 of Google's Service Specific Terms, and billed per component
+       instantiation on the UI Kit Query SKU: 10,000 free a month, then
+       $1 per 1,000.
+
+       Flipping this one word is the whole switchover.
+       ========================================================== */
+    const RATING_MODE = "linkout";
+
     const sponsors = [
         {
             trade: "Electrical", rating: 4.9, reviews: 96, hue: 45,
             name: "Redbud Electric",
+            reviewUrl: "https://www.google.com/maps/search/?api=1&query=Redbud+Electric+Broken+Arrow+OK",
             description: "Electrical repairs, lighting and panel upgrades.",
             phone: "0101",
             icon: '<path d="M13 2 4 14h7l-1 8 10-12h-8z"/>'
@@ -2627,6 +2680,7 @@
         {
             trade: "Plumbing", rating: 4.6, reviews: 341, hue: 205,
             name: "Clear Creek Plumbing",
+            reviewUrl: "https://www.google.com/maps/search/?api=1&query=Clear+Creek+Plumbing+Broken+Arrow+OK",
             description: "Dependable plumbing repairs and water heaters.",
             phone: "0102",
             icon: '<path d="M12 3C9 8 5 12 5 15a7 7 0 0 0 14 0c0-3-4-7-7-12z"/><path d="M8 15c0 2 1 3 3 4"/>'
@@ -2634,6 +2688,7 @@
         {
             trade: "Painting", rating: null, reviews: 0, hue: 340,
             name: "Oak & Brush Painting",
+            reviewUrl: "https://www.google.com/maps/search/?api=1&query=Oak+Brush+Painting+Broken+Arrow+OK",
             description: "Interior and exterior painting for your home.",
             phone: "0103",
             icon: '<rect x="3" y="3" width="14" height="6" rx="1"/><path d="M17 6h3v6h-9v4"/><rect x="9" y="16" width="4" height="6" rx="1"/>'
@@ -2641,6 +2696,7 @@
         {
             trade: "Remodeling", rating: 4.7, reviews: 158, hue: 28,
             name: "Heritage Home Works",
+            reviewUrl: "https://www.google.com/maps/search/?api=1&query=Heritage+Home+Works+Broken+Arrow+OK",
             description: "Thoughtful kitchen, bath and whole-home renovations.",
             phone: "0104",
             icon: '<path d="M3 10 12 3l9 7M5 9v12h14V9M10 21v-7h4v7"/>'
@@ -2648,6 +2704,7 @@
         {
             trade: "Roofing", rating: 4.5, reviews: 402, hue: 12,
             name: "Prairie Shield Roofing",
+            reviewUrl: "https://www.google.com/maps/search/?api=1&query=Prairie+Shield+Roofing+Broken+Arrow+OK",
             description: "Roof replacement, inspections and storm repairs.",
             phone: "0105",
             icon: '<path d="M2 12 12 4l10 8M5 13l7-6 7 6M5 17h14M8 17v4h8v-4"/>'
@@ -2655,6 +2712,7 @@
         {
             trade: "HVAC", rating: 4.8, reviews: 271, hue: 195,
             name: "Green Country Comfort",
+            reviewUrl: "https://www.google.com/maps/search/?api=1&query=Green+Country+Comfort+Broken+Arrow+OK",
             description: "Heating, cooling and year-round system maintenance.",
             phone: "0106",
             icon: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4M21 14l-4 1 1 4M3 14l4 1-1 4M21 10l-4-1 1-4"/>'
@@ -2679,8 +2737,28 @@
     }
 
     function ratingHTML(business) {
-        /* No rating yet is a real state: a business that has not connected
-           its Google profile. Saying so beats inventing a number. */
+        if (RATING_MODE === "linkout") {
+            /* Deliberately no number and no "verified" badge. The site has
+               not verified anything, and a star we cannot source is a claim
+               we cannot stand behind. The button sends them to the real
+               reviews instead. */
+            if (!business.reviewUrl) {
+                return `<div class="sponsor-rating">
+                            <span class="rating-pending">
+                                No Google profile on file yet
+                            </span>
+                        </div>`;
+            }
+            return `<a class="review-link" href="${business.reviewUrl}"
+                       target="_blank" rel="noopener noreferrer nofollow">
+                        ${GOOGLE_G}
+                        See their Google reviews
+                        <span class="arrow" aria-hidden="true">&#8599;</span>
+                    </a>`;
+        }
+
+        /* RATING_MODE === "live": what the Places UI Kit component replaces
+           this with in Week 2. Shown here with placeholder figures. */
         if (!business.rating) {
             return `<div class="sponsor-rating">
                         <span class="rating-pending">
