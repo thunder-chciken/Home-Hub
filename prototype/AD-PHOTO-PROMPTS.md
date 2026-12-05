@@ -1,6 +1,6 @@
 # Ad photos for the home-services cards — Broken Arrow Local
 
-Six images, **4:5 portrait (1024 × 1280)**, one per sponsored trade card.
+Six images, **16:9 landscape (1536 × 864)**, one per sponsored trade card.
 Save as `ad-electrical.jpg`, `ad-plumbing.jpg`, `ad-painting.jpg`,
 `ad-remodeling.jpg`, `ad-roofing.jpg`, `ad-hvac.jpg` in
 `public/broken-arrow/`.
@@ -12,13 +12,15 @@ this product.
 ## House style — applies to all six
 
 Photographic and realistic, not illustrated. A real tradesperson at work on
-or around an ordinary suburban Oklahoma family home, shot slightly wide so
-the house is legible behind them. Bright natural daylight, warm and clean,
+or around an ordinary suburban Oklahoma family home, shot wide so the
+house is legible behind them. Bright natural daylight, warm and clean,
 mid-morning. The worker is competent, unglamorous and mid-task — not posing,
 not smiling at camera, not a stock-photo thumbs-up.
 
-**Portrait 4:5, so compose vertically.** Leave the top third relatively calm:
-a "Sponsored" pill sits over the top-left corner.
+**Landscape 16:9.** Leave the top-left corner relatively calm: a
+"Sponsored" pill sits over it. The band is short, so keep the worker and the
+house in the middle band of the frame - nothing important near the top or
+bottom edge, which the card may crop.
 
 No text, no logos, no watermarks, no brand names on vans or uniforms, no
 legible house numbers, no faces in sharp close-up.

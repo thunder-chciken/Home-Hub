@@ -678,12 +678,13 @@
         transform: translateY(-3px);
     }
 
-    /* The advertiser's own photo. Matt asked for 4:5 — portrait, so a
-       crew-at-work shot has room for the house behind them. aspect-ratio
-       holds the box before the image lands, so nothing reflows. */
+    /* The advertiser's own photo. 16:9 — the shape every camera, phone
+       and stock library already produces, so an advertiser sending their
+       own shot doesn't have to crop it. aspect-ratio holds the box before
+       the image lands, so nothing reflows. */
     .sponsor-photo {
         position: relative;
-        aspect-ratio: 4 / 5;
+        aspect-ratio: 16 / 9;
         width: 100%;
         background:
             linear-gradient(155deg,
@@ -708,8 +709,8 @@
     }
 
     .photo-glyph {
-        width: 52px;
-        height: 52px;
+        width: 42px;
+        height: 42px;
         stroke: hsl(var(--tint) 30% 38%);
         stroke-width: 1.5;
         stroke-linecap: round;
@@ -2778,7 +2779,7 @@
 
     function renderSponsors() {
         const capped = SMALL_SCREEN() && !showAllSponsors;
-        const shown = capped ? sponsors.slice(0, 3) : sponsors;
+        const shown = capped ? sponsors.slice(0, 4) : sponsors;
 
         const more = document.getElementById("show-more-sponsors");
         if (more) {
@@ -2797,7 +2798,7 @@
                         <svg class="photo-glyph" viewBox="0 0 24 24" aria-hidden="true">
                             ${business.icon}
                         </svg>
-                        <span class="photo-note">Photo &middot; 4:5</span>
+                        <span class="photo-note">Photo &middot; 16:9</span>
                     </div>
 
                     <div class="sponsor-body">
