@@ -175,7 +175,7 @@
                 rgba(253,250,245,.62) 50%,
                 rgba(253,250,245,.12) 68%,
                 rgba(253,250,245,0) 82%),
-            url("/broken-arrow/hero.jpg"),
+            url("/broken-arrow/hero.jpg?v=3"),
             linear-gradient(170deg, #e9dcc6 0%, #cfdcc9 45%, #a8bfa4 100%);
         background-size: cover, cover, cover;
         background-position: center, center 42%, center;
@@ -919,61 +919,185 @@
        RESPONSIVE
        ============================================================ */
 
+    /* --- wide desktop --- */
+
     @media (max-width: 1480px) {
         .container { padding: 0 28px; }
     }
 
     @media (max-width: 1399px) {
-        .property-grid   { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        .sponsored-grid  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .directory-grid  { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 34px; }
+        .property-grid  { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .sponsored-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 34px; }
         .directory-group:nth-child(3n+1) { padding-left: 0; border-left: 0; }
     }
 
     @media (max-width: 1099px) {
-        .hero { padding: 68px 0 76px; }
-        .property-grid  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .search-bar     { flex-wrap: wrap; }
-        .filter         { flex: 1 1 42%; border-right: 0; }
-        .primary-button { flex: 1 1 100%; padding: 15px; margin-top: 4px; }
+        .property-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
-    @media (max-width: 860px) {
-        .header-inner    { height: auto; padding: 14px 28px; flex-wrap: wrap; }
-        .navigation      { width: 100%; overflow-x: auto; }
-        .section-heading { flex-direction: column; align-items: flex-start; gap: 16px; }
-        .advertising-note { text-align: left; max-width: none; }
-        .sponsored-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .directory-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .directory-group:nth-child(odd) { padding-left: 0; border-left: 0; }
-    }
+    /* --- tablet --- */
 
-    @media (max-width: 767px) {
-        .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
-        .hero { background-image:
-                linear-gradient(180deg,
-                    rgba(253,250,245,.93) 0%,
-                    rgba(253,250,245,.86) 46%,
-                    rgba(253,250,245,.55) 100%),
-                url("/broken-arrow/hero.jpg"),
-                linear-gradient(170deg, #e9dcc6, #a8bfa4); }
-        .section-heading h2 { font-size: 24px; }
-    }
+    @media (max-width: 899px) {
+        .container { padding: 0 24px; }
 
-    @media (max-width: 479px) {
-        .container { padding: 0 18px; }
-        .property-grid, .sponsored-grid, .directory-grid {
-            grid-template-columns: minmax(0, 1fr);
+        /* The header stops being sticky here: on a short screen a fixed bar
+           costs more than it gives. */
+        .site-header { position: static; }
+
+        .header-inner {
+            height: auto;
+            min-height: 58px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
+
+        .brand { font-size: 20px; }
+
+        .city-selector { font-size: 12px; padding: 6px 30px 6px 12px; }
+
+        .navigation {
+            width: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            gap: 2px;
+            padding-bottom: 2px;
+        }
+
+        .navigation::-webkit-scrollbar { display: none; }
+
+        .navigation a { padding: 7px 13px; font-size: 13px; white-space: nowrap; }
+
+        .hero { padding: 56px 0 60px; }
+
+        .hero h1 { font-size: clamp(30px, 5.2vw, 40px); max-width: 15em; margin-bottom: 26px; }
+
+        .search-bar { flex-wrap: wrap; padding: 6px; max-width: none; }
+
+        .filter { flex: 1 1 44%; border-right: 0; padding: 8px 12px; }
+
+        .primary-button { flex: 1 1 100%; padding: 15px; margin-top: 4px; }
+
+        .section-heading { flex-direction: column; align-items: flex-start; gap: 14px; }
+
+        .section-heading h2 { font-size: 25px; }
+
+        .advertising-note { text-align: left; max-width: none; }
+
+        .sort-control { width: 100%; }
+
+        .property-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+        .sponsored-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+        .directory-group:nth-child(odd) { padding-left: 0; border-left: 0; }
+
+        .logo-row { gap: 40px; padding-right: 40px; }
+        .logo-mark { height: auto !important; max-height: 28px; }
+        .logo-marquee {
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+                    mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+        }
+
+        .footer-top { flex-direction: column; gap: 22px; }
+    }
+
+    /* --- phone --- */
+
+    @media (max-width: 599px) {
+        .container { padding: 0 16px; }
+
+        .brand { font-size: 18px; }
+
+        .hero { padding: 40px 0 44px; }
+
+        .hero .eyebrow { font-size: 10px; margin-bottom: 12px; }
+
+        .hero h1 {
+            font-size: clamp(26px, 8vw, 33px);
+            line-height: 1.12;
+            max-width: none;
+            margin-bottom: 22px;
+        }
+
+        /* Stacked, because two half-width selects on a 390px screen truncate
+           their own option text. */
+        .filter { flex: 1 1 100%; padding: 9px 12px; border-bottom: 1px solid var(--border-soft); }
+        .filter:nth-of-type(3) { border-bottom: 0; }
+        .filter select { font-size: 16px; }   /* 16px stops iOS zooming on focus */
+
+        .listing-update { font-size: 12px; margin-top: 18px; }
+
+        .listings-section,
+        .services-section,
+        .directory-section { padding: 36px 0 38px; }
+
+        .section-heading h2 { font-size: 22px; }
+        .section-description { font-size: 14px; }
+
+        .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+
+        .property-content { padding: 11px 11px 12px; }
+        .property-price   { font-size: 18px; }
+        .property-specs   { font-size: 11px; gap: 4px; margin-top: 5px; }
+        .address          { font-size: 12.5px; margin-top: 8px; }
+        .neighbourhood    { font-size: 11px; }
+        .card-bottom      { padding-top: 9px; }
+        .days-tag         { font-size: 10px; padding: 3px 7px; }
+        .status           { font-size: 9px; padding: 4px 8px; top: 8px; left: 8px; }
+
+        .listing-bottom { flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+        .outline-button { width: 100%; padding: 13px; }
+
+        .sponsored-grid { grid-template-columns: minmax(0, 1fr); }
+        .sponsor-card   { padding: 14px 14px 16px; }
+
+        .directory-grid  { grid-template-columns: minmax(0, 1fr); row-gap: 26px; }
         .directory-group { padding: 0; border-left: 0; }
-        .filter { flex: 1 1 100%; }
+
+        .logo-band { padding: 20px 0 22px; }
+        .logo-band-label { font-size: 9.5px; letter-spacing: .14em; margin-bottom: 16px; }
+        .logo-row { gap: 30px; padding-right: 30px; }
+        .logo-mark { max-height: 22px; }
+        .logo-note { font-size: 9.5px; margin-top: 16px; }
+
+        .footer-links { gap: 0 2px; font-size: 12.5px; }
+        .footer-links a { padding: 3px 10px; }
+        .footer-bottom { flex-direction: column; gap: 8px; }
+
+        #property-dialog { width: calc(100vw - 24px); border-radius: 12px; }
+        .dialog-content { padding: 18px 18px 22px; }
+        .dialog-content h2, .dialog-content h3 { font-size: 21px; }
+    }
+
+    /* --- show-more control, phone only --- */
+
+    .show-more { display: none; }
+
+    @media (max-width: 899px) {
+        .show-more {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--green);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .show-more:hover { background: var(--green-dark); }
+        .show-more[hidden] { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         * { transition-duration: .01ms !important; }
+        .logo-track { animation: none; }
     }
-
 </style>
 </head>
 
@@ -1089,6 +1213,10 @@
 
             <div class="property-grid" id="property-grid"></div>
 
+            <button class="show-more" id="show-more" type="button">
+                Show all homes
+            </button>
+
             <div class="listing-bottom">
                 <span id="results-count" aria-live="polite">
                     Showing 18 of 142 listings
@@ -1118,28 +1246,28 @@
         <div class="logo-marquee">
             <div class="logo-track">
                 <div class="logo-row">
-                    <img class="logo-mark" src="/broken-arrow/logos/home-depot.svg" alt="The Home Depot" style="height:44px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/lowes.svg" alt="Lowe's" style="height:28px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/floor-decor.svg" alt="Floor & Decor" style="height:30px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/sherwin-williams.svg" alt="Sherwin-Williams" style="height:24px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/ace-hardware.svg" alt="Ace Hardware" style="height:34px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/dewalt.svg" alt="DeWalt" style="height:26px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/ryobi.svg" alt="Ryobi" style="height:26px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/milwaukee.svg" alt="Milwaukee Tool" style="height:26px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/ferguson.svg" alt="Ferguson" style="height:20px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/makita.svg" alt="Makita" style="height:22px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/home-depot.svg?v=3" alt="The Home Depot" style="height:44px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/lowes.svg?v=3" alt="Lowe's" style="height:28px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/floor-decor.svg?v=3" alt="Floor & Decor" style="height:30px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/sherwin-williams.svg?v=3" alt="Sherwin-Williams" style="height:24px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ace-hardware.svg?v=3" alt="Ace Hardware" style="height:34px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/dewalt.svg?v=3" alt="DeWalt" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ryobi.svg?v=3" alt="Ryobi" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/milwaukee.svg?v=3" alt="Milwaukee Tool" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ferguson.svg?v=3" alt="Ferguson" style="height:20px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/makita.svg?v=3" alt="Makita" style="height:22px" loading="lazy">
                 </div>
                 <div class="logo-row" aria-hidden="true">
-                    <img class="logo-mark" src="/broken-arrow/logos/home-depot.svg" alt="The Home Depot" style="height:44px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/lowes.svg" alt="Lowe's" style="height:28px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/floor-decor.svg" alt="Floor & Decor" style="height:30px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/sherwin-williams.svg" alt="Sherwin-Williams" style="height:24px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/ace-hardware.svg" alt="Ace Hardware" style="height:34px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/dewalt.svg" alt="DeWalt" style="height:26px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/ryobi.svg" alt="Ryobi" style="height:26px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/milwaukee.svg" alt="Milwaukee Tool" style="height:26px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/ferguson.svg" alt="Ferguson" style="height:20px" loading="lazy">
-                    <img class="logo-mark" src="/broken-arrow/logos/makita.svg" alt="Makita" style="height:22px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/home-depot.svg?v=3" alt="The Home Depot" style="height:44px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/lowes.svg?v=3" alt="Lowe's" style="height:28px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/floor-decor.svg?v=3" alt="Floor & Decor" style="height:30px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/sherwin-williams.svg?v=3" alt="Sherwin-Williams" style="height:24px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ace-hardware.svg?v=3" alt="Ace Hardware" style="height:34px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/dewalt.svg?v=3" alt="DeWalt" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ryobi.svg?v=3" alt="Ryobi" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/milwaukee.svg?v=3" alt="Milwaukee Tool" style="height:26px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/ferguson.svg?v=3" alt="Ferguson" style="height:20px" loading="lazy">
+                    <img class="logo-mark" src="/broken-arrow/logos/makita.svg?v=3" alt="Makita" style="height:22px" loading="lazy">
                 </div>
             </div>
         </div>
@@ -1370,7 +1498,7 @@
     function housePhoto(index) {
         // Real photograph if the generated file is present; otherwise the
         // inline SVG underneath shows through.
-        return `<img src="/broken-arrow/house-${(index % PHOTO_COUNT) + 1}.jpg" alt="" loading="lazy"
+        return `<img src="/broken-arrow/house-${(index % PHOTO_COUNT) + 1}.jpg?v=3" alt="" loading="lazy"
                      onerror="this.remove()">`;
     }
 
@@ -1508,8 +1636,26 @@
     const money = value => "$" + value.toLocaleString("en-US");
     const number = value => value.toLocaleString("en-US");
 
+    /* On a phone, 18 cards is 9 screens of scrolling before anything else on
+       the page exists. Show a handful and let the visitor ask for the rest. */
+    const SMALL_SCREEN = () => window.matchMedia("(max-width: 899px)").matches;
+    const FIRST_BATCH = 6;
+    let showAll = false;
+    let lastList = [];
+
     function renderProperties(list) {
         const grid = document.getElementById("property-grid");
+
+        lastList = list;
+        const capped = SMALL_SCREEN() && !showAll;
+        const shown = capped ? list.slice(0, FIRST_BATCH) : list;
+
+        const more = document.getElementById("show-more");
+        if (more) {
+            const hidden = list.length - shown.length;
+            more.hidden = hidden <= 0;
+            more.textContent = `Show ${hidden} more home${hidden === 1 ? "" : "s"}`;
+        }
 
         if (!list.length) {
             grid.innerHTML = `
@@ -1518,7 +1664,7 @@
                     <p>Try another price range or neighbourhood.</p>
                 </div>`;
         } else {
-            grid.innerHTML = list.map(property => {
+            grid.innerHTML = shown.map(property => {
                 const index = properties.indexOf(property);
 
                 const statusClass = property.status
@@ -1589,7 +1735,7 @@
         document.getElementById("results-count").textContent =
             filtered
                 ? `${list.length} matching homes in this preview`
-                : `Showing ${list.length} of 142 listings`;
+                : `Showing ${shown.length} of 142 listings`;
     }
 
     /* WORKING SEARCH AND SORT */
@@ -1642,6 +1788,17 @@
 
     document.getElementById("sort-control")
         .addEventListener("change", filterProperties);
+
+    document.getElementById("show-more")
+        .addEventListener("click", () => {
+            showAll = true;
+            renderProperties(lastList);
+        });
+
+    window.addEventListener("resize", () => {
+        if (!SMALL_SCREEN()) showAll = false;
+        renderProperties(lastList);
+    });
 
     document.getElementById("reset-filters")
         .addEventListener("click", () => {
