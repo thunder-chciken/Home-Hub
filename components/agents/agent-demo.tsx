@@ -1,12 +1,10 @@
 "use client";
 
-import { BadgeCheck, ExternalLink } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 
 import { ListingStats } from "@/components/agents/listing-stats";
-import { Avatar, Notice, PhotoImage } from "@/components/agents/shared";
-import { Badge } from "@/components/ui/badge";
-import { money } from "@/lib/agent-proto/rules";
 import {
   toAgent,
   toListing,
@@ -15,7 +13,6 @@ import {
   type ListingRow,
 } from "@/lib/agent-proto/store";
 import type { Agent, Listing } from "@/lib/agent-proto/types";
-import { cn } from "@/lib/utils";
 
 type StatRow = {
   listing_id: string;
@@ -29,6 +26,8 @@ type StatRow = {
 
 type Data = { agents: Agent[]; listings: Listing[]; stats: DailyStat[]; since28: string };
 
+const SPRING = { type: "spring", bounce: 0, duration: 0.45 } as const;
+
 /** YYYY-MM-DD in Home Hub's time zone, `n` days before today (matches the stats rows). */
 function chicagoDaysAgo(n: number): string {
   const today = new Intl.DateTimeFormat("en-CA", {
@@ -38,6 +37,32 @@ function chicagoDaysAgo(n: number): string {
     day: "2-digit",
   }).format(new Date());
   return new Date(Date.parse(`${today}T12:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
+}
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+/** Contacts-style monogram: soft gray gradient, white initials. */
+function Monogram({ name, size }: { name: string; size: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid shrink-0 place-items-center rounded-full font-semibold text-white"
+      style={{
+        width: size,
+        height: size,
+        fontSize: size * 0.38,
+        background: "linear-gradient(180deg, #a8adb8 0%, #858a96 100%)",
+      }}
+    >
+      {initials(name)}
+    </span>
+  );
 }
 
 /**
@@ -51,151 +76,141 @@ export function AgentDemo() {
   const [picked, setPicked] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/agent-demo", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j: { agents: AgentRow[]; listings: ListingRow[]; stats: StatRow[] }) => {
-        const agents = j.agents.map(toAgent);
-        setData({
-          since28: chicagoDaysAgo(27),
-          agents,
-          listings: j.listings.map(toListing),
-          stats: j.stats.map((r) => ({
-            listingId: r.listing_id,
-            day: r.day,
-            impressions: r.impressions,
-            views: r.views,
-            calls: r.calls,
-            texts: r.texts,
-            emails: r.emails,
-          })),
+    let tries = 0;
+    const load = () =>
+      fetch("/api/agent-demo", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((j: { agents: AgentRow[]; listings: ListingRow[]; stats: StatRow[] }) => {
+          const agents = j.agents.map(toAgent);
+          setData({
+            since28: chicagoDaysAgo(27),
+            agents,
+            listings: j.listings.map(toListing),
+            stats: j.stats.map((r) => ({
+              listingId: r.listing_id,
+              day: r.day,
+              impressions: r.impressions,
+              views: r.views,
+              calls: r.calls,
+              texts: r.texts,
+              emails: r.emails,
+            })),
+          });
+          setPicked((p) => p ?? agents[0]?.id ?? null);
+        })
+        .catch(() => {
+          if (++tries < 3) window.setTimeout(load, 800 * tries);
+          else setError(true);
         });
-        setPicked((p) => p ?? agents[0]?.id ?? null);
-      })
-      .catch(() => setError(true));
+    void load();
   }, []);
 
   const totals = useMemo(() => {
-    const map = new Map<string, { views: number; contacts: number }>();
+    const map = new Map<string, number>();
     if (!data) return map;
-    const since = data.since28;
     const owner = new Map(data.listings.map((l) => [l.ListingKey, l.agentId]));
     for (const s of data.stats) {
-      if (s.day < since) continue;
+      if (s.day < data.since28) continue;
       const a = owner.get(s.listingId);
-      if (!a) continue;
-      const cur = map.get(a) ?? { views: 0, contacts: 0 };
-      cur.views += s.views;
-      cur.contacts += s.calls + s.texts + s.emails;
-      map.set(a, cur);
+      if (a) map.set(a, (map.get(a) ?? 0) + s.views);
     }
     return map;
   }, [data]);
 
-  if (error) return <Notice tone="warning">Couldn&rsquo;t load the sample agents.</Notice>;
-  if (!data) return <p className="text-ink-muted py-16 text-center">Loading the sample agents…</p>;
-  if (data.agents.length === 0) return <Notice>No sample agents yet.</Notice>;
+  const shell = (children: React.ReactNode) => (
+    <MotionConfig reducedMotion="user" transition={SPRING}>
+      <div className="hh-apple rounded-[32px] bg-[var(--ios-bg)] p-4 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.04)] sm:p-8">
+        {children}
+      </div>
+    </MotionConfig>
+  );
+
+  if (error) return shell(<p className="py-16 text-center">Couldn’t load the sample agents.</p>);
+  if (!data)
+    return shell(
+      <p className="py-16 text-center text-[15px] text-[var(--ios-secondary)]">Loading…</p>,
+    );
+  if (data.agents.length === 0) return shell(<p className="py-16 text-center">No samples yet.</p>);
 
   const agent = data.agents.find((a) => a.id === picked) ?? data.agents[0]!;
   const mine = data.listings.filter((l) => l.agentId === agent.id);
   const mineIds = new Set(mine.map((l) => l.ListingKey));
   const myStats = data.stats.filter((s) => mineIds.has(s.listingId));
 
-  return (
-    <div className="space-y-8">
-      <Notice>
-        Sample accounts with made-up numbers, so you can see what an agent sees. Sign-in is skipped
-        here and nothing can be changed.
-      </Notice>
+  return shell(
+    <div className="space-y-7">
+      <p className="mx-auto max-w-xl text-center text-[13px] text-[var(--ios-secondary)]">
+        Sample accounts with made-up numbers. Sign-in is skipped here and nothing can be changed.
+      </p>
 
-      {/* pick an agent */}
+      {/* people row, like the iOS share sheet */}
       <div
-        role="group"
+        role="radiogroup"
         aria-label="Sample agents"
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
+        className="-mx-2 flex snap-x gap-2 overflow-x-auto px-2 pb-1 sm:justify-center"
       >
         {data.agents.map((a) => {
-          const t = totals.get(a.id) ?? { views: 0, contacts: 0 };
           const on = a.id === agent.id;
           return (
-            <button
+            <motion.button
               key={a.id}
               type="button"
+              role="radio"
+              aria-checked={on}
               onClick={() => setPicked(a.id)}
-              aria-pressed={on}
-              className={cn(
-                "rounded-card flex flex-col items-start gap-3 border p-4 text-left transition-colors",
-                on
-                  ? "border-accent bg-accent-soft ring-accent ring-1"
-                  : "border-line bg-surface hover:border-line-strong",
-              )}
+              whileTap={{ scale: 0.94 }}
+              transition={{ type: "spring", bounce: 0, duration: 0.25 }}
+              className="flex w-[104px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl px-1 py-2 outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]"
             >
-              <Avatar url={a.headshotUrl} name={a.fullName} className="size-11" />
-              <span>
-                <span className="text-ink-strong block font-bold">{a.fullName}</span>
-                <span className="text-ink-muted block text-xs">{a.brokerage}</span>
+              <span className="relative grid place-items-center p-[4px]">
+                {on ? (
+                  <motion.span
+                    layoutId="hh-agent-ring"
+                    className="absolute inset-0 rounded-full"
+                    style={{ boxShadow: "inset 0 0 0 2.5px #007aff" }}
+                  />
+                ) : null}
+                <Monogram name={a.fullName} size={60} />
               </span>
-              <span className="text-ink-muted text-xs tabular-nums">
-                {t.views.toLocaleString("en-US")} views · {t.contacts} contacts
-                <span className="block">last 28 days</span>
+              <span className="text-center text-[13px] leading-tight font-semibold text-[var(--ios-label)]">
+                {a.fullName}
               </span>
-            </button>
+              <span className="-mt-1 text-[12px] text-[var(--ios-secondary)] tabular-nums">
+                {(totals.get(a.id) ?? 0).toLocaleString("en-US")} views
+              </span>
+            </motion.button>
           );
         })}
       </div>
 
-      {/* the agent's panel header, as they'd see it */}
-      <div className="border-line bg-surface rounded-card shadow-card flex flex-wrap items-center gap-4 border p-4">
-        <Avatar url={agent.headshotUrl} name={agent.fullName} className="size-14 text-lg" />
-        <div className="min-w-0 flex-1">
-          <p className="text-ink-strong font-display text-lg font-bold">{agent.fullName}</p>
-          <p className="text-ink-muted text-sm">
-            {agent.brokerage} · OK license {agent.licenseNumber}
-          </p>
-        </div>
-        <Badge tone="success">
-          <BadgeCheck aria-hidden="true" className="size-3.5" /> License checked
-        </Badge>
-      </div>
-
-      <ListingStats key={agent.id} listings={mine} preloaded={myStats} />
-
-      <section>
-        <h3 className="text-ink-strong font-display mb-3 font-bold">
-          {agent.fullName.split(" ")[0]}&rsquo;s listings
-        </h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {mine.map((l) => (
-            <a
-              key={l.ListingKey}
-              href={`/agents/listing?id=${l.ListingKey}`}
-              className="border-line bg-surface rounded-card shadow-card hover:border-line-strong flex gap-4 overflow-hidden border"
-            >
-              {l.photos[0] ? (
-                <PhotoImage
-                  photo={l.photos[0]}
-                  alt={l.UnparsedAddress}
-                  className="h-28 w-36 shrink-0 object-cover"
-                />
-              ) : null}
-              <span className="flex min-w-0 flex-col justify-center py-3 pr-4">
-                <span className="text-ink-strong font-display text-lg font-bold">
-                  {money(l.ListPrice)}
-                </span>
-                <span className="text-ink-strong truncate text-sm font-bold">
-                  {l.UnparsedAddress}
-                </span>
-                <span className="text-ink-muted text-xs">
-                  {l.BedroomsTotal} beds · {l.BathroomsTotalInteger} baths ·{" "}
-                  {l.LivingArea.toLocaleString("en-US")} sqft · {l.StandardStatus}
-                </span>
-                <span className="text-accent-text mt-1 inline-flex items-center gap-1 text-xs font-bold">
-                  Open listing <ExternalLink aria-hidden="true" className="size-3" />
-                </span>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={agent.id}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ type: "spring", bounce: 0, duration: 0.35 }}
+          className="space-y-6"
+        >
+          {/* large title, like an iOS app */}
+          <header className="flex items-start gap-4 px-1">
+            <Monogram name={agent.fullName} size={56} />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] text-[var(--ios-label)] sm:text-[34px]">
+                {agent.fullName}
+              </h2>
+              <p className="mt-0.5 text-[15px] text-[var(--ios-secondary)]">
+                {agent.brokerage} · OK license {agent.licenseNumber}
+              </p>
+              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-[#248a3d] shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+                <BadgeCheck aria-hidden="true" className="size-4" /> License Checked
               </span>
-            </a>
-          ))}
-        </div>
-      </section>
-    </div>
+            </div>
+          </header>
+
+          <ListingStats listings={mine} preloaded={myStats} surface={false} />
+        </motion.div>
+      </AnimatePresence>
+    </div>,
   );
 }
