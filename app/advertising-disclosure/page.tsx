@@ -40,7 +40,7 @@ export default function AdvertisingDisclosurePage() {
           oversold, and there is no auction to bid past it. A business can only sponsor a metro it
           already serves.
         </li>
-        <li>An enhanced profile, lead notifications and a performance report on paid plans.</li>
+        <li>A profile page and a monthly report of views, calls, texts and website taps.</li>
       </ul>
 
       <h2>What paying does not buy</h2>

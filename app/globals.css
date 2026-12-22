@@ -543,3 +543,21 @@
     box-shadow: none;
   }
 }
+
+/* Town chips beside the animated metro map (components/home/metro-map.tsx).
+   The map script adds .is-lit while a town is hovered. */
+.hh-map-chip {
+  display: inline-block;
+  border-radius: 999px;
+  border: 1px solid #e7e1d4;
+  background: #fff;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #4a524d;
+  cursor: default;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.hh-map-chip.is-live { border-color: #2d6a4d; color: #22543c; cursor: pointer; }
+.hh-map-chip.is-all { background: #f4ecdb; }
+.hh-map-chip.is-lit { color: #fff; border-color: #2d6a4d; }

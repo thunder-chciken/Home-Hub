@@ -1,0 +1,21 @@
+.wf-map{position:relative;width:100%;aspect-ratio:1672/941;border-radius:20px;overflow:hidden;background:#cfe0e6;box-shadow:rgba(43,27,21,.18) 0 24px 60px;isolation:isolate;-webkit-user-select:none;user-select:none}
+.wf-map img{aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;max-width:none}
+.wf-map .wf-map__base{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;display:block;transition:filter .5s ease}
+.wf-map.is-focus .wf-map__base{filter:brightness(.74) saturate(.85)}
+.wf-map__routes{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.wf-map__leg{transition:opacity .8s ease}
+.wf-map__halo{animation:wfm-halo 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.wf-map__beacon,.wf-map__ripple,.wf-map__spot{fill:none;transform-box:fill-box;transform-origin:center}
+.wf-map__beacon{stroke:#E8792A;stroke-width:5;animation:wfm-ring 2.6s ease-out infinite}
+.wf-map__ripple{stroke:#ffd27a;stroke-width:7;animation:wfm-ring 1.3s ease-out forwards}
+.wf-map__spot{stroke:#fff;stroke-width:6;animation:wfm-ring 1.4s ease-out infinite}
+.wf-map__pin{position:absolute;z-index:2;transform-origin:50% 55%;transition:transform .55s cubic-bezier(.34,1.56,.64,1),filter .45s ease;cursor:default}
+.wf-map .wf-map__pin img{display:block;width:100%!important;height:100%!important;pointer-events:none}
+.wf-map__pin.is-arrive{z-index:3;transform:scale(1.45);filter:drop-shadow(0 0 3px rgba(255,240,200,.95)) drop-shadow(0 0 10px rgba(255,150,50,.95)) drop-shadow(0 0 24px rgba(232,110,30,.75))}
+.wf-map__pin.is-wave{z-index:3;transform:scale(1.3);filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px rgba(255,205,110,.95))}
+.wf-map__pin.is-hover{z-index:4;transform:scale(1.85);animation:wfm-hover 1.6s ease-in-out infinite alternate}
+.hh-map-chip.is-lit{background:#2d6a4d!important}
+@keyframes wfm-hover{from{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px rgba(255,255,255,.9)) drop-shadow(0 0 18px rgba(255,214,110,.95)) drop-shadow(0 0 30px rgba(255,190,70,.6))}to{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px rgba(255,255,255,1)) drop-shadow(0 0 26px rgba(255,214,110,1)) drop-shadow(0 0 46px rgba(255,190,70,.85))}}
+@keyframes wfm-ring{from{transform:scale(.35);opacity:1}to{transform:scale(2.4);opacity:0}}
+@keyframes wfm-halo{from{transform:scale(.8);opacity:.5}to{transform:scale(1.25);opacity:1}}
+@media (prefers-reduced-motion:reduce){.wf-map__pin{transition:none}.wf-map__pin.is-hover,.wf-map__beacon,.wf-map__spot,.wf-map__halo{animation:none}}

@@ -4,12 +4,14 @@ import Link from "next/link";
 
 import { CitySearch } from "@/components/home/city-search";
 import { HeroVideo } from "@/components/home/hero-video";
+import { MetroMap } from "@/components/home/metro-map";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import {
   brands,
   featuredHomes,
   reviewSearchUrl,
+  sponsorSlug,
   sponsors,
   states,
   type City,
@@ -165,13 +167,18 @@ export default function HomePage() {
                       </div>
 
                       {metro.cities ? (
-                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                          {metro.cities.map((city) => (
-                            <li key={city.slug}>
-                              <CityCard city={city} />
-                            </li>
-                          ))}
-                        </ul>
+                        <>
+                          <div className="mb-10">
+                            <MetroMap cities={metro.cities} />
+                          </div>
+                          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {metro.cities.map((city) => (
+                              <li key={city.slug}>
+                                <CityCard city={city} />
+                              </li>
+                            ))}
+                          </ul>
+                        </>
                       ) : (
                         <ul className="flex flex-wrap gap-2.5">
                           {metro.towns?.map((town) => (
@@ -207,20 +214,20 @@ export default function HomePage() {
             title="Homes for sale in Broken Arrow"
             description="A few of this week's listings. The city site has all of them, on a map."
             aside={
-              <Link
+              <a
                 href="/broken-arrow#homes"
                 className={cn(buttonVariants({ variant: "secondary" }))}
               >
                 See all 142 homes
                 <ArrowRight aria-hidden="true" />
-              </Link>
+              </a>
             }
           />
 
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featuredHomes.map((home) => (
               <li key={home.address}>
-                <Link href="/broken-arrow#homes" className="group hh-card hh-card-hover block">
+                <a href="/broken-arrow#homes" className="group hh-card hh-card-hover block">
                   <div className="relative aspect-[3/2] overflow-hidden">
                     <Image
                       src={home.photo}
@@ -246,7 +253,7 @@ export default function HomePage() {
                       {home.address} · {home.area}
                     </p>
                   </div>
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -322,7 +329,7 @@ export default function HomePage() {
                   <p className="eyebrow">{business.trade}</p>
                   <h3 className="mt-1 text-xl">{business.name}</h3>
                   <a
-                    href={reviewSearchUrl(business.name)}
+                    href={business.reviewUrl ?? reviewSearchUrl(business.name)}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
                     className="hh-review-link"
@@ -338,19 +345,37 @@ export default function HomePage() {
                   >
                     {business.phoneText}
                   </a>
+                  <div className="mt-2 flex w-full gap-2">
+                    {business.website ? (
+                      <a
+                        href={business.website}
+                        target="_blank"
+                        rel="noopener"
+                        className="border-line text-ink-muted hover:border-accent hover:text-accent-text flex-1 rounded-lg border py-2 text-center text-xs font-bold transition-colors"
+                      >
+                        Website
+                      </a>
+                    ) : null}
+                    <a
+                      href={`/broken-arrow#pro-${sponsorSlug(business.name)}`}
+                      className="border-line text-ink-muted hover:border-accent hover:text-accent-text flex-1 rounded-lg border py-2 text-center text-xs font-bold transition-colors"
+                    >
+                      View profile
+                    </a>
+                  </div>
                 </div>
               </li>
             ))}
           </ul>
 
           <div className="mt-8 text-center">
-            <Link
+            <a
               href="/broken-arrow#services"
               className={cn(buttonVariants({ variant: "secondary" }))}
             >
               All Broken Arrow home services
               <ArrowRight aria-hidden="true" />
-            </Link>
+            </a>
           </div>
         </Container>
       </section>
@@ -486,13 +511,13 @@ function CityCard({ city }: { city: City }) {
   );
 
   return isLive && city.href ? (
-    <Link
+    <a
       href={city.href}
       className="group hh-card hh-card-hover flex h-full flex-col"
       aria-label={`${city.name}, ${city.state} — open the city site`}
     >
       {body}
-    </Link>
+    </a>
   ) : (
     <div className="hh-card flex h-full flex-col">{body}</div>
   );

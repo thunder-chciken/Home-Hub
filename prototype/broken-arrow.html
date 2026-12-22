@@ -731,7 +731,7 @@
     .sponsor-label {
         position: absolute;
         top: 12px;
-        left: 12px;
+        right: 12px;   /* top-right: ad headlines start top-left */
         z-index: 2;
         /* Sits over a photograph now, so it carries its own contrast. */
         box-shadow: 0 1px 6px rgba(17, 30, 23, .35);
@@ -917,6 +917,140 @@
     }
 
     .sponsor-phone:hover { background: var(--green); color: #fff; }
+
+    /* ---- Sponsor card actions + pro profile (Council "build now", Dec 2026) ----
+       Cards stay minimal: Call, Google reviews, website. Everything else
+       lives one tap away in the profile.                                  */
+
+    .sponsor-links {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .sponsor-link {
+        flex: 1 1 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 8px 6px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink-soft);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color .15s, color .15s, background .15s;
+    }
+
+    .sponsor-link:hover { border-color: var(--green); color: var(--green-dark); background: var(--green-tint); }
+
+    .trade-filters { margin-bottom: 22px; }
+
+    .advertise-link {
+        display: inline-block;
+        margin-top: 6px;
+        font-weight: 700;
+        color: var(--green-dark);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .directory-actions { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .directory-actions small { font-size: 11.5px; color: var(--ink-faint); }
+    a.outline-button { display: inline-block; text-align: center; }
+
+    .place-hours { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+
+    .place-directions {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--green-dark);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    #pro-dialog {
+        border: 0;
+        padding: 0;
+        width: min(720px, calc(100vw - 40px));
+        max-height: calc(100dvh - 40px);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: 0 30px 80px rgba(20,28,23,.4);
+        overflow: auto;
+    }
+
+    #pro-dialog::backdrop { background: rgba(22,32,26,.58); backdrop-filter: blur(3px); }
+
+    .pro-art { position: relative; aspect-ratio: 16 / 9; background: var(--cream-deep); }
+    .pro-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .pro-sponsored {
+        display: inline-block;
+        margin-bottom: 8px;
+        padding: 3px 10px;
+        border-radius: 100px;
+        background: var(--green-tint);
+        color: var(--green-dark);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .pro-content { padding: 22px 26px 26px; }
+    .pro-content h2 { font-size: 26px; letter-spacing: -.02em; margin: 2px 0 6px; }
+    .pro-content > p { color: var(--ink-soft); line-height: 1.6; }
+
+    .pro-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 24px;
+        margin: 20px 0;
+        padding: 18px 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .pro-facts h3 {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-bottom: 8px;
+    }
+
+    .pro-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pro-chips span {
+        padding: 5px 10px;
+        border-radius: 100px;
+        background: var(--cream);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-soft);
+    }
+
+    .pro-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+    .pro-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+
+    .pro-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .pro-actions .sponsor-phone { grid-column: 1 / -1; font-size: 15px; padding: 13px; }
+    .pro-actions .review-link { grid-column: 1 / -1; justify-content: center; margin: 0; padding: 10px; font-size: 13px; }
+    .pro-actions .sponsor-link { padding: 10px; font-size: 13px; }
+
+    .pro-note { margin-top: 16px; font-size: 11.5px; line-height: 1.5; color: var(--ink-faint); }
+
+    @media (max-width: 640px) {
+        .pro-facts, .pro-actions { grid-template-columns: minmax(0, 1fr); }
+        .pro-content { padding: 18px 18px 22px; }
+        .directory-actions { align-items: stretch; }
+    }
 
     /* ============================================================
        AROUND TOWN — restaurants, coffee, bars and shops.
@@ -1963,9 +2097,13 @@
                     These businesses pay for featured placement.
                     Sponsorship does not imply independent endorsement.
                     Reviews are each business&rsquo;s own on Google. We don&rsquo;t
-                    host, edit or score them.
+                    host, edit or score them.<br>
+                    <a class="advertise-link" href="/advertise">Your business here: one flat monthly price &rarr;</a>
                 </p>
             </div>
+
+            <div class="place-filters trade-filters" id="trade-filters" role="group"
+                 aria-label="Filter home services by trade"></div>
 
             <div class="sponsored-grid" id="sponsored-grid"></div>
 
@@ -2025,6 +2163,11 @@
                         Browse additional Broken Arrow businesses by trade.
                         Free, non-sponsored listings.
                     </p>
+                </div>
+
+                <div class="directory-actions">
+                    <a class="outline-button" href="/providers/apply">List your business free</a>
+                    <small>Free forever. No contract, no card.</small>
                 </div>
             </div>
 
@@ -2091,6 +2234,11 @@
 </div>
 
 <!-- PROPERTY DETAIL MODAL -->
+
+<dialog id="pro-dialog" aria-label="Business profile">
+    <button class="dialog-close" id="pro-close" type="button" aria-label="Close">&times;</button>
+    <div id="pro-body"></div>
+</dialog>
 
 <dialog id="property-dialog">
     <button class="dialog-close" id="dialog-close"
@@ -2710,7 +2858,7 @@
             photo: "ad-remodeling.jpg",
             alt: "Story Remodeling &amp; Restoration advert: Transform your home with a trusted local expert. Home remodeling, restoration, kitchens and baths, decks and outdoor living, additions. Free estimates, licensed and insured. Call 918-955-6234", rating: 4.7, reviews: 158, hue: 28,
             name: "Story Remodeling",
-            reviewUrl: "https://www.google.com/maps/search/?api=1&query=Story+Remodeling+Broken+Arrow+OK",
+            reviewUrl: "https://maps.google.com/?cid=845022084958539380",
             description: "Kitchens, bathrooms, additions and whole-home renovations.",
             tel: "+19189556234", phoneText: "(918) 955-6234",
             phone: "0104",
@@ -2738,6 +2886,97 @@
             icon: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4M21 14l-4 1 1 4M3 14l4 1-1 4M21 10l-4-1 1-4"/>'
         }
     ];
+
+    /* Profile details, kept apart from the card data so a new advertiser
+       is one object here. Story Remodeling's come from storyremodeling.com
+       (Dec 2026). The other five are fictional placeholders.          */
+    const PRO_DETAILS = {
+        "Story Remodeling": {
+            years: "25+ years experience",
+            services: ["Kitchen remodeling", "Bathroom remodeling", "Custom showers & tile",
+                       "Home additions", "Whole-home remodeling", "Flooring",
+                       "Interior painting & drywall", "Insurance-claim repairs"],
+            towns: ["Broken Arrow", "Tulsa", "Bixby", "Jenks", "Owasso", "Glenpool", "Collinsville"],
+            about: "A Broken Arrow-based design-build contractor for kitchen remodels, bathroom renovations, home additions and whole-home remodels across the Tulsa metro. Locally owned and insured; permits pulled as part of the job.",
+            hours: "7 days a week, 8am\u20135pm"
+        },
+        "Redbud Electric": {
+            years: "12 years in business",
+            services: ["Panel upgrades", "Lighting", "Ceiling fans", "EV chargers", "Troubleshooting"],
+            towns: ["Broken Arrow", "Tulsa", "Bixby", "Coweta"],
+            about: "Licensed electricians for repairs, lighting and panel upgrades."
+        },
+        "Clear Creek Plumbing": {
+            years: "18 years in business",
+            services: ["Leak repair", "Water heaters", "Drain cleaning", "Repiping", "Gas lines"],
+            towns: ["Broken Arrow", "Tulsa", "Jenks", "Owasso"],
+            about: "Dependable plumbing repairs and water heaters, including same-day emergency calls.",
+            emergency: true
+        },
+        "Oak & Brush Painting": {
+            years: "9 years in business",
+            services: ["Interior painting", "Exterior painting", "Cabinets", "Fences & decks"],
+            towns: ["Broken Arrow", "Bixby", "Coweta"],
+            about: "Interior and exterior painting with clean lines and clean job sites."
+        },
+        "Prairie Shield Roofing": {
+            years: "21 years in business",
+            services: ["Roof replacement", "Storm & hail repair", "Inspections", "Gutters"],
+            towns: ["Broken Arrow", "Tulsa", "Owasso", "Jenks", "Bixby", "Coweta"],
+            about: "Roof replacement, inspections and storm repairs across the Tulsa metro.",
+            emergency: true
+        },
+        "Green Country Comfort": {
+            years: "15 years in business",
+            services: ["AC repair", "Furnace repair", "New systems", "Maintenance plans"],
+            towns: ["Broken Arrow", "Tulsa", "Bixby", "Owasso"],
+            about: "Heating, cooling and year-round system maintenance.",
+            emergency: true
+        }
+    };
+
+    const slugify = text => text.toLowerCase().replace(/&/g, "and")
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+    sponsors.forEach(business => {
+        business.slug = slugify(business.name);
+        Object.assign(business, PRO_DETAILS[business.name] || {});
+        business.telHref = business.tel || "+1918555" + business.phone;
+        business.phoneLabel = business.phoneText || "(918) 555-" + business.phone;
+    });
+
+    /* Advertiser report: one anonymous beacon per view or tap.
+       No cookies and nothing about the visitor; just which business,
+       which town and which button. Read in /dashboard/admin/advertisers. */
+    const TOWN = "broken-arrow";
+
+    function track(business, event) {
+        try {
+            const body = JSON.stringify({ b: business, t: TOWN, e: event });
+            if (!(navigator.sendBeacon && navigator.sendBeacon("/api/track", body))) {
+                fetch("/api/track", { method: "POST", body, keepalive: true }).catch(() => {});
+            }
+        } catch (error) { /* never let reporting break the page */ }
+    }
+
+    document.addEventListener("click", event => {
+        const link = event.target.closest("[data-track]");
+        if (link) track(link.dataset.biz, link.dataset.track);
+    });
+
+    const seenSponsors = new Set();
+    const sponsorViews = "IntersectionObserver" in window
+        ? new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                const slug = entry.target.dataset.biz;
+                if (entry.isIntersecting && !seenSponsors.has(slug)) {
+                    seenSponsors.add(slug);
+                    track(slug, "view");
+                    sponsorViews.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 })
+        : null;
 
     /* A small Google "G". The real thing is a brand asset Google wants
        you to use unmodified — swap this for the official SVG before any
@@ -2770,7 +3009,8 @@
                         </div>`;
             }
             return `<a class="review-link" href="${business.reviewUrl}"
-                       target="_blank" rel="noopener noreferrer nofollow">
+                       target="_blank" rel="noopener noreferrer nofollow"
+                       data-track="reviews" data-biz="${business.slug}">
                         ${GOOGLE_G}
                         See their Google reviews
                         <span class="arrow" aria-hidden="true">&#8599;</span>
@@ -2797,12 +3037,14 @@
     let showAllSponsors = false;
 
     function renderSponsors() {
+        const matching = sponsors.filter(business =>
+            tradeFilter === "all" || business.trade === tradeFilter);
         const capped = SMALL_SCREEN() && !showAllSponsors;
-        const shown = capped ? sponsors.slice(0, 4) : sponsors;
+        const shown = capped ? matching.slice(0, 4) : matching;
 
         const more = document.getElementById("show-more-sponsors");
         if (more) {
-            const hidden = sponsors.length - shown.length;
+            const hidden = matching.length - shown.length;
             more.hidden = hidden <= 0;
             more.textContent =
                 `Show ${hidden} more business${hidden === 1 ? "" : "es"}`;
@@ -2810,7 +3052,7 @@
 
         document.getElementById("sponsored-grid").innerHTML =
             shown.map(business => `
-                <article class="sponsor-card">
+                <article class="sponsor-card" data-biz="${business.slug}" id="pro-${business.slug}">
 
                     <div class="sponsor-photo" style="--tint:${business.hue}">
                         <span class="sponsor-label">Sponsored</span>
@@ -2837,16 +3079,131 @@
                             ${business.description}
                         </p>
 
-                        <a class="sponsor-phone"
-                           href="tel:${business.tel || '+1918555' + business.phone}">
-                            ${business.phoneText || '(918) 555-' + business.phone}
+                        <a class="sponsor-phone" href="tel:${business.telHref}"
+                           data-track="call" data-biz="${business.slug}">
+                            ${business.phoneLabel}
                         </a>
+
+                        <div class="sponsor-links">
+                            ${business.website ? `
+                                <a class="sponsor-link" href="${business.website}" target="_blank"
+                                   rel="noopener" data-track="website" data-biz="${business.slug}">
+                                    Website <span aria-hidden="true">&#8599;</span>
+                                </a>` : ""}
+                            <button class="sponsor-link" type="button" data-profile="${business.slug}">
+                                View profile
+                            </button>
+                        </div>
 
                     </div>
 
                 </article>`
             ).join("");
+
+        document.querySelectorAll("#sponsored-grid [data-profile]").forEach(button =>
+            button.addEventListener("click", () => openPro(button.dataset.profile)));
+
+        if (sponsorViews) {
+            document.querySelectorAll("#sponsored-grid .sponsor-card").forEach(card => {
+                if (!seenSponsors.has(card.dataset.biz)) sponsorViews.observe(card);
+            });
+        }
     }
+
+    /* ---------- Trade filter: one row of chips for pros + directory ---------- */
+
+    let tradeFilter = "all";
+
+    function renderTradeFilters() {
+        const trades = ["all"].concat(sponsors.map(business => business.trade));
+        document.getElementById("trade-filters").innerHTML = trades.map(trade => `
+            <button type="button" class="place-filter${trade === tradeFilter ? " is-on" : ""}"
+                    data-trade="${trade}" aria-pressed="${trade === tradeFilter}">
+                ${trade === "all" ? "All trades" : trade}
+            </button>`).join("");
+
+        document.querySelectorAll("#trade-filters [data-trade]").forEach(button => {
+            button.addEventListener("click", () => {
+                tradeFilter = button.dataset.trade;
+                renderTradeFilters();
+                renderSponsors();
+                renderDirectory();
+            });
+        });
+    }
+
+    /* ---------- Pro profile ---------- */
+
+    const proDialog = document.getElementById("pro-dialog");
+
+    function openPro(slug) {
+        const business = sponsors.find(item => item.slug === slug);
+        if (!business) return;
+
+        const chips = list => list.map(item => `<span>${item}</span>`).join("");
+
+        document.getElementById("pro-body").innerHTML = `
+            <div class="pro-art">
+                ${business.photo ? `<img src="${business.photo}" alt="${business.alt}">` : ""}
+            </div>
+
+            <div class="pro-content">
+                <span class="pro-sponsored">Sponsored</span>
+                <div class="trade-label">${business.trade}${business.years ? " &middot; " + business.years : ""}</div>
+                <h2>${business.name}</h2>
+                <p>${business.about || business.description}</p>
+
+                <div class="pro-facts">
+                    <div>
+                        <h3>Services</h3>
+                        <div class="pro-chips">${chips(business.services || [business.trade])}</div>
+                    </div>
+                    <div>
+                        <h3>Towns served</h3>
+                        <div class="pro-chips">${chips(business.towns || ["Broken Arrow"])}</div>
+                        ${business.hours ? `<h3 style="margin-top:14px">Hours</h3><p>${business.hours}</p>` : ""}
+                        ${business.emergency ? `<h3 style="margin-top:14px">Emergencies</h3><p>Takes emergency calls</p>` : ""}
+                    </div>
+                </div>
+
+                ${business.photos && business.photos.length ? `
+                    <div class="pro-photos">
+                        ${business.photos.map(photo => `<img src="${photo.src}" alt="${photo.alt}" loading="lazy">`).join("")}
+                    </div>` : ""}
+
+                <div class="pro-actions">
+                    <a class="sponsor-phone" href="tel:${business.telHref}"
+                       data-track="call" data-biz="${business.slug}">Call ${business.phoneLabel}</a>
+                    <a class="sponsor-link" href="sms:${business.telHref}"
+                       data-track="text" data-biz="${business.slug}">Text</a>
+                    ${business.website ? `
+                        <a class="sponsor-link" href="${business.website}" target="_blank" rel="noopener"
+                           data-track="website" data-biz="${business.slug}">Website &#8599;</a>` : ""}
+                    ${business.reviewUrl ? `
+                        <a class="review-link" href="${business.reviewUrl}" target="_blank"
+                           rel="noopener noreferrer nofollow" data-track="reviews" data-biz="${business.slug}">
+                            ${GOOGLE_G} See their Google reviews
+                        </a>` : ""}
+                </div>
+
+                <p class="pro-note">Sponsored means this business pays a flat monthly fee to appear here.
+                    It is not an endorsement. Reviews are the business&rsquo;s own on Google; we don&rsquo;t host or edit them.</p>
+            </div>`;
+
+        track(slug, "profile");
+        if (location.hash !== "#pro-" + slug) history.replaceState(null, "", "#pro-" + slug);
+        if (!proDialog.open) proDialog.showModal();
+    }
+
+    function closePro() {
+        if (proDialog.open) proDialog.close();
+    }
+
+    proDialog.addEventListener("close", () => {
+        if (location.hash.startsWith("#pro-")) history.replaceState(null, "", location.pathname + location.search);
+    });
+    document.getElementById("pro-close").addEventListener("click", closePro);
+    proDialog.addEventListener("click", event => { if (event.target === proDialog) closePro(); });
 
     /* ==========================================
        AROUND TOWN — fictional local businesses.
@@ -2962,6 +3319,14 @@
         }
     ];
 
+    /* Sample hours for the fictional places. */
+    const PLACE_HOURS = {
+        food:   "Open daily 11am–9pm",
+        coffee: "Open daily 6:30am–3pm",
+        bars:   "Open 3pm–midnight, closed Mon",
+        shops:  "Open 10am–6pm, closed Sun"
+    };
+
     function placeCategory(key) {
         return PLACE_CATEGORIES.find(c => c.key === key);
     }
@@ -2982,7 +3347,12 @@
                 <p class="place-kind">${place.kind}</p>
                 <p class="place-blurb">${place.blurb}</p>
                 <div class="place-foot">
-                    <span class="place-street">${place.street}</span>
+                    <span class="place-hours">${PLACE_HOURS[place.cat] || ""}</span>
+                    <span class="place-street">${place.street} &middot;
+                        <a class="place-directions" target="_blank" rel="noopener"
+                           onclick="event.stopPropagation()"
+                           href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.street + ', Broken Arrow, OK')}">Directions</a>
+                    </span>
                     <a class="place-phone" href="tel:+1918555${place.phone}"
                        onclick="event.stopPropagation()">(918) 555-${place.phone}</a>
                 </div>
@@ -3103,7 +3473,9 @@
 
     function renderDirectory() {
         document.getElementById("directory-grid").innerHTML =
-            Object.entries(directory).map(([trade, businesses]) => `
+            Object.entries(directory)
+                .filter(([trade]) => tradeFilter === "all" || trade === tradeFilter)
+                .map(([trade, businesses]) => `
                 <div class="directory-group">
 
                     <h3>${trade}</h3>
@@ -3126,8 +3498,11 @@
     /* INITIAL PAGE RENDER */
 
     renderProperties(properties);
+    renderTradeFilters();
     renderSponsors();
     renderDirectory();
+
+    if (location.hash.startsWith("#pro-")) openPro(location.hash.slice(5));
     renderPlaceFilters();
     renderPlaces();
 

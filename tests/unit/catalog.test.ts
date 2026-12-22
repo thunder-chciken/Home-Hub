@@ -62,8 +62,8 @@ describe("service categories", () => {
 });
 
 describe("plans", () => {
-  it("offers the three plans from the spec", () => {
-    expect(getActivePlans().map((plan) => plan.slug)).toEqual(["free", "professional", "featured"]);
+  it("offers a free listing and one flat featured price", () => {
+    expect(getActivePlans().map((plan) => plan.slug)).toEqual(["free", "featured"]);
   });
 
   it("stores money as integer cents", () => {
@@ -75,7 +75,7 @@ describe("plans", () => {
 
   it("prices the free tier at zero and the paid tiers above it", () => {
     expect(getPlanBySlug("free")?.priceCents).toBe(0);
-    expect(getPlanBySlug("professional")?.priceCents).toBe(7900);
+    expect(getPlanBySlug("professional")).toBeUndefined();
     expect(getPlanBySlug("featured")?.priceCents).toBe(19900);
   });
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import type { State } from "@/lib/data/home-showcase";
@@ -19,7 +18,6 @@ const sections = [
  * to a page that does not exist yet.
  */
 export function CitySearch({ states }: { states: readonly State[] }) {
-  const router = useRouter();
   const cities = states.flatMap((state) => state.metros.flatMap((metro) => metro.cities ?? []));
   const firstLive = cities.find((city) => city.status === "live");
   const [city, setCity] = useState(firstLive?.slug ?? "");
@@ -28,7 +26,9 @@ export function CitySearch({ states }: { states: readonly State[] }) {
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const target = cities.find((c) => c.slug === city);
-    if (target?.href) router.push(`${target.href}#${section}`);
+    // Town pages are static HTML outside the Next router, so leave the app.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- not a Next.js page
+    if (target?.href) window.location.assign(`${target.href}#${section}`);
   }
 
   return (

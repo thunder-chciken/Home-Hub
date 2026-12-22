@@ -17,7 +17,7 @@ import { cn, formatCents } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Advertise to Homeowners in Texas & Oklahoma",
   description:
-    "Listing plans and sponsored category placements for businesses across Texas and Oklahoma. Five sponsored slots per category, per metro, always labelled.",
+    "A free directory listing, or one flat monthly price for a featured spot. No lead fees, no contracts. Five featured spots per category, per metro, always labelled.",
   alternates: { canonical: "/advertise" },
 };
 
@@ -30,7 +30,7 @@ export default function AdvertisePage() {
       <PageHeader
         title="Advertise to homeowners near you"
         trail={[{ href: "/advertise", label: "Advertise" }]}
-        description="A free listing gets your business into the directory. Paid plans add profile depth, lead notifications and — if a slot is free — one clearly labelled sponsored position on a category page in a metro you serve."
+        description="A free listing gets your business into your town’s directory. Featured adds your ad, a profile page and a monthly report, for one flat price. Homeowners call you directly: we never sell leads, charge per lead or lock you into a contract."
       />
 
       <Section
@@ -42,7 +42,7 @@ export default function AdvertisePage() {
           </>
         }
       >
-        <ul className="grid gap-5 lg:grid-cols-3">
+        <ul className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
           {plans.map((plan) => (
             <li key={plan.slug}>
               <Card className="flex h-full flex-col">

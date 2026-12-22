@@ -76,6 +76,12 @@ export const config = {
   /**
    * Everything except static assets and image optimisation. Auth cookies need
    * refreshing on ordinary page loads, so this deliberately runs broadly.
+   *
+   * `/api/track` is left out: it is a cookieless analytics beacon fired on
+   * every sponsored-listing view, and refreshing a session there would cost an
+   * auth round trip per beacon and could set a cookie on its response.
    */
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|api/track$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };

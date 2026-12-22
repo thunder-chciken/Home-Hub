@@ -208,7 +208,18 @@ export type Sponsor = {
   tel: string;
   phoneText: string;
   website?: string;
+  /** The business's own Google profile. Without one, we link a Google Maps search. */
+  reviewUrl?: string;
 };
+
+/** Same slug rule as the city page, so `/broken-arrow#pro-<slug>` opens the right profile. */
+export function sponsorSlug(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 /** Google Maps search for a business, the same "see their reviews" link the city page uses. */
 export function reviewSearchUrl(name: string, city = "Broken Arrow OK") {
@@ -225,6 +236,7 @@ export const sponsors: readonly Sponsor[] = [
     tel: "+19189556234",
     phoneText: "(918) 955-6234",
     website: "https://storyremodeling.com/",
+    reviewUrl: "https://maps.google.com/?cid=845022084958539380",
   },
   {
     trade: "Electrical",
