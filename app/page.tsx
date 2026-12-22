@@ -72,7 +72,7 @@ export default function HomePage() {
       {/* Hero — the Broken Arrow video behind a cream scrim.              */}
       {/* ================================================================ */}
       <section aria-labelledby="hero-heading" className="hh-hero">
-        <HeroVideo src="/broken-arrow/hero.mp4?v=2" poster="/broken-arrow/hero-poster.jpg?v=1" />
+        <HeroVideo src="/broken-arrow/hero.mp4?v=3" poster="/broken-arrow/hero-poster.jpg?v=1" />
 
         <Container width="wide" className="relative z-[2]">
           <p className="eyebrow mb-4">Your state. Your metro. Your town.</p>
