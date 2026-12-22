@@ -1,443 +1,440 @@
-import {
-  ArrowRight,
-  CalendarOff,
-  Handshake,
-  Lock,
-  MapPin,
-  MessageSquareQuote,
-  ScrollText,
-  Store,
-  Users,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, ClipboardList, Phone, Store, UsersRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { CategorySearch } from "@/components/forms/category-search";
-import { ZipSearch } from "@/components/forms/zip-search";
-import { GarageSaleCard } from "@/components/garage-sales/garage-sale-card";
-import { ProviderCard } from "@/components/providers/provider-card";
-import { CategoryCard } from "@/components/services/category-card";
+import { CitySearch } from "@/components/home/city-search";
+import { HeroVideo } from "@/components/home/hero-video";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Section } from "@/components/ui/section";
-import { siteConfig } from "@/lib/config/site";
-import { getActiveCategories, getPopularCategories } from "@/lib/data/categories";
-import { listGarageSales } from "@/lib/data/garage-sales";
-import { coverageLabel } from "@/lib/data/geography";
-import { listFeaturedProviders } from "@/lib/data/providers";
+import {
+  brands,
+  featuredHomes,
+  reviewSearchUrl,
+  sponsors,
+  states,
+  type City,
+} from "@/lib/data/home-showcase";
 import { cn } from "@/lib/utils";
+
+/**
+ * The network home, in the Broken Arrow city page's look: video hero with a
+ * cream scrim, heavy green headlines, white cards on warm cream.
+ *
+ * Every figure on it is placeholder content (see lib/data/home-showcase.ts),
+ * except Story Remodeling, which is a real advertiser.
+ */
 
 const steps = [
   {
-    number: "01",
-    title: "Describe the job",
-    body: "Tell us what your home needs, add photos if they help, and say when you would like it done. It takes a couple of minutes.",
+    icon: ClipboardList,
+    title: "Tell us the job",
+    body: "A couple of minutes: what needs doing, a photo if it helps, and when you'd like it done.",
   },
   {
-    number: "02",
-    title: "We match up to three local providers",
-    body: "A person reads every request and shares it with a small number of relevant businesses serving your area. Three is a hard limit, not a target — the database refuses a fourth.",
+    icon: UsersRound,
+    title: "Hear from up to three locals",
+    body: "We pass it to at most three businesses that actually work in your city. Never six, never a bidding war.",
   },
   {
-    number: "03",
-    title: "You choose who does the work",
-    body: "Compare whoever responds, ask your own questions, and hire the one you want. Or nobody. There is no obligation either way.",
+    icon: Phone,
+    title: "Pick who you like",
+    body: "Compare, ask your own questions and hire the one you want — or nobody. Free for homeowners.",
   },
 ] as const;
 
-const reasons = [
-  {
-    icon: MapPin,
-    title: "Local means your metro",
-    body: "A roofer two hundred miles away is not a useful answer, however good they are.",
-  },
-  {
-    icon: Handshake,
-    title: "Three providers, not six calls",
-    body: "At most three businesses that actually serve your area, and only with your consent.",
-  },
-  {
-    icon: ScrollText,
-    title: "Precise claims, not badges",
-    body: "We say which documents we looked at and through when, rather than calling it verified.",
-  },
-  {
-    icon: Lock,
-    title: "Your request stays private",
-    body: "It is never published. Only you, our review team and the providers you chose can see it.",
-  },
-] as const;
+const money = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
 
-/**
- * Revalidated rather than fully static: the "this weekend" garage-sale section
- * is time-sensitive, so a build-time snapshot would show last week's sales.
- */
-export const revalidate = 900;
+function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  aside,
+  id,
+}: {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  aside?: React.ReactNode;
+  id: string;
+}) {
+  return (
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+      <div>
+        {eyebrow ? <p className="eyebrow mb-2">{eyebrow}</p> : null}
+        <h2 id={id} className="text-[clamp(1.6rem,2.3vw,2.25rem)]">
+          {title}
+        </h2>
+        {description ? <p className="text-ink-muted mt-1.5 text-[15px]">{description}</p> : null}
+      </div>
+      {aside}
+    </div>
+  );
+}
 
-export default async function HomePage() {
-  const categories = getActiveCategories();
-  const popular = getPopularCategories();
-  const [featured, weekendSales, coverage] = await Promise.all([
-    listFeaturedProviders(3),
-    listGarageSales({ thisWeekendOnly: true }),
-    coverageLabel(),
-  ]);
+export default function HomePage() {
+  const liveCities = states.flatMap((state) =>
+    state.metros.flatMap((metro) => (metro.cities ?? []).filter((c) => c.status === "live")),
+  );
+  const liveStates = states.filter((state) => state.status === "live");
+  const nextState = states.find((state) => state.status === "soon");
 
   return (
     <>
-      {/* ================================================================== */}
-      {/* Hero — full-bleed photograph with the working card set into it.    */}
-      {/*                                                                    */}
-      {/* On large screens the card is absolutely positioned over the photo. */}
-      {/* Below that it drops beneath the image and pulls up over the bottom */}
-      {/* edge, because a text card floating on a phone-width crop of a wide */}
-      {/* photograph leaves neither the words nor the house legible.         */}
-      {/* ================================================================== */}
-      <section aria-labelledby="hero-heading" className="border-line relative border-b">
-        <div className="relative h-[46vh] min-h-[19rem] w-full lg:h-[80vh] lg:max-h-[46rem]">
-          <Image
-            src="/hero-farmhouse.webp"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[52%_62%]"
-          />
-        </div>
+      {/* ================================================================ */}
+      {/* Hero — the Broken Arrow video behind a cream scrim.              */}
+      {/* ================================================================ */}
+      <section aria-labelledby="hero-heading" className="hh-hero">
+        <HeroVideo src="/broken-arrow/hero.mp4?v=1" poster="/broken-arrow/hero-poster.jpg?v=1" />
 
-        <Container
-          width="wide"
-          className="relative z-10 lg:pointer-events-none lg:absolute lg:inset-0 lg:flex lg:items-center"
-        >
-          <div
-            className={cn(
-              "bg-page border-line -mt-14 border p-7 sm:p-9",
-              "lg:pointer-events-auto lg:mt-0 lg:max-w-[34rem] lg:p-11",
-              "shadow-raised lg:shadow-none",
-            )}
+        <Container width="wide" className="relative z-[2]">
+          <p className="eyebrow mb-4">Your state. Your metro. Your town.</p>
+
+          <h1
+            id="hero-heading"
+            className="mb-8 max-w-[17em] text-[clamp(2.1rem,3.6vw,3.5rem)] leading-[1.07]"
           >
-            <p className="eyebrow eyebrow-rule">{siteConfig.coverage.label}</p>
+            Homes, local pros and places to go, right where you live.
+          </h1>
 
-            <h1
-              id="hero-heading"
-              className="mt-5 text-[2.5rem] leading-[1.08] sm:text-5xl lg:text-[3.5rem]"
+          <CitySearch states={states} />
+
+          <p className="hh-update-pill">
+            <span className="hh-update-dot" aria-hidden="true" />
+            {liveStates.map((state) => state.name).join(", ")} is live
+            {" · "}
+            {liveCities.map((city) => city.name).join(", ")} open now
+            {nextState ? ` · ${nextState.name} next` : null}
+          </p>
+        </Container>
+      </section>
+
+      {/* ================================================================ */}
+      {/* Find your area — state, then metro, then town.                   */}
+      {/* ================================================================ */}
+      <section aria-labelledby="areas-heading" className="py-16 lg:py-20">
+        <Container width="wide">
+          <SectionHeading
+            id="areas-heading"
+            eyebrow="Find your area"
+            title="One site per state, built city by city"
+            description="Each state is split into its main metros, and each metro into the towns around it, so every page is about the place you actually live."
+          />
+
+          <div className="space-y-14">
+            {states.map((state) => (
+              <div key={state.slug} aria-labelledby={`state-${state.slug}`}>
+                <div className="border-line mb-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-b pb-4">
+                  <span
+                    className={cn(
+                      "grid size-12 place-items-center rounded-full text-sm font-extrabold",
+                      state.status === "live"
+                        ? "bg-accent text-white"
+                        : "text-ink-muted border-line-strong border bg-white",
+                    )}
+                    aria-hidden="true"
+                  >
+                    {state.abbr}
+                  </span>
+                  <h3 id={`state-${state.slug}`} className="text-[1.75rem]">
+                    {state.name}
+                  </h3>
+                  <span
+                    className={cn(
+                      "rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[.1em] uppercase",
+                      state.status === "live"
+                        ? "bg-accent-soft text-accent-text"
+                        : "text-ink-muted bg-[#f4ecdb]",
+                    )}
+                  >
+                    {state.note}
+                  </span>
+                </div>
+
+                {/* Photo metros take the full width; name-only metros sit
+                    two to a row so a state of chips does not run long. */}
+                <div className="grid gap-x-12 gap-y-9 lg:grid-cols-2">
+                  {state.metros.map((metro) => (
+                    <div key={metro.name} className={metro.cities ? "lg:col-span-2" : undefined}>
+                      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <h4 className="text-lg">{metro.name}</h4>
+                        <span className="text-ink-muted text-sm">{metro.note}</span>
+                      </div>
+
+                      {metro.cities ? (
+                        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                          {metro.cities.map((city) => (
+                            <li key={city.slug}>
+                              <CityCard city={city} />
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <ul className="flex flex-wrap gap-2.5">
+                          {metro.towns?.map((town) => (
+                            <li
+                              key={town}
+                              className="border-line text-ink-muted rounded-full border bg-white px-4 py-2 text-sm font-semibold"
+                            >
+                              {town}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* ================================================================ */}
+      {/* Featured homes                                                   */}
+      {/* ================================================================ */}
+      <section
+        aria-labelledby="homes-heading"
+        className="border-line border-t bg-[#faf5ea] py-16 lg:py-20"
+      >
+        <Container width="wide">
+          <SectionHeading
+            id="homes-heading"
+            eyebrow="New this week"
+            title="Homes for sale in Broken Arrow"
+            description="A few of this week's listings. The city site has all of them, on a map."
+            aside={
+              <Link
+                href="/broken-arrow#homes"
+                className={cn(buttonVariants({ variant: "secondary" }))}
+              >
+                See all 142 homes
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            }
+          />
+
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredHomes.map((home) => (
+              <li key={home.address}>
+                <Link href="/broken-arrow#homes" className="group hh-card hh-card-hover block">
+                  <div className="relative aspect-[3/2] overflow-hidden">
+                    <Image
+                      src={home.photo}
+                      alt={`${home.address}, ${home.area}`}
+                      fill
+                      sizes="(min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                    {home.status ? (
+                      <span className="bg-accent absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[.1em] text-white uppercase shadow-[0_1px_6px_rgba(17,30,23,.35)]">
+                        {home.status}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="p-5">
+                    <p className="text-ink-strong text-2xl font-extrabold tracking-[-0.03em]">
+                      {money.format(home.price)}
+                    </p>
+                    <p className="text-ink mt-1 text-sm font-semibold">
+                      {home.beds} bd · {home.baths} ba · {home.sqft.toLocaleString("en-US")} sq ft
+                    </p>
+                    <p className="text-ink-muted mt-2 text-sm">
+                      {home.address} · {home.area}
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      {/* ================================================================ */}
+      {/* Brand marquee — same strip as the city page.                     */}
+      {/* ================================================================ */}
+      <section aria-label="Brands sold and used locally" className="hh-logo-band">
+        <Container width="wide">
+          <p className="hh-logo-label">Brands you&rsquo;ll find on local job sites</p>
+        </Container>
+        <div className="hh-marquee">
+          <div className="hh-marquee-track">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="hh-marquee-row" aria-hidden={copy === 1 || undefined}>
+                {brands.map((brand) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- SVG marks at fixed heights; next/image adds nothing here.
+                  <img
+                    key={brand.file}
+                    src={`/broken-arrow/logos/${brand.file}.svg?v=3`}
+                    alt={copy === 0 ? brand.name : ""}
+                    style={{ height: brand.height }}
+                    loading="lazy"
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <Container width="wide">
+          <p className="hh-logo-note">
+            Trademarks are the property of their respective owners. No affiliation, sponsorship or
+            endorsement is implied.
+          </p>
+        </Container>
+      </section>
+
+      {/* ================================================================ */}
+      {/* Sponsored home services — the same six cards as Broken Arrow.    */}
+      {/* ================================================================ */}
+      <section aria-labelledby="services-heading" className="py-16 lg:py-20">
+        <Container width="wide">
+          <SectionHeading
+            id="services-heading"
+            eyebrow="Local business spotlight"
+            title="Home services near you"
+            description="Local professionals for your next home project."
+            aside={
+              <p className="text-ink-muted max-w-sm text-xs leading-relaxed">
+                These businesses pay for featured placement. Sponsorship does not imply endorsement.
+                Reviews are each business&rsquo;s own on Google.
+              </p>
+            }
+          />
+
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {sponsors.map((business) => (
+              <li key={business.name} className="hh-card flex flex-col">
+                <div className="relative aspect-video overflow-hidden">
+                  <Image
+                    src={business.photo}
+                    alt={business.alt}
+                    fill
+                    sizes="(min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw"
+                    className="object-cover"
+                  />
+                  {/* Top-right, so it never sits on an advertiser's own headline. */}
+                  <span className="hh-sponsor-pill">Sponsored</span>
+                </div>
+                <div className="flex flex-1 flex-col items-start p-5">
+                  <p className="eyebrow">{business.trade}</p>
+                  <h3 className="mt-1 text-xl">{business.name}</h3>
+                  <a
+                    href={reviewSearchUrl(business.name)}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="hh-review-link"
+                  >
+                    <GoogleG />
+                    See their Google reviews
+                    <ArrowUpRight aria-hidden="true" className="size-3 opacity-50" />
+                  </a>
+                  <p className="text-ink-muted mb-4 text-sm">{business.description}</p>
+                  <a
+                    href={`tel:${business.tel}`}
+                    className="border-accent text-accent-text hover:bg-accent mt-auto w-full rounded-lg border-[1.5px] py-2.5 text-center text-sm font-bold transition-colors hover:text-white"
+                  >
+                    {business.phoneText}
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 text-center">
+            <Link
+              href="/broken-arrow#services"
+              className={cn(buttonVariants({ variant: "secondary" }))}
             >
-              Good work.
-              <br />
-              Close to home.
-            </h1>
+              All Broken Arrow home services
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </div>
+        </Container>
+      </section>
 
-            <p className="text-ink-muted mt-5 leading-relaxed">
-              Tell us what your home needs and we&rsquo;ll connect you with up to three relevant
-              providers serving your area. Free for homeowners, and your request is never published.
-            </p>
-
-            <div className="border-line mt-7 border-t pt-7">
-              <ZipSearch
-                label="Start with your ZIP code"
-                hint={`We will show you who covers your area. Currently ${coverage}.`}
-              />
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
+      {/* ================================================================ */}
+      {/* How it works                                                     */}
+      {/* ================================================================ */}
+      <section
+        aria-labelledby="how-heading"
+        className="border-line border-y bg-[#faf5ea] py-16 lg:py-20"
+      >
+        <Container width="wide">
+          <SectionHeading
+            id="how-heading"
+            eyebrow="Need something fixed?"
+            title="One request, up to three local pros"
+            aside={
               <Link href="/request-service" className={cn(buttonVariants({ size: "lg" }))}>
                 Request a service
                 <ArrowRight aria-hidden="true" />
               </Link>
-              <Link
-                href="/providers"
-                className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}
-              >
-                Find a provider
-              </Link>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* ================================================================== */}
-      {/* Category quick-search.                                              */}
-      {/*                                                                     */}
-      {/* Centred and narrow rather than spanning the page. Full width it sat */}
-      {/* between the hero and the first section looking like neither.        */}
-      {/* ================================================================== */}
-      <Container width="wide" className="pt-14 lg:pt-20">
-        <div className="border-line bg-surface mx-auto max-w-2xl border p-7 text-center sm:p-9">
-          <CategorySearch categories={categories} />
-        </div>
-      </Container>
-
-      {/* ================================================================== */}
-      {/* Popular services                                                    */}
-      {/* ================================================================== */}
-      <Section
-        eyebrow="What we help with"
-        title="Ten categories. Every metro we cover."
-        align="center"
-        description="Pick the one that fits, and we will show you who actually works in your area."
-        action={
-          <Link href="/services" className={cn(buttonVariants({ variant: "secondary" }))}>
-            All {categories.length} categories
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        }
-      >
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {popular.map((category) => (
-            <li key={category.slug}>
-              <CategoryCard category={category} />
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* ================================================================== */}
-      {/* How it works — image beside the three steps.                        */}
-      {/* ================================================================== */}
-      <section aria-labelledby="how-heading" className="bg-surface-sunken border-line border-y">
-        <Container width="wide" className="py-14 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            {/* The same photograph, but scaled into the covered porch rather
-                than cropped from the whole elevation. Without the scale it is
-                recognisably the hero image again a screen later, which reads
-                as running out of pictures rather than as a second view. The
-                source is 1672px wide, so 2x in a ~600px column still has
-                pixels to spare. */}
-            <div className="relative aspect-4/3 w-full overflow-hidden lg:aspect-4/5">
-              <Image
-                src="/hero-farmhouse.webp"
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                className="scale-[2] object-cover object-[40%_54%]"
-              />
-            </div>
-
-            <div>
-              <p className="eyebrow eyebrow-rule">How it works</p>
-              <h2 id="how-heading" className="mt-4 text-3xl sm:text-4xl">
-                Three steps, and a person involved where it matters.
-              </h2>
-
-              <ol className="mt-9 space-y-8">
-                {steps.map((step) => (
-                  <li key={step.title} className="flex gap-5">
-                    <span
-                      aria-hidden="true"
-                      className="font-display text-accent-text text-2xl leading-none"
-                    >
-                      {step.number}
-                    </span>
-                    <div className="border-line flex-1 border-l pl-5">
-                      <h3 className="text-xl">{step.title}</h3>
-                      <p className="text-ink-muted mt-2 leading-relaxed">{step.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-
-              <Link
-                href="/how-it-works"
-                className={cn(buttonVariants({ variant: "secondary" }), "mt-9")}
-              >
-                In more detail
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* ================================================================== */}
-      {/* Why us — a hairline row of four.                                    */}
-      {/* ================================================================== */}
-      <Section eyebrow="Why us" title={`What ${siteConfig.name} does differently`} align="center">
-        {/* `gap-px` over a line-coloured ground draws the hairline grid, so
-            there is no double border where two cells meet. */}
-        <ul className="border-line bg-line grid gap-px border md:grid-cols-2 lg:grid-cols-4">
-          {reasons.map((reason) => (
-            <li
-              key={reason.title}
-              className="bg-page flex flex-col items-center px-6 py-9 text-center"
-            >
-              <reason.icon
-                aria-hidden="true"
-                className="text-accent-text size-7"
-                strokeWidth={1.2}
-              />
-              <h3 className="mt-5 text-xl">{reason.title}</h3>
-              <p className="text-ink-muted mt-2.5 text-sm leading-relaxed">{reason.body}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* ================================================================== */}
-      {/* Featured (sponsored) providers                                      */}
-      {/* ================================================================== */}
-      <Section
-        eyebrow="Sponsored"
-        title="Featured providers"
-        className="bg-surface-sunken border-line border-y"
-        description="These businesses pay for placement. It changes where they appear and nothing else — it never affects who receives your request."
-      >
-        {featured.length === 0 ? (
-          <EmptyState
-            icon={Store}
-            title="No sponsored placements running"
-            action={
-              <Link href="/advertise" className={cn(buttonVariants({ variant: "secondary" }))}>
-                See advertising plans
-              </Link>
             }
-          >
-            When a business sponsors a category in its metro, it appears here, clearly labelled. We
-            leave this space empty rather than filling it with unpaid listings dressed up as
-            featured ones.
-          </EmptyState>
-        ) : (
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((provider) => (
-              <li key={provider.slug}>
-                <ProviderCard provider={provider} sponsored />
+          />
+
+          <ol className="grid gap-6 md:grid-cols-3">
+            {steps.map((step, index) => (
+              <li key={step.title} className="hh-card p-7">
+                <div className="flex items-center gap-3">
+                  <span className="bg-accent-soft text-accent-text grid size-11 place-items-center rounded-full">
+                    <step.icon aria-hidden="true" className="size-5" strokeWidth={2} />
+                  </span>
+                  <span className="text-accent text-sm font-extrabold">0{index + 1}</span>
+                </div>
+                <h3 className="mt-5 text-xl">{step.title}</h3>
+                <p className="text-ink-muted mt-2 text-[15px] leading-relaxed">{step.body}</p>
               </li>
             ))}
-          </ul>
-        )}
-      </Section>
-
-      {/* ================================================================== */}
-      {/* Garage sales this weekend                                           */}
-      {/* ================================================================== */}
-      <Section
-        eyebrow="This weekend"
-        title="Garage sales near you"
-        description="Posted by neighbours, reviewed before they appear, and removed automatically once they finish."
-        action={
-          <Link
-            href="/garage-sales"
-            className="text-accent-text inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
-          >
-            All garage sales
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
-        }
-      >
-        {weekendSales.length === 0 ? (
-          <EmptyState
-            icon={CalendarOff}
-            title="Nothing posted for this weekend yet"
-            action={
-              <Link href="/garage-sales/post" className={cn(buttonVariants())}>
-                Post your sale
-              </Link>
-            }
-          >
-            Sales usually appear a few days ahead. Check the full listing page for sales later in
-            the month, or post your own — it is free.
-          </EmptyState>
-        ) : (
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {weekendSales.map((sale) => (
-              <li key={sale.slug}>
-                <GarageSaleCard sale={sale} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      {/* ================================================================== */}
-      {/* A statement band. Deliberately our own words, not a testimonial —   */}
-      {/* the site has no real reviews yet and will not invent one to fill a  */}
-      {/* nice-looking slot.                                                  */}
-      {/* ================================================================== */}
-      <section aria-labelledby="statement-heading" className="bg-surface-inverse">
-        <Container width="default" className="py-16 text-center lg:py-24">
-          <span
-            aria-hidden="true"
-            className="font-display text-ink-inverse-muted/35 block text-[7rem] leading-[0.5]"
-          >
-            &ldquo;
-          </span>
-          <h2
-            id="statement-heading"
-            className="text-ink-inverse mx-auto mt-6 max-w-3xl text-3xl leading-snug sm:text-4xl"
-          >
-            Three providers. Not six phone calls, and not a bidding war you did not ask for.
-          </h2>
-          <p className="text-ink-inverse-muted mx-auto mt-6 max-w-xl leading-relaxed">
-            Your request goes to at most three businesses that serve your area, only with your
-            explicit consent, and never to whoever paid the most.
-          </p>
-          <Link
-            href="/how-it-works"
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "border-ink-inverse-muted/40 text-ink-inverse mt-9 border bg-transparent hover:bg-white/10",
-            )}
-          >
-            How we match
-          </Link>
+          </ol>
         </Container>
       </section>
 
-      {/* ================================================================== */}
-      {/* Reviews                                                             */}
-      {/* ================================================================== */}
-      <Section
-        eyebrow="Reviews"
-        title="Recent reviews"
-        align="center"
-        description="Only homeowners whose request was completed through this site can leave one, and every review is moderated before it appears."
-      >
-        <EmptyState
-          icon={MessageSquareQuote}
-          title="No reviews yet"
-          action={
-            <Link href="/how-it-works" className={cn(buttonVariants({ variant: "secondary" }))}>
-              How reviews work
-            </Link>
-          }
-        >
-          This section stays empty until a real homeowner writes a real review about a real
-          completed job. We will not put invented testimonials here to make the site look busier
-          than it is.
-        </EmptyState>
-      </Section>
-
-      {/* ================================================================== */}
-      {/* For businesses                                                      */}
-      {/* ================================================================== */}
-      <section aria-labelledby="advertise-heading" className="border-line border-t">
-        <Container width="wide" className="py-14 lg:py-20">
-          <div className="border-line bg-surface border p-9 lg:p-14">
-            <div className="grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
+      {/* ================================================================ */}
+      {/* For businesses                                                   */}
+      {/* ================================================================ */}
+      <section aria-labelledby="advertise-heading" className="py-16 lg:py-20">
+        <Container width="wide">
+          <div className="bg-surface-inverse relative overflow-hidden rounded-[14px] px-8 py-12 lg:px-14 lg:py-16">
+            <div
+              aria-hidden="true"
+              className="absolute -top-24 -right-24 size-72 rounded-full bg-white/[.04]"
+            />
+            <div className="relative grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
               <div>
-                <p className="eyebrow eyebrow-rule flex items-center gap-2">
-                  <Users aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+                <p className="eyebrow flex items-center gap-2 !text-[#9fd3b4]">
+                  <Store aria-hidden="true" className="size-3.5" />
                   For local businesses
                 </p>
-                <h2 id="advertise-heading" className="mt-4 text-3xl sm:text-4xl">
-                  Advertise to homeowners near you
+                <h2 id="advertise-heading" className="!text-ink-inverse mt-3 text-3xl sm:text-4xl">
+                  Get in front of homeowners in your own town
                 </h2>
-                <p className="text-ink-muted mt-4 max-w-xl leading-relaxed">
-                  A free listing puts your business in the directory. Paid plans add profile depth,
-                  lead notifications and — when a slot is open — one labelled sponsored position on
-                  a category page. Five slots per category in each metro, and that is the whole
-                  inventory.
+                <p className="text-ink-inverse-muted mt-4 max-w-xl leading-relaxed">
+                  A free listing puts you in the city directory. A featured spot puts your photo,
+                  your phone number and your Google reviews right where people are choosing who to
+                  call. Six spots per city.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 lg:justify-end">
-                <Link href="/advertise" className={cn(buttonVariants({ size: "lg" }))}>
+                <Link
+                  href="/advertise"
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "text-ink-strong bg-white hover:bg-[#e9f1ec]",
+                  )}
+                >
                   See plans
                 </Link>
                 <Link
                   href="/providers/apply"
-                  className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "border border-white/35 bg-transparent text-white hover:bg-white/10",
+                  )}
                 >
-                  Apply to list
+                  List my business free
                 </Link>
               </div>
             </div>
@@ -445,5 +442,81 @@ export default async function HomePage() {
         </Container>
       </section>
     </>
+  );
+}
+
+function CityCard({ city }: { city: City }) {
+  const isLive = city.status === "live";
+  const body = (
+    <>
+      <div className="relative aspect-video overflow-hidden bg-[#e9f1ec]">
+        <Image
+          src={city.photo}
+          alt={city.alt}
+          fill
+          sizes="(min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw"
+          className={cn(
+            "object-cover transition-transform duration-500",
+            isLive ? "group-hover:scale-[1.04]" : "saturate-[.8]",
+          )}
+        />
+        <span
+          className={cn(
+            "absolute top-3 left-3 z-[1] rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[.1em] uppercase shadow-[0_1px_6px_rgba(17,30,23,.35)]",
+            isLive ? "bg-accent text-white" : "text-ink-muted bg-white/95",
+          )}
+        >
+          {isLive ? "Live now" : "Coming soon"}
+        </span>
+      </div>
+      <div className="flex flex-1 items-end justify-between gap-4 p-5">
+        <div>
+          <p className="text-ink-strong text-xl font-bold tracking-[-0.025em]">
+            {city.name}, {city.state}
+          </p>
+          <p className="text-ink-muted mt-1 text-sm">{city.note}</p>
+        </div>
+        {isLive ? (
+          <span className="bg-accent text-accent-ink grid size-10 shrink-0 place-items-center rounded-full transition-transform group-hover:translate-x-0.5">
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </span>
+        ) : null}
+      </div>
+    </>
+  );
+
+  return isLive && city.href ? (
+    <Link
+      href={city.href}
+      className="group hh-card hh-card-hover flex h-full flex-col"
+      aria-label={`${city.name}, ${city.state} — open the city site`}
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className="hh-card flex h-full flex-col">{body}</div>
+  );
+}
+
+function GoogleG() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[13px] shrink-0">
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.77.43 3.45 1.18 4.94l3.66-2.84z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z"
+      />
+    </svg>
   );
 }

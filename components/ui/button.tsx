@@ -13,14 +13,11 @@ import { cn } from "@/lib/utils";
 export const buttonVariants = cva(
   cn(
     "inline-flex items-center justify-center gap-2 rounded-control",
-    // Small, tracked-out and uppercase — the label reads as a piece of the
-    // typography rather than as a chunk of UI sitting on top of it.
-    "font-medium tracking-[0.12em] uppercase whitespace-nowrap transition-colors",
+    // Bold sentence-case labels, as on the Broken Arrow city page.
+    "font-bold tracking-[-0.01em] whitespace-nowrap transition-colors active:translate-y-px",
     "disabled:pointer-events-none disabled:opacity-55",
     "aria-disabled:pointer-events-none aria-disabled:opacity-55",
     "[&_svg]:pointer-events-none [&_svg]:size-[1.125em] [&_svg]:shrink-0",
-    // Uppercase kills the descenders that normally separate glyphs, so the
-    // icon needs its own breathing room.
     "[&_svg]:-mr-0.5",
   ),
   {
@@ -33,9 +30,9 @@ export const buttonVariants = cva(
         danger: "bg-danger text-white hover:brightness-110",
       },
       size: {
-        sm: "min-h-9 px-3.5 text-[0.6875rem]",
-        md: "min-h-11 px-5 text-xs",
-        lg: "min-h-12 px-7 text-xs sm:text-[0.8125rem]",
+        sm: "min-h-9 px-4 text-[0.8125rem]",
+        md: "min-h-11 px-5 text-sm",
+        lg: "min-h-12 px-7 text-[0.9375rem]",
       },
       block: {
         true: "w-full",

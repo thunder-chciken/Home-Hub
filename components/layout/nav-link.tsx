@@ -29,13 +29,11 @@ export function NavLink({
       aria-current={isActive ? "page" : undefined}
       onClick={onNavigate}
       className={cn(
-        "rounded-control px-3 py-2 text-[0.6875rem] font-medium tracking-[0.14em] uppercase",
+        "rounded-full px-[15px] py-[9px] text-sm font-semibold",
         "transition-colors",
-        // The active item carries an underline as well as a colour shift, so
-        // "you are here" survives greyscale and colour-blindness.
-        isActive
-          ? "text-ink-strong decoration-accent underline decoration-2 underline-offset-[0.6rem]"
-          : "text-ink-muted hover:text-ink-strong",
+        // A filled pill marks "you are here" — a shape change as well as a
+        // colour one, so it survives greyscale and colour-blindness.
+        isActive ? "bg-accent text-accent-ink" : "text-ink-muted hover:text-ink hover:bg-[#f4ecdb]",
         className,
       )}
     >

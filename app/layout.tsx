@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Poppins } from "next/font/google";
 
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -8,21 +8,14 @@ import { siteConfig } from "@/lib/config/site";
 
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
 /**
- * The display face. Weights are pinned rather than variable because Cormorant
- * at 300 is too fragile for a card heading and at 700 stops looking like
- * Cormorant; 400 and 500 are the two that carry the whole scale.
+ * Poppins is not a variable font, so the weights are listed: 400 body,
+ * 500/600 UI, 700/800 headlines — the same set the Broken Arrow page uses.
  */
-const cormorant = Cormorant_Garamond({
+const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-cormorant",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-poppins",
   display: "swap",
 });
 
@@ -55,13 +48,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#3f4b35",
+  themeColor: "#1b3d2e",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${cormorant.variable}`}>
+    <html lang="en" className={poppins.variable}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
