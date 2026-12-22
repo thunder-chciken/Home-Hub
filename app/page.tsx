@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { CitySearch } from "@/components/home/city-search";
 import { HeroVideo } from "@/components/home/hero-video";
-import { MetroMap } from "@/components/home/metro-map";
+import { MetroMapLive } from "@/components/home/metro-map-live";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import {
@@ -151,7 +151,7 @@ export default function HomePage() {
                       {metro.cities ? (
                         <>
                           <div className="mb-10">
-                            <MetroMap cities={metro.cities} />
+                            <MetroMapLive towns={metro.cities} />
                           </div>
                           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                             {metro.cities.map((city) => (
