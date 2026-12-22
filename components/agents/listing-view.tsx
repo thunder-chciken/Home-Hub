@@ -15,7 +15,7 @@ import { Avatar, Notice, PhotoImage } from "@/components/agents/shared";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { embedUrl, listedBy, money, openHouseBadge, visibility } from "@/lib/agent-proto/rules";
-import { getListing, listAgentListings } from "@/lib/agent-proto/store";
+import { currentUserId, getListing, listAgentListings } from "@/lib/agent-proto/store";
 import type { Agent, Listing } from "@/lib/agent-proto/types";
 import { cities } from "@/lib/data/home-showcase";
 
@@ -44,6 +44,11 @@ export function ListingView({ id }: { id: string }) {
         if (!live) return;
         const more = all.filter((l) => l.ListingKey !== id && visibility(l).shown).slice(0, 3);
         setState({ kind: "ok", listing: found.listing, agent: found.agent, more });
+        // Count the view for the agent's stats, but not the agent looking at
+        // their own listing, and not a preview of one that isn't public.
+        if (visibility(found.listing).shown && (await currentUserId()) !== found.listing.agentId) {
+          track(found.listing.ListingKey, "view");
+        }
       } catch {
         if (live) setState({ kind: "missing" });
       }
@@ -240,15 +245,24 @@ export function ListingView({ id }: { id: string }) {
                   <p className="text-ink mt-4 text-sm leading-relaxed">{agent.bio}</p>
                 ) : null}
                 <div className="mt-5 grid gap-2">
-                  <a href={`tel:${digits}`} className={buttonVariants({ block: true })}>
+                  <a
+                    href={`tel:${digits}`}
+                    onClick={() => track(l.ListingKey, "call")}
+                    className={buttonVariants({ block: true })}
+                  >
                     <Phone aria-hidden="true" /> Call {agent.phone}
                   </a>
                   <div className="grid grid-cols-2 gap-2">
-                    <a href={`sms:${digits}`} className={buttonVariants({ variant: "secondary" })}>
+                    <a
+                      href={`sms:${digits}`}
+                      onClick={() => track(l.ListingKey, "text")}
+                      className={buttonVariants({ variant: "secondary" })}
+                    >
                       <MessageSquare aria-hidden="true" /> Text
                     </a>
                     <a
                       href={`mailto:${agent.email}?subject=${subject}`}
+                      onClick={() => track(l.ListingKey, "email")}
                       className={buttonVariants({ variant: "secondary" })}
                     >
                       <Mail aria-hidden="true" /> Email
@@ -350,6 +364,13 @@ export function ListingView({ id }: { id: string }) {
       ) : null}
     </article>
   );
+}
+
+/** Stats beacon for the agent dashboard (POST /api/listing-track). No cookies. */
+function track(id: string, e: "view" | "call" | "text" | "email") {
+  const body = JSON.stringify({ l: id, e });
+  if (navigator.sendBeacon?.("/api/listing-track", body)) return;
+  void fetch("/api/listing-track", { method: "POST", body, keepalive: true }).catch(() => {});
 }
 
 function fmtTime(t: string) {

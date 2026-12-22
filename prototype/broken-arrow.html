@@ -3553,7 +3553,44 @@
             listingKey: l.id
         }));
         properties.unshift(...added);
+        watchAgentImpressions();
         filterProperties();
+    }
+
+    /* Stats for the agent dashboard: count each agent listing's card once per
+       page load when at least half of it scrolls into view. Batched into one
+       beacon; no cookies, nothing about the visitor. */
+    function watchAgentImpressions() {
+        if (!("IntersectionObserver" in window)) return;
+        const seen = new Set(), queue = new Set();
+        let timer = 0;
+        const flush = () => {
+            clearTimeout(timer);
+            if (!queue.size) return;
+            const body = JSON.stringify({ l: [...queue], e: "impression" });
+            queue.clear();
+            if (!(navigator.sendBeacon && navigator.sendBeacon("/api/listing-track", body))) {
+                fetch("/api/listing-track", { method: "POST", body, keepalive: true }).catch(() => {});
+            }
+        };
+        const io = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                const p = properties[Number(entry.target.dataset.index)];
+                io.unobserve(entry.target);
+                if (!p || !p.listingKey || seen.has(p.listingKey)) continue;
+                seen.add(p.listingKey);
+                queue.add(p.listingKey);
+                clearTimeout(timer);
+                timer = setTimeout(flush, 1500);
+            }
+        }, { threshold: 0.5 });
+        const observeCards = () => document.querySelectorAll("#property-grid .property-card").forEach(card => {
+            const p = properties[Number(card.dataset.index)];
+            if (p && p.listingKey && !seen.has(p.listingKey)) io.observe(card);
+        });
+        new MutationObserver(observeCards).observe(document.getElementById("property-grid"), { childList: true });
+        addEventListener("pagehide", flush);
     }
     renderPlaceFilters();
     renderPlaces();

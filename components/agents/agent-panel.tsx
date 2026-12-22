@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { AgentSignup } from "@/components/agents/agent-signup";
 import { ListingForm } from "@/components/agents/listing-form";
+import { ListingStats } from "@/components/agents/listing-stats";
 import { Avatar, Notice, PhotoImage } from "@/components/agents/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -39,6 +40,7 @@ import { cn } from "@/lib/utils";
 type View =
   | { kind: "listings" }
   | { kind: "edit"; listing: Listing | null }
+  | { kind: "stats" }
   | { kind: "profile" }
   | { kind: "team" };
 
@@ -128,6 +130,7 @@ export function AgentPanel({ isAdmin }: { isAdmin: boolean }) {
 
   const tabs: { kind: View["kind"]; label: string }[] = [
     { kind: "listings", label: `My listings (${listings.length})` },
+    { kind: "stats", label: "Stats" },
     { kind: "profile", label: "My profile" },
     ...(isAdmin ? [{ kind: "team" as const, label: "Home Hub team" }] : []),
   ];
@@ -208,6 +211,8 @@ export function AgentPanel({ isAdmin }: { isAdmin: boolean }) {
           say={say}
         />
       ) : null}
+
+      {view.kind === "stats" ? <ListingStats listings={listings} /> : null}
 
       {view.kind === "profile" ? (
         <AgentSignup

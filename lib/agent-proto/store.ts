@@ -442,3 +442,47 @@ export async function toWebp(
   );
   return { blob, width, height };
 }
+
+/* ------------------------------------------------------------------ */
+/* stats                                                               */
+
+export type DailyStat = {
+  listingId: string;
+  day: string; // YYYY-MM-DD, America/Chicago
+  impressions: number;
+  views: number;
+  calls: number;
+  texts: number;
+  emails: number;
+};
+
+/** Daily counters for the given listings from `fromDay` on (RLS: own listings only). */
+export async function listingStats(listingIds: string[], fromDay: string): Promise<DailyStat[]> {
+  if (listingIds.length === 0) return [];
+  const { data, error } = await db()
+    .from("agent_listing_daily")
+    .select("listing_id, day, impressions, views, calls, texts, emails")
+    .in("listing_id", listingIds)
+    .gte("day", fromDay)
+    .order("day");
+  if (error) fail("Could not load your stats", error);
+  return (
+    data as {
+      listing_id: string;
+      day: string;
+      impressions: number;
+      views: number;
+      calls: number;
+      texts: number;
+      emails: number;
+    }[]
+  ).map((r) => ({
+    listingId: r.listing_id,
+    day: r.day,
+    impressions: r.impressions,
+    views: r.views,
+    calls: r.calls,
+    texts: r.texts,
+    emails: r.emails,
+  }));
+}
