@@ -61,13 +61,13 @@ export default async function ServicesPage(props: PageProps<"/services">) {
             icon={SearchX}
             title="Nothing matched that search"
             action={
-              <Link href="/request-service" className={cn(buttonVariants())}>
-                Describe the job instead
+              <Link href="/providers" className={cn(buttonVariants())}>
+                Browse all local pros
               </Link>
             }
           >
-            We cover ten categories today. If your job does not fit neatly into one of them, submit
-            a request anyway and describe it in your own words — a person reads every request.
+            We cover ten categories today. If your job does not fit neatly into one of them, browse
+            the local pros and call the one that looks right.
           </EmptyState>
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

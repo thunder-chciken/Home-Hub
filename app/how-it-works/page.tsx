@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -12,30 +11,22 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "How It Works",
   description:
-    "How we connect homeowners across Texas and Oklahoma with up to three local providers, and what happens to your information at each step.",
+    "How homeowners across Texas and Oklahoma find local pros on their own and contact them directly, and how businesses get listed.",
   alternates: { canonical: "/how-it-works" },
 };
 
 const homeownerSteps = [
   {
-    title: "Describe the job",
-    body: "Pick a category, tell us what needs doing, and say which metro you are in. Photos help. The address and ZIP let us check the job is in an area we cover and match providers who genuinely serve it.",
+    title: "Pick your town",
+    body: "Each town has its own page: homes for sale, local pros, places to eat and shop, and a business directory.",
   },
   {
-    title: "Confirm it is you",
-    body: "We send a link to your email address. Nothing is shared with anyone until you click it. This is what stops the queue filling with requests nobody made.",
+    title: "Browse the local pros",
+    body: "Filter by trade, open a pro's profile, and check their Google reviews and website. Nobody asks for your name or email to look.",
   },
   {
-    title: "A person reviews it",
-    body: "Every request is read by our team before it goes anywhere. If something is unclear, or nobody covers your category where you live yet, we will come back to you rather than pass it on.",
-  },
-  {
-    title: "Up to three providers, and no more",
-    body: "We share your request with a maximum of three approved providers who work in that category and serve your metro. Three is a hard limit, not a target. You consent to that sharing explicitly, and we record which providers received it and when.",
-  },
-  {
-    title: "They contact you; you decide",
-    body: "Providers reach out using the contact method you chose. Compare them, ask your own questions, and hire whoever you want — or nobody. You can close or cancel the request at any time.",
+    title: "Call or text them yourself",
+    body: "Their real phone number is right there. You contact who you want, when you want. We never pass your details to anyone, and nobody calls you unless you call them first.",
   },
 ] as const;
 
@@ -53,8 +44,8 @@ const providerSteps = [
     body: "Once approved, your profile appears in the directory and in your categories. Approval is a human decision. It cannot be bought, and paying does not publish an unapproved business.",
   },
   {
-    title: "Leads arrive",
-    body: "You see only the requests assigned to you — never the general queue, and never another business's leads. You can accept, decline, and update where each one has got to.",
+    title: "Homeowners call you",
+    body: "Homeowners find you and contact you directly, on your own number. We never sell leads or charge per call. A monthly report shows how many people saw you and tapped to call, text or visit your site.",
   },
 ] as const;
 
@@ -67,10 +58,7 @@ export default function HowItWorksPage() {
         description="We are a connection service. We introduce homeowners to local home-service businesses — we do not do the work, and we do not stand behind it."
       />
 
-      <Section
-        title="If you own a home"
-        description="Submitting a request is free, and your request is never published."
-      >
+      <Section title="If you own a home" description="Free, no sign-up, and nothing to fill in.">
         <ol className="space-y-4">
           {homeownerSteps.map((step, index) => (
             <li key={step.title}>
@@ -91,12 +79,6 @@ export default function HowItWorksPage() {
             </li>
           ))}
         </ol>
-        <div className="mt-8">
-          <Link href="/request-service" className={cn(buttonVariants({ size: "lg" }))}>
-            Request a service
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </div>
       </Section>
 
       <Section

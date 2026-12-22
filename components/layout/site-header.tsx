@@ -4,10 +4,8 @@ import { AuthNav } from "@/components/layout/auth-nav";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLink } from "@/components/layout/nav-link";
-import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { primaryNav } from "@/lib/config/site";
-import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   return (
@@ -28,12 +26,6 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <AuthNav />
-          <Link
-            href="/request-service"
-            className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}
-          >
-            Request a service
-          </Link>
           <MobileNav />
         </div>
       </Container>

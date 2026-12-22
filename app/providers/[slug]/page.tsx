@@ -85,12 +85,6 @@ export default async function ProviderProfilePage(props: PageProps<"/providers/[
         description={provider.tagline}
         actions={
           <>
-            <Link
-              href={`/request-service?provider=${provider.slug}`}
-              className={cn(buttonVariants({ size: "lg" }))}
-            >
-              Request a quote
-            </Link>
             {provider.publicPhone ? (
               <a
                 href={`tel:${provider.publicPhone.replace(/[^\d+]/g, "")}`}

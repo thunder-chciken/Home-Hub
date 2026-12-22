@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, ClipboardList, Phone, Store, UsersRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Store } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -25,24 +25,6 @@ import { cn } from "@/lib/utils";
  * Every figure on it is placeholder content (see lib/data/home-showcase.ts),
  * except Story Remodeling, which is a real advertiser.
  */
-
-const steps = [
-  {
-    icon: ClipboardList,
-    title: "Tell us the job",
-    body: "A couple of minutes: what needs doing, a photo if it helps, and when you'd like it done.",
-  },
-  {
-    icon: UsersRound,
-    title: "Hear from up to three locals",
-    body: "We pass it to at most three businesses that actually work in your city. Never six, never a bidding war.",
-  },
-  {
-    icon: Phone,
-    title: "Pick who you like",
-    body: "Compare, ask your own questions and hire the one you want — or nobody. Free for homeowners.",
-  },
-] as const;
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -377,43 +359,6 @@ export default function HomePage() {
               <ArrowRight aria-hidden="true" />
             </a>
           </div>
-        </Container>
-      </section>
-
-      {/* ================================================================ */}
-      {/* How it works                                                     */}
-      {/* ================================================================ */}
-      <section
-        aria-labelledby="how-heading"
-        className="border-line border-y bg-[#faf5ea] py-16 lg:py-20"
-      >
-        <Container width="wide">
-          <SectionHeading
-            id="how-heading"
-            eyebrow="Need something fixed?"
-            title="One request, up to three local pros"
-            aside={
-              <Link href="/request-service" className={cn(buttonVariants({ size: "lg" }))}>
-                Request a service
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            }
-          />
-
-          <ol className="grid gap-6 md:grid-cols-3">
-            {steps.map((step, index) => (
-              <li key={step.title} className="hh-card p-7">
-                <div className="flex items-center gap-3">
-                  <span className="bg-accent-soft text-accent-text grid size-11 place-items-center rounded-full">
-                    <step.icon aria-hidden="true" className="size-5" strokeWidth={2} />
-                  </span>
-                  <span className="text-accent text-sm font-extrabold">0{index + 1}</span>
-                </div>
-                <h3 className="mt-5 text-xl">{step.title}</h3>
-                <p className="text-ink-muted mt-2 text-[15px] leading-relaxed">{step.body}</p>
-              </li>
-            ))}
-          </ol>
         </Container>
       </section>
 

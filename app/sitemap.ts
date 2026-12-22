@@ -29,7 +29,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/providers", priority: 0.8, changeFrequency: "weekly" },
     { path: "/garage-sales", priority: 0.8, changeFrequency: "daily" },
     { path: "/map", priority: 0.7, changeFrequency: "daily" },
-    { path: "/request-service", priority: 0.8, changeFrequency: "monthly" },
     { path: "/providers/apply", priority: 0.6, changeFrequency: "monthly" },
     { path: "/garage-sales/post", priority: 0.6, changeFrequency: "monthly" },
     { path: "/advertise", priority: 0.6, changeFrequency: "monthly" },

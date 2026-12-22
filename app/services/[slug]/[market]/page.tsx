@@ -1,4 +1,4 @@
-import { ArrowRight, MapPin, Store } from "lucide-react";
+import { MapPin, Store } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -100,13 +100,6 @@ export default async function CategoryMarketPage(props: PageProps<"/services/[sl
         actions={
           <>
             <Link
-              href={`/request-service?category=${category.slug}`}
-              className={cn(buttonVariants({ size: "lg" }))}
-            >
-              Request {category.name.toLowerCase()}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-            <Link
               href={`/services/${category.slug}`}
               className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}
             >
@@ -142,9 +135,6 @@ export default async function CategoryMarketPage(props: PageProps<"/services/[sl
             title={`No ${category.name.toLowerCase()} providers in ${market.name} yet`}
             action={
               <div className="flex flex-wrap justify-center gap-3">
-                <Link href="/request-service" className={cn(buttonVariants())}>
-                  Describe your job anyway
-                </Link>
                 <Link
                   href="/providers/apply"
                   className={cn(buttonVariants({ variant: "secondary" }))}

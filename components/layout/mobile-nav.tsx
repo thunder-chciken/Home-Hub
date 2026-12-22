@@ -75,9 +75,6 @@ export function MobileNav() {
             >
               Sign in
             </Link>
-            <Link href="/request-service" className={cn(buttonVariants({ block: true }))}>
-              Request a service
-            </Link>
           </div>
         </nav>
       </div>

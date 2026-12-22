@@ -137,9 +137,6 @@ export default async function ProvidersPage(props: PageProps<"/providers">) {
                 }
                 action={
                   <div className="flex flex-wrap justify-center gap-3">
-                    <Link href="/request-service" className={cn(buttonVariants())}>
-                      Describe your job anyway
-                    </Link>
                     <Link
                       href="/providers"
                       className={cn(buttonVariants({ variant: "secondary" }))}
@@ -150,9 +147,7 @@ export default async function ProvidersPage(props: PageProps<"/providers">) {
                 }
               >
                 We would rather show you an empty list than pad it with businesses that do not serve
-                your area. Submitting a request is often faster than browsing — a person reads it,
-                and if we genuinely cannot match it we will say so rather than sending it to
-                somebody unsuitable.
+                your area. Try another category or town, or clear the filters.
               </EmptyState>
             ) : (
               <ul className="grid gap-5 sm:grid-cols-2">

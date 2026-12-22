@@ -49,7 +49,6 @@ export const footerNav: readonly { title: string; items: readonly NavItem[] }[] 
     title: "Homeowners",
     items: [
       { href: "/services", label: "Browse services" },
-      { href: "/request-service", label: "Request a service" },
       { href: "/garage-sales", label: "Garage sales" },
       { href: "/map", label: "Map" },
       { href: "/how-it-works", label: "How it works" },
@@ -83,3 +82,11 @@ export const footerNav: readonly { title: string; items: readonly NavItem[] }[] 
     ],
   },
 ] as const;
+
+/**
+ * The general "describe your job, we send it to up to three pros" request
+ * flow. Off (Matt, Dec 2026): homeowners browse and pick a pro themselves;
+ * any form belongs on a single pro's profile and goes to that pro only.
+ * The /request-service code stays in place, unlinked, behind this switch.
+ */
+export const HOMEOWNER_REQUESTS = false;

@@ -556,8 +556,20 @@
   font-weight: 700;
   color: #4a524d;
   cursor: default;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
-.hh-map-chip.is-live { border-color: #2d6a4d; color: #22543c; cursor: pointer; }
-.hh-map-chip.is-all { background: #f4ecdb; }
-.hh-map-chip.is-lit { color: #fff; border-color: #2d6a4d; }
+.hh-map-chip.is-live {
+  border-color: #2d6a4d;
+  color: #22543c;
+  cursor: pointer;
+}
+.hh-map-chip.is-all {
+  background: #f4ecdb;
+}
+.hh-map-chip.is-lit {
+  color: #fff;
+  border-color: #2d6a4d;
+}

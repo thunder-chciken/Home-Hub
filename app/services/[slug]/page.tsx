@@ -1,4 +1,4 @@
-import { ArrowRight, Store } from "lucide-react";
+import { Store } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -85,13 +85,6 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
         actions={
           <>
             <Link
-              href={`/request-service?category=${category.slug}`}
-              className={cn(buttonVariants({ size: "lg" }))}
-            >
-              Request {category.name.toLowerCase()}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-            <Link
               href={`/providers?category=${category.slug}`}
               className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}
             >
@@ -138,9 +131,6 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
             title="No providers listed in this category yet"
             action={
               <div className="flex flex-wrap justify-center gap-3">
-                <Link href="/request-service" className={cn(buttonVariants())}>
-                  Submit a request anyway
-                </Link>
                 <Link
                   href="/providers/apply"
                   className={cn(buttonVariants({ variant: "secondary" }))}
