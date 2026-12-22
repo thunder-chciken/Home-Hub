@@ -61,8 +61,7 @@ export const plans: readonly Plan[] = [
     isActive: true,
   },
   {
-    // Dec 2026 (Matt): a third, top tier. Price and contents are a proposal
-    // until Matt confirms them.
+    // Dec 2026: a third, top tier. $349/month confirmed by Matt on 2026-12-21.
     id: "plan-spotlight",
     name: "Spotlight",
     slug: "spotlight",
