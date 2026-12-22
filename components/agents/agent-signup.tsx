@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 
-import { BlobImage, Notice, Section, TextArea } from "@/components/agents/shared";
+import { Avatar, Notice, Section, TextArea } from "@/components/agents/shared";
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
-import { saveAgent, toWebp } from "@/lib/agent-proto/store";
+import { saveAgent, toWebp, type AgentInput } from "@/lib/agent-proto/store";
 import type { Agent } from "@/lib/agent-proto/types";
 
-const SAMPLE: Omit<Agent, "headshot" | "createdAt" | "verified" | "id"> = {
+const SAMPLE: AgentInput = {
   fullName: "Jordan Avery",
   email: "jordan@example.com",
   phone: "(918) 555-0142",
@@ -38,7 +38,9 @@ export function AgentSignup({
     brokerage: existing?.brokerage ?? "",
     bio: existing?.bio ?? "",
   });
-  const [headshot, setHeadshot] = useState<Blob | null>(existing?.headshot ?? null);
+  // A newly picked photo, not uploaded until the form is saved.
+  const [headshot, setHeadshot] = useState<Blob | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [saving, setSaving] = useState(false);
 
@@ -64,20 +66,17 @@ export function AgentSignup({
     if (Object.keys(next).length) return;
 
     setSaving(true);
-    const agent: Agent = {
-      id: "me",
-      ...form,
-      headshot,
-      // A changed license or brokerage has to be checked again.
-      verified:
-        Boolean(existing?.verified) &&
-        existing?.licenseNumber === form.licenseNumber &&
-        existing?.brokerage === form.brokerage,
-      createdAt: existing?.createdAt ?? new Date().toISOString(),
-    };
-    await saveAgent(agent);
-    setSaving(false);
-    onSaved(agent);
+    setProblem(null);
+    try {
+      // The database clears the license check if the license or brokerage changed.
+      const agent = await saveAgent(form, headshot ?? undefined);
+      setHeadshot(null);
+      onSaved(agent);
+    } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Could not save. Try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -143,13 +142,14 @@ export function AgentSignup({
           <div>
             <span className="text-ink-strong block text-sm font-medium">Headshot</span>
             <div className="mt-1.5 flex items-center gap-4">
-              <BlobImage
+              <Avatar
                 blob={headshot}
-                alt="Your headshot"
-                className="size-16 rounded-full object-cover"
+                url={existing?.headshotUrl}
+                name={form.fullName || "?"}
+                className="size-16 text-lg"
               />
               <label className="text-accent-text cursor-pointer text-sm font-bold underline">
-                {headshot ? "Change photo" : "Add a photo"}
+                {headshot || existing?.headshotUrl ? "Change photo" : "Add a photo"}
                 <input
                   type="file"
                   accept="image/*"
@@ -170,6 +170,12 @@ export function AgentSignup({
           maxLength={400}
         />
       </Section>
+
+      {problem ? (
+        <div role="alert">
+          <Notice tone="warning">{problem}</Notice>
+        </div>
+      ) : null}
 
       <Button type="submit" size="lg" disabled={saving}>
         {saving ? "Saving…" : existing ? "Save profile" : "Create my agent account"}

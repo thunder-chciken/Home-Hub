@@ -5,8 +5,8 @@ import { Container } from "@/components/ui/container";
 
 export const metadata: Metadata = {
   title: "Home for sale",
-  // Prototype listings live in one browser; nothing here is crawlable.
-  robots: { index: false, follow: false },
+  // Listings come and go within weeks; the town pages are what should rank.
+  robots: { index: false, follow: true },
 };
 
 export default async function ListingPage({ searchParams }: PageProps<"/agents/listing">) {

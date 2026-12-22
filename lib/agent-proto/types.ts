@@ -1,5 +1,6 @@
 /**
- * Realtor panel prototype: the shapes it stores.
+ * Realtor panel: the shapes the app works with. Stored in Supabase
+ * (migration 0016_agent_listings.sql); see store.ts for the mapping.
  *
  * Field names follow the RESO Data Dictionary (ListPrice, BedroomsTotal,
  * StandardStatus…) so that when listings move into Supabase, or arrive from an
@@ -24,14 +25,19 @@ export const PROPERTY_TYPES: readonly PropertyType[] = [
 
 export type ListingPhoto = {
   id: string;
-  /** WebP, longest side at most 2048px. */
-  blob: Blob;
+  /** Object name in the 'agent-media' bucket; null until uploaded. */
+  path: string | null;
+  /** Public URL once saved, or an object URL for a photo not uploaded yet. */
+  url: string;
+  /** WebP waiting to upload (longest side at most 2048px); null once saved. */
+  blob: Blob | null;
   width: number;
   height: number;
 };
 
 export type Agent = {
-  id: "me";
+  /** The agent's user id. */
+  id: string;
   fullName: string;
   email: string;
   phone: string;
@@ -40,15 +46,16 @@ export type Agent = {
   /** Must appear on every listing (OREC rule 605:10-9-4). */
   brokerage: string;
   bio: string;
-  headshot: Blob | null;
+  headshotUrl: string | null;
   /** Set by the Home Hub team after checking the OREC public lookup. */
   verified: boolean;
   createdAt: string;
 };
 
 export type Listing = {
-  /** RESO ListingKey. */
+  /** RESO ListingKey (the row id). */
   ListingKey: string;
+  agentId: string;
   /** RESO ListingId: the MLS number, once there is one. */
   ListingId: string;
   UnparsedAddress: string;

@@ -14,7 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { AgentSignup } from "@/components/agents/agent-signup";
 import { ListingForm } from "@/components/agents/listing-form";
-import { Avatar, BlobImage, Notice } from "@/components/agents/shared";
+import { Avatar, Notice, PhotoImage } from "@/components/agents/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { daysUntilStale, money, openHouseBadge, visibility } from "@/lib/agent-proto/rules";
@@ -22,11 +22,15 @@ import {
   deleteListing,
   getAgent,
   listListings,
+  listReviewQueue,
+  listUncheckedAgents,
   newKey,
-  resetAll,
-  saveAgent,
   saveListing,
+  setLicenseChecked,
+  setReview,
   toWebp,
+  updateListing,
+  type QueueItem,
 } from "@/lib/agent-proto/store";
 import type { Agent, Listing, ListingPhoto, StandardStatus } from "@/lib/agent-proto/types";
 import { cities } from "@/lib/data/home-showcase";
@@ -38,40 +42,78 @@ type View =
   | { kind: "profile" }
   | { kind: "team" };
 
+type Say = (msg: string, tone?: "success" | "warning") => void;
+
 const townName = (slug: string) => cities.find((c) => c.slug === slug)?.name ?? slug;
 const townLive = (slug: string) => cities.find((c) => c.slug === slug)?.status === "live";
 
+const message = (err: unknown) =>
+  err instanceof Error ? err.message : "Something went wrong. Try again.";
+
 /**
- * The realtor panel prototype. Everything lives in this browser (see
- * lib/agent-proto/store.ts). The "Home Hub team" tab stands in for the admin
- * dashboard so the whole loop (sign up, post, approve, live) can be tried in
- * one place.
+ * The realtor panel. Data lives in Supabase (see lib/agent-proto/store.ts);
+ * the page around it makes sure someone is signed in. Admins also get the
+ * "Home Hub team" tab: license checks and the listing review queue.
  */
-export function AgentPanel() {
+export function AgentPanel({ isAdmin }: { isAdmin: boolean }) {
   const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [agent, setAgent] = useState<Agent | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [view, setView] = useState<View>({ kind: "listings" });
-  const [flash, setFlash] = useState<string | null>(null);
+  const [flash, setFlash] = useState<{ msg: string; tone: "success" | "warning" } | null>(null);
 
   const reload = useCallback(async () => {
-    const [a, l] = await Promise.all([getAgent(), listListings()]);
-    setAgent(a);
-    setListings(l);
+    try {
+      const [a, l] = await Promise.all([getAgent(), listListings()]);
+      setAgent(a);
+      setListings(l);
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(message(err));
+    }
     setReady(true);
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- IndexedDB only exists in the browser
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from Supabase in the browser
     void reload();
   }, [reload]);
 
-  const say = (msg: string) => {
-    setFlash(msg);
-    window.setTimeout(() => setFlash(null), 4000);
+  const say: Say = (msg, tone = "success") => {
+    setFlash({ msg, tone });
+    window.setTimeout(() => setFlash(null), tone === "warning" ? 8000 : 4000);
   };
 
   if (!ready) return <p className="text-ink-muted py-16 text-center">Loading your panel…</p>;
+  if (loadError) return <Notice tone="warning">{loadError}</Notice>;
+
+  // An admin who isn't an agent goes straight to the review work.
+  if (!agent && isAdmin) {
+    return (
+      <div className="space-y-6">
+        {flash ? (
+          <div role="status">
+            <Notice tone={flash.tone}>{flash.msg}</Notice>
+          </div>
+        ) : null}
+        <TeamReview onChanged={reload} say={say} />
+        <details className="border-line rounded-card border border-dashed p-5">
+          <summary className="text-ink-strong cursor-pointer font-bold">
+            Post listings yourself? Set up an agent profile
+          </summary>
+          <div className="mt-5">
+            <AgentSignup
+              onSaved={(a) => {
+                setAgent(a);
+                say("Your agent profile is set up.");
+              }}
+            />
+          </div>
+        </details>
+      </div>
+    );
+  }
 
   if (!agent) {
     return (
@@ -84,18 +126,17 @@ export function AgentPanel() {
     );
   }
 
-  const waiting = listings.filter((l) => l.review === "waiting").length + (agent.verified ? 0 : 1);
   const tabs: { kind: View["kind"]; label: string }[] = [
     { kind: "listings", label: `My listings (${listings.length})` },
     { kind: "profile", label: "My profile" },
-    { kind: "team", label: `Home Hub team${waiting ? ` (${waiting})` : ""}` },
+    ...(isAdmin ? [{ kind: "team" as const, label: "Home Hub team" }] : []),
   ];
 
   return (
     <div className="space-y-6">
       {/* who's signed in */}
       <div className="border-line bg-surface rounded-card shadow-card flex flex-wrap items-center gap-4 border p-4">
-        <Avatar blob={agent.headshot} name={agent.fullName} className="size-14 text-lg" />
+        <Avatar url={agent.headshotUrl} name={agent.fullName} className="size-14 text-lg" />
         <div className="min-w-0 flex-1">
           <p className="text-ink-strong font-display text-lg font-bold">{agent.fullName}</p>
           <p className="text-ink-muted text-sm">
@@ -137,12 +178,13 @@ export function AgentPanel() {
 
       {flash ? (
         <div role="status">
-          <Notice tone="success">{flash}</Notice>
+          <Notice tone={flash.tone}>{flash.msg}</Notice>
         </div>
       ) : null}
 
       {view.kind === "edit" ? (
         <ListingForm
+          agentId={agent.id}
           existing={view.listing}
           onCancel={() => setView({ kind: "listings" })}
           onSaved={async (l) => {
@@ -181,9 +223,7 @@ export function AgentPanel() {
         />
       ) : null}
 
-      {view.kind === "team" ? (
-        <TeamReview agent={agent} listings={listings} onChanged={reload} say={say} />
-      ) : null}
+      {view.kind === "team" && isAdmin ? <TeamReview onChanged={reload} say={say} /> : null}
     </div>
   );
 }
@@ -201,7 +241,7 @@ function MyListings({
   listings: Listing[];
   onEdit: (l: Listing) => void;
   onChanged: () => Promise<void>;
-  say: (m: string) => void;
+  say: Say;
 }) {
   const [making, setMaking] = useState(false);
 
@@ -216,12 +256,15 @@ function MyListings({
             disabled={making}
             onClick={async () => {
               setMaking(true);
-              await addSampleListing(agent);
-              await onChanged();
-              setMaking(false);
-              say(
-                "Added a sample listing, already approved, so you can see it on the Broken Arrow page.",
-              );
+              try {
+                await addSampleListing(agent);
+                await onChanged();
+                say("Added a sample listing. It waits for Home Hub approval like any other.");
+              } catch (err) {
+                say(message(err), "warning");
+              } finally {
+                setMaking(false);
+              }
             }}
           >
             {making ? "Adding…" : "Add a sample listing"}
@@ -258,26 +301,26 @@ function ListingRow({
   agent: Agent;
   onEdit: () => void;
   onChanged: () => Promise<void>;
-  say: (m: string) => void;
+  say: Say;
 }) {
   const vis = visibility(l);
   const open = openHouseBadge(l);
   const left = daysUntilStale(l);
 
-  const update = async (patch: Partial<Listing>, msg: string) => {
-    const now = new Date().toISOString();
-    await saveListing({ ...l, ...patch, ModificationTimestamp: now });
-    await onChanged();
-    say(msg);
+  const act = async (work: () => Promise<void>, msg: string) => {
+    try {
+      await work();
+      await onChanged();
+      say(msg);
+    } catch (err) {
+      say(message(err), "warning");
+    }
   };
 
   const setStatus = (s: StandardStatus) =>
-    update(
-      {
-        StandardStatus: s,
-        StatusChangeTimestamp: new Date().toISOString(),
-        confirmedAt: new Date().toISOString(),
-      },
+    act(
+      () =>
+        updateListing(l.ListingKey, { standardStatus: s, confirmedAt: new Date().toISOString() }),
       s === "Closed"
         ? "Marked sold. It stays up as “Sold” for 30 days."
         : `Marked ${s.toLowerCase()}.`,
@@ -306,8 +349,8 @@ function ListingRow({
 
   return (
     <li className="border-line bg-surface rounded-card shadow-card grid gap-4 overflow-hidden border sm:grid-cols-[14rem_1fr]">
-      <BlobImage
-        blob={l.photos[0]?.blob}
+      <PhotoImage
+        photo={l.photos[0]}
         alt={l.UnparsedAddress}
         className="aspect-[4/3] h-full w-full object-cover sm:aspect-auto"
       />
@@ -341,8 +384,8 @@ function ListingRow({
               size="sm"
               variant={left <= 3 ? "highlight" : "secondary"}
               onClick={() =>
-                update(
-                  { confirmedAt: new Date().toISOString() },
+                act(
+                  () => updateListing(l.ListingKey, { confirmedAt: new Date().toISOString() }),
                   "Thanks. It stays up for another 14 days.",
                 )
               }
@@ -363,16 +406,14 @@ function ListingRow({
           <Button
             size="sm"
             variant="ghost"
-            onClick={async () => {
+            onClick={() => {
               if (
                 !window.confirm(
-                  `Take down ${l.UnparsedAddress}? This deletes it from the prototype.`,
+                  `Take down ${l.UnparsedAddress}? This deletes the listing and its photos.`,
                 )
               )
                 return;
-              await deleteListing(l.ListingKey);
-              await onChanged();
-              say("Listing taken down.");
+              void act(() => deleteListing(l), "Listing taken down.");
             }}
           >
             <Trash2 aria-hidden="true" /> Take down
@@ -389,19 +430,40 @@ function ListingRow({
 
 /* ------------------------------------------------------------------ */
 
-/** Stand-in for the admin dashboard (Council items I-01 and I-14). */
-function TeamReview({
-  agent,
-  listings,
-  onChanged,
-  say,
-}: {
-  agent: Agent;
-  listings: Listing[];
-  onChanged: () => Promise<void>;
-  say: (m: string) => void;
-}) {
-  const queue = listings.filter((l) => l.review !== "approved");
+/** Admins only (Council items I-01 and I-14): license checks and the review queue. */
+function TeamReview({ onChanged, say }: { onChanged: () => Promise<void>; say: Say }) {
+  const [queue, setQueue] = useState<QueueItem[] | null>(null);
+  const [unchecked, setUnchecked] = useState<Agent[]>([]);
+
+  const load = useCallback(async () => {
+    try {
+      const [q, u] = await Promise.all([listReviewQueue(), listUncheckedAgents()]);
+      setQueue(q);
+      setUnchecked(u);
+    } catch (err) {
+      say(message(err), "warning");
+      setQueue([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- say is stable enough for a reload
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from Supabase in the browser
+    void load();
+  }, [load]);
+
+  const act = async (work: () => Promise<void>, msg: string) => {
+    try {
+      await work();
+      await Promise.all([load(), onChanged()]);
+      say(msg);
+    } catch (err) {
+      say(message(err), "warning");
+    }
+  };
+
+  if (!queue) return <p className="text-ink-muted py-8 text-center">Loading…</p>;
+
   return (
     <div className="space-y-6">
       <Notice>
@@ -409,37 +471,50 @@ function TeamReview({
           aria-hidden="true"
           className="text-accent-text mr-1.5 inline size-4 align-[-3px]"
         />
-        Prototype only: this is what the Home Hub team sees. In the real site it lives in the admin
-        dashboard, not in the agent&rsquo;s panel.
+        Only Home Hub admins see this tab. Check each agent&rsquo;s license on the state lookup,
+        then approve their listings.
       </Notice>
 
       <section className="border-line bg-surface rounded-card border p-5">
-        <h2 className="text-ink-strong font-display text-lg font-bold">License check</h2>
-        <p className="text-ink-muted mt-1 text-sm">
-          {agent.fullName} · {agent.brokerage} · license {agent.licenseNumber}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <a
-            href="https://orec.us.thentiacloud.net/webs/orec/register/"
-            target="_blank"
-            rel="noreferrer"
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-          >
-            <ExternalLink aria-hidden="true" /> Open the OREC license lookup
-          </a>
-          <Button
-            size="sm"
-            variant={agent.verified ? "secondary" : "primary"}
-            onClick={async () => {
-              await saveAgent({ ...agent, verified: !agent.verified });
-              await onChanged();
-              say(agent.verified ? "License check undone." : "License marked as checked.");
-            }}
-          >
-            <BadgeCheck aria-hidden="true" />{" "}
-            {agent.verified ? "Undo license check" : "Mark license checked"}
-          </Button>
-        </div>
+        <h2 className="text-ink-strong font-display text-lg font-bold">
+          Licenses to check ({unchecked.length})
+        </h2>
+        <a
+          href="https://orec.us.thentiacloud.net/webs/orec/register/"
+          target="_blank"
+          rel="noreferrer"
+          className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "mt-3")}
+        >
+          <ExternalLink aria-hidden="true" /> Open the OREC license lookup
+        </a>
+        {unchecked.length ? (
+          <ul className="mt-4 space-y-3">
+            {unchecked.map((a) => (
+              <li
+                key={a.id}
+                className="border-line rounded-control flex flex-wrap items-center gap-3 border p-3"
+              >
+                <Avatar url={a.headshotUrl} name={a.fullName} className="size-10 text-sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-ink-strong font-bold">{a.fullName}</p>
+                  <p className="text-ink-muted text-sm">
+                    {a.brokerage} · license {a.licenseNumber} · {a.phone} · {a.email}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    act(() => setLicenseChecked(a.id, true), `${a.fullName}'s license checked.`)
+                  }
+                >
+                  <BadgeCheck aria-hidden="true" /> Mark license checked
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-ink-muted mt-3 text-sm">Every agent&rsquo;s license is checked.</p>
+        )}
       </section>
 
       <section className="border-line bg-surface rounded-card border p-5">
@@ -448,23 +523,19 @@ function TeamReview({
         </h2>
         {queue.length ? (
           <ul className="mt-4 space-y-3">
-            {queue.map((l) => (
+            {queue.map(({ listing: l, agent: a }) => (
               <li
                 key={l.ListingKey}
                 className="border-line rounded-control flex flex-wrap items-center gap-3 border p-3"
               >
-                <BlobImage
-                  blob={l.photos[0]?.blob}
-                  alt=""
-                  className="h-14 w-20 rounded object-cover"
-                />
+                <PhotoImage photo={l.photos[0]} alt="" className="h-14 w-20 rounded object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="text-ink-strong font-bold">
                     {money(l.ListPrice)} · {l.UnparsedAddress}
                   </p>
                   <p className="text-ink-muted text-sm">
-                    {townName(l.town)} · {l.photos.length} photos · seller OK{" "}
-                    {new Date(l.sellerConsentAt).toLocaleDateString()}
+                    {townName(l.town)} · {a?.fullName ?? "Unknown agent"} · {l.photos.length} photos
+                    · seller OK {new Date(l.sellerConsentAt).toLocaleDateString()}
                     {l.review === "removed" ? " · removed" : ""}
                   </p>
                 </div>
@@ -476,17 +547,14 @@ function TeamReview({
                 </a>
                 <Button
                   size="sm"
-                  disabled={!agent.verified}
-                  title={agent.verified ? undefined : "Check the agent's license first"}
-                  onClick={async () => {
-                    await saveListing({
-                      ...l,
-                      review: "approved",
-                      confirmedAt: new Date().toISOString(),
-                    });
-                    await onChanged();
-                    say("Approved. It's on the town page now.");
-                  }}
+                  disabled={!a?.verified}
+                  title={a?.verified ? undefined : "Check the agent's license first"}
+                  onClick={() =>
+                    act(
+                      () => setReview(l.ListingKey, "approved"),
+                      "Approved. It's on the town page now.",
+                    )
+                  }
                 >
                   Approve
                 </Button>
@@ -494,11 +562,12 @@ function TeamReview({
                   <Button
                     size="sm"
                     variant="secondary"
-                    onClick={async () => {
-                      await saveListing({ ...l, review: "removed" });
-                      await onChanged();
-                      say("Listing removed from the site.");
-                    }}
+                    onClick={() =>
+                      act(
+                        () => setReview(l.ListingKey, "removed"),
+                        "Listing removed from the site.",
+                      )
+                    }
                   >
                     Remove
                   </Button>
@@ -509,30 +578,6 @@ function TeamReview({
         ) : (
           <p className="text-ink-muted mt-2 text-sm">Nothing waiting.</p>
         )}
-        {!agent.verified && queue.length ? (
-          <p className="text-warning mt-3 text-sm">
-            Check the agent&rsquo;s license before approving their listings.
-          </p>
-        ) : null}
-      </section>
-
-      <section className="border-line rounded-card border border-dashed p-5">
-        <h2 className="text-ink-strong font-display text-base font-bold">Start over</h2>
-        <p className="text-ink-muted mt-1 text-sm">
-          Clears the sample agent and every listing in this browser.
-        </p>
-        <Button
-          size="sm"
-          variant="danger"
-          className="mt-3"
-          onClick={async () => {
-            if (!window.confirm("Clear the whole prototype in this browser?")) return;
-            await resetAll();
-            window.location.reload();
-          }}
-        >
-          Clear the prototype
-        </Button>
       </section>
     </div>
   );
@@ -548,7 +593,7 @@ async function addSampleListing(agent: Agent) {
       const res = await fetch(`/broken-arrow/house-${n}.jpg?v=3`);
       if (!res.ok) continue;
       const { blob, width, height } = await toWebp(await res.blob());
-      photos.push({ id: newKey(), blob, width, height });
+      photos.push({ id: newKey(), path: null, url: "", blob, width, height });
     } catch {
       /* skip a missing photo */
     }
@@ -558,6 +603,7 @@ async function addSampleListing(agent: Agent) {
   nextSat.setDate(nextSat.getDate() + ((6 - nextSat.getDay() + 7) % 7 || 7));
   await saveListing({
     ListingKey: newKey(),
+    agentId: agent.id,
     ListingId: "",
     UnparsedAddress: "2209 W Washington St",
     town: "broken-arrow",
@@ -580,12 +626,11 @@ async function addSampleListing(agent: Agent) {
     openHouseEnd: "15:00",
     photos,
     sellerConsentAt: now,
-    review: "approved",
+    review: "waiting",
     ModificationTimestamp: now,
     confirmedAt: now,
     createdAt: now,
   });
-  if (!agent.verified) await saveAgent({ ...agent, verified: true });
 }
 
 /** yyyy-mm-dd in local time (toISOString would shift late-evening dates to tomorrow). */

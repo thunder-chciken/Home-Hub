@@ -31,6 +31,7 @@ const navByRole: Record<UserRole, readonly DashboardNavItem[]> = {
     { href: "/dashboard/admin/garage-sales", label: "Garage sales" },
     { href: "/dashboard/admin/reports", label: "Reports" },
     { href: "/dashboard/admin/advertisers", label: "Advertisers" },
+    { href: "/agents/panel", label: "Agents" },
   ],
 };
 

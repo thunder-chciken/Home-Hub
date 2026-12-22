@@ -10,6 +10,7 @@ const iso = (msAgo: number) => new Date(NOW - msAgo).toISOString();
 function listing(patch: Partial<Listing> = {}): Listing {
   return {
     ListingKey: "k",
+    agentId: "a",
     ListingId: "",
     UnparsedAddress: "1 Main St",
     town: "broken-arrow",

@@ -3523,56 +3523,37 @@
 
     if (location.hash.startsWith("#pro-")) openPro(location.hash.slice(5));
 
-    /* AGENT LISTINGS (realtor panel prototype)
-       Listings posted in /agents/panel live in this browser's IndexedDB
-       ("hh-agent-proto"; see lib/agent-proto/store.ts). Approved, current
-       Broken Arrow listings join the top of the homes grid here.
-       Keep the rules in step with lib/agent-proto/rules.ts visibility(). */
+    /* AGENT LISTINGS (realtor panel)
+       Agents post in /agents/panel; once Home Hub approves a listing it
+       comes back from /api/agent-listings (approved, current listings only)
+       and joins the top of the homes grid. */
     loadAgentListings();
 
-    function loadAgentListings() {
-        if (!("indexedDB" in window)) return;
-        const req = indexedDB.open("hh-agent-proto");
-        req.onupgradeneeded = () => req.transaction.abort(); // no panel data yet
-        req.onerror = () => {};
-        req.onsuccess = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains("listings")) return db.close();
-            const tx = db.transaction(["listings", "agent"], "readonly");
-            const all = tx.objectStore("listings").getAll();
-            const me = tx.objectStore("agent").get("me");
-            tx.oncomplete = () => {
-                db.close();
-                const agent = me.result;
-                const now = Date.now(), DAY = 864e5;
-                const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-                const shown = (all.result || []).filter(l =>
-                    l.town === "broken-arrow" && l.review === "approved" &&
-                    (l.StandardStatus === "Closed"
-                        ? now - Date.parse(l.StatusChangeTimestamp) <= 30 * DAY
-                        : now - Date.parse(l.confirmedAt) <= 14 * DAY));
-                if (!shown.length) return;
-                shown.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-                const added = shown.map((l, i) => {
-                    const days = Math.max(1, Math.round((now - Date.parse(l.createdAt)) / DAY));
-                    const open = l.openHouseDate && Date.parse(l.openHouseDate + "T" + (l.openHouseEnd || "23:59")) > now &&
-                        Date.parse(l.openHouseDate) - now < 7 * DAY;
-                    return {
-                        price: l.ListPrice, beds: l.BedroomsTotal, baths: l.BathroomsTotalInteger, sqft: l.LivingArea,
-                        address: esc(l.UnparsedAddress), area: "Broken Arrow",
-                        days,
-                        status: l.StandardStatus === "Closed" ? "Sold" : l.StandardStatus === "Pending" ? "Pending" : open ? "Open house" : "New",
-                        style: i % 5,
-                        coords: [BA_CENTER[0] + ((i * 37) % 11 - 5) * 0.004, BA_CENTER[1] + ((i * 53) % 13 - 6) * 0.005],
-                        photoUrl: l.photos && l.photos[0] ? URL.createObjectURL(l.photos[0].blob) : "",
-                        listedBy: agent ? esc("Listed by " + agent.fullName + ", " + agent.brokerage) : "",
-                        listingKey: l.ListingKey
-                    };
-                });
-                properties.unshift(...added);
-                filterProperties();
-            };
-        };
+    async function loadAgentListings() {
+        let rows;
+        try {
+            const res = await fetch("/api/agent-listings?town=broken-arrow");
+            if (!res.ok) return;
+            rows = await res.json();
+        } catch (e) {
+            return;
+        }
+        if (!Array.isArray(rows) || !rows.length) return;
+        const now = Date.now(), DAY = 864e5;
+        const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const added = rows.map((l, i) => ({
+            price: l.price, beds: l.beds, baths: l.baths, sqft: l.sqft,
+            address: esc(l.address), area: "Broken Arrow",
+            days: Math.max(1, Math.round((now - Date.parse(l.createdAt)) / DAY)),
+            status: l.status === "Closed" ? "Sold" : l.status === "Pending" ? "Pending" : l.openHouse ? "Open house" : "New",
+            style: i % 5,
+            coords: [BA_CENTER[0] + ((i * 37) % 11 - 5) * 0.004, BA_CENTER[1] + ((i * 53) % 13 - 6) * 0.005],
+            photoUrl: /^https:\/\//.test(l.photo) ? esc(l.photo) : "",
+            listedBy: esc(l.listedBy),
+            listingKey: l.id
+        }));
+        properties.unshift(...added);
+        filterProperties();
     }
     renderPlaceFilters();
     renderPlaces();

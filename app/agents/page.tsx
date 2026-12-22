@@ -67,9 +67,8 @@ export default function AgentsPage() {
           ))}
         </ul>
         <p className="text-ink-muted mt-8 max-w-3xl text-sm leading-relaxed">
-          Prototype: the panel saves to this browser only while we build the real accounts. Posting
-          on Home Hub doesn&rsquo;t replace your MLS: if you market a listing publicly, follow your
-          MLS&rsquo;s rules for entering it.
+          Posting on Home Hub doesn&rsquo;t replace your MLS: if you market a listing publicly,
+          follow your MLS&rsquo;s rules for entering it.
         </p>
       </Section>
     </>

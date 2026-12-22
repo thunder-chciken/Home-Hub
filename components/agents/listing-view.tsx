@@ -11,11 +11,11 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Avatar, BlobImage, Notice } from "@/components/agents/shared";
+import { Avatar, Notice, PhotoImage } from "@/components/agents/shared";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { embedUrl, listedBy, money, openHouseBadge, visibility } from "@/lib/agent-proto/rules";
-import { getAgent, getListing, listListings } from "@/lib/agent-proto/store";
+import { getListing, listAgentListings } from "@/lib/agent-proto/store";
 import type { Agent, Listing } from "@/lib/agent-proto/types";
 import { cities } from "@/lib/data/home-showcase";
 
@@ -36,11 +36,17 @@ export function ListingView({ id }: { id: string }) {
   useEffect(() => {
     let live = true;
     void (async () => {
-      const [listing, agent, all] = await Promise.all([getListing(id), getAgent(), listListings()]);
-      if (!live) return;
-      if (!listing) return setState({ kind: "missing" });
-      const more = all.filter((l) => l.ListingKey !== id && visibility(l).shown).slice(0, 3);
-      setState({ kind: "ok", listing, agent, more });
+      try {
+        const found = await getListing(id);
+        if (!live) return;
+        if (!found) return setState({ kind: "missing" });
+        const all = await listAgentListings(found.listing.agentId);
+        if (!live) return;
+        const more = all.filter((l) => l.ListingKey !== id && visibility(l).shown).slice(0, 3);
+        setState({ kind: "ok", listing: found.listing, agent: found.agent, more });
+      } catch {
+        if (live) setState({ kind: "missing" });
+      }
     })();
     return () => {
       live = false;
@@ -63,9 +69,7 @@ export function ListingView({ id }: { id: string }) {
         <p className="text-ink-strong font-display text-xl font-bold">
           This listing isn&rsquo;t here.
         </p>
-        <p className="text-ink-muted mt-2">
-          The prototype keeps listings in the browser they were posted from.
-        </p>
+        <p className="text-ink-muted mt-2">It may have sold or been taken down by the agent.</p>
       </div>
     );
 
@@ -98,8 +102,8 @@ export function ListingView({ id }: { id: string }) {
           className="relative overflow-hidden rounded-[18px]"
           onClick={() => setPhoto(0)}
         >
-          <BlobImage
-            blob={hero?.blob}
+          <PhotoImage
+            photo={hero}
             alt={`${l.UnparsedAddress}, photo 1`}
             className="aspect-[16/10] w-full object-cover"
           />
@@ -118,11 +122,7 @@ export function ListingView({ id }: { id: string }) {
               className="relative overflow-hidden rounded-[18px]"
               onClick={() => setPhoto(i + 1)}
             >
-              <BlobImage
-                blob={p.blob}
-                alt={`Photo ${i + 2}`}
-                className="h-full w-full object-cover"
-              />
+              <PhotoImage photo={p} alt={`Photo ${i + 2}`} className="h-full w-full object-cover" />
               {i === 1 && l.photos.length > 3 ? (
                 <span className="absolute inset-0 grid place-items-center bg-black/45 text-lg font-bold text-white">
                   +{l.photos.length - 3} photos
@@ -214,8 +214,7 @@ export function ListingView({ id }: { id: string }) {
           <p className="text-ink-muted border-line border-t pt-4 text-sm">
             {agent ? listedBy(agent.fullName, agent.brokerage) : "Listed by a local agent"} · Last
             updated {new Date(l.ModificationTimestamp).toLocaleDateString()}. Information from the
-            listing agent; confirm details and availability with them. Prototype: listings are
-            stored in this browser only.
+            listing agent; confirm details and availability with them.
           </p>
         </div>
 
@@ -225,7 +224,11 @@ export function ListingView({ id }: { id: string }) {
             {agent ? (
               <>
                 <div className="flex items-center gap-4">
-                  <Avatar blob={agent.headshot} name={agent.fullName} className="size-16 text-xl" />
+                  <Avatar
+                    url={agent.headshotUrl}
+                    name={agent.fullName}
+                    className="size-16 text-xl"
+                  />
                   <div>
                     <p className="text-ink-strong font-display text-lg font-bold">
                       {agent.fullName}
@@ -276,8 +279,8 @@ export function ListingView({ id }: { id: string }) {
                   href={`/agents/listing?id=${m.ListingKey}`}
                   className="border-line bg-surface rounded-card block overflow-hidden border"
                 >
-                  <BlobImage
-                    blob={m.photos[0]?.blob}
+                  <PhotoImage
+                    photo={m.photos[0]}
                     alt=""
                     className="aspect-[4/3] w-full object-cover"
                   />
@@ -301,8 +304,8 @@ export function ListingView({ id }: { id: string }) {
           className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-4"
           onClick={() => setPhoto(null)}
         >
-          <BlobImage
-            blob={l.photos[photo].blob}
+          <PhotoImage
+            photo={l.photos[photo]}
             alt={`Photo ${photo + 1} of ${l.photos.length}`}
             className="max-h-[85vh] max-w-full rounded object-contain"
           />

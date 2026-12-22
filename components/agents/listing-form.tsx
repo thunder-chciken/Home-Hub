@@ -81,10 +81,12 @@ const num = (v: string) => Number(v.replace(/[^\d.]/g, ""));
  * New listings wait for the Home Hub team before they show on a town page.
  */
 export function ListingForm({
+  agentId,
   existing,
   onSaved,
   onCancel,
 }: {
+  agentId: string;
   existing?: Listing | null;
   onSaved: (listing: Listing) => void;
   onCancel: () => void;
@@ -94,6 +96,7 @@ export function ListingForm({
   const [consent, setConsent] = useState(Boolean(existing?.sellerConsentAt));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   const set = (key: keyof Draft) => (e: { target: { value: string } }) => {
     setD((x) => ({ ...x, [key]: e.target.value }));
@@ -135,6 +138,7 @@ export function ListingForm({
     const statusChanged = existing?.StandardStatus !== d.StandardStatus;
     const listing: Listing = {
       ListingKey: existing?.ListingKey ?? newKey(),
+      agentId: existing?.agentId ?? agentId,
       ListingId: d.ListingId.trim(),
       UnparsedAddress: d.UnparsedAddress.trim(),
       town: d.town,
@@ -162,9 +166,15 @@ export function ListingForm({
       confirmedAt: now,
       createdAt: existing?.createdAt ?? now,
     };
-    await saveListing(listing);
-    setSaving(false);
-    onSaved(listing);
+    setProblem(null);
+    try {
+      await saveListing(listing);
+      onSaved(listing);
+    } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Could not save. Try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -395,9 +405,21 @@ export function ListingForm({
         {errors.consent ? <p className="text-danger mt-2 text-sm">{errors.consent}</p> : null}
       </Section>
 
+      {problem ? (
+        <div role="alert">
+          <Notice tone="warning">{problem}</Notice>
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap gap-3">
         <Button type="submit" size="lg" disabled={saving}>
-          {saving ? "Saving…" : existing ? "Save changes" : "Post listing"}
+          {saving
+            ? photos.some((p) => p.blob)
+              ? "Uploading photos…"
+              : "Saving…"
+            : existing
+              ? "Save changes"
+              : "Post listing"}
         </Button>
         <Button variant="secondary" size="lg" onClick={onCancel}>
           Cancel

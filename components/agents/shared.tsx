@@ -20,35 +20,68 @@ export function useBlobUrl(blob: Blob | null | undefined): string | null {
   return blob ? url : null;
 }
 
-/** A photo stored as a Blob. Plain <img>: blob: URLs can't go through next/image. */
+/**
+ * A listing photo or headshot: a saved one by URL, or a fresh one by Blob
+ * before it is uploaded. Plain <img>: blob: URLs can't go through next/image.
+ */
 export function BlobImage({
   blob,
+  src,
   alt,
   className,
 }: {
-  blob: Blob | null | undefined;
+  blob?: Blob | null;
+  src?: string | null;
   alt: string;
   className?: string;
 }) {
-  const url = useBlobUrl(blob);
+  const local = useBlobUrl(src ? null : blob);
+  const url = src || local;
   if (!url) return <div className={cn("bg-surface-sunken", className)} aria-hidden="true" />;
-  // eslint-disable-next-line @next/next/no-img-element -- blob: URL
+  // eslint-disable-next-line @next/next/no-img-element -- blob: and storage URLs
   return <img src={url} alt={alt} className={className} />;
+}
+
+/** A listing photo (saved or not yet uploaded). */
+export function PhotoImage({
+  photo,
+  alt,
+  className,
+}: {
+  photo: { url: string; blob: Blob | null } | undefined;
+  alt: string;
+  className?: string;
+}) {
+  return (
+    <BlobImage
+      blob={photo?.blob}
+      src={photo?.blob ? null : photo?.url}
+      alt={alt}
+      className={className}
+    />
+  );
 }
 
 /** A headshot, or the agent's initials when there isn't one. */
 export function Avatar({
   blob,
+  url,
   name,
   className,
 }: {
-  blob: Blob | null;
+  blob?: Blob | null;
+  url?: string | null;
   name: string;
   className?: string;
 }) {
-  if (blob)
+  if (blob || url)
     return (
-      <BlobImage blob={blob} alt={name} className={cn("rounded-full object-cover", className)} />
+      <BlobImage
+        blob={blob}
+        src={blob ? null : url}
+        alt={name}
+        className={cn("rounded-full object-cover", className)}
+      />
     );
   const initials = name
     .split(/\s+/)

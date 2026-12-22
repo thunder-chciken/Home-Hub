@@ -3,14 +3,14 @@
 import { ArrowLeft, ArrowRight, ImagePlus, Star, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { BlobImage } from "@/components/agents/shared";
+import { PhotoImage } from "@/components/agents/shared";
 import { newKey, toWebp } from "@/lib/agent-proto/store";
 import { MAX_PHOTOS, type ListingPhoto } from "@/lib/agent-proto/types";
 import { cn } from "@/lib/utils";
 
 /**
  * Photos (Council item I-05): drag in up to 40, put them in order, pick the
- * cover. Each one is shrunk to WebP in the browser before it is stored, so a
+ * cover. Each one is shrunk to WebP in the browser before it is uploaded, so a
  * phone's 6 MB JPEG becomes ~400 KB and the town pages stay fast.
  * The first photo is the cover.
  */
@@ -36,7 +36,7 @@ export function PhotoManager({
       setBusy(`Preparing photo ${i + 1} of ${list.length}…`);
       try {
         const { blob, width, height } = await toWebp(file);
-        added.push({ id: newKey(), blob, width, height });
+        added.push({ id: newKey(), path: null, url: "", blob, width, height });
       } catch {
         // An unreadable file (HEIC on some browsers) is skipped, not fatal.
       }
@@ -102,8 +102,8 @@ export function PhotoManager({
           {photos.map((photo, i) => (
             <li key={photo.id} className="border-line rounded-control overflow-hidden border">
               <div className="relative">
-                <BlobImage
-                  blob={photo.blob}
+                <PhotoImage
+                  photo={photo}
                   alt={`Photo ${i + 1}`}
                   className="aspect-[4/3] w-full object-cover"
                 />
