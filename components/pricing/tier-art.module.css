@@ -1,0 +1,325 @@
+/*
+ * Looping header art for the three plan cards. Transform and opacity only,
+ * so it stays on the compositor. Every element's resting (un-animated) state
+ * is a finished picture, so prefers-reduced-motion simply stops the loops.
+ */
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.art * {
+  transform-box: fill-box;
+}
+
+/* ---------- Basic: a pin drops onto the map, ripples spread ---------- */
+
+.pin {
+  transform-origin: 50% 100%;
+  animation: pin-drop 3.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@keyframes pin-drop {
+  0% {
+    transform: translateY(-70px) scale(0.9);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  22% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  28% {
+    transform: translateY(-8px) scale(0.98, 1.03);
+  }
+  34%,
+  86% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+}
+
+.pinShadow {
+  transform-origin: 50% 50%;
+  animation: pin-shadow 3.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@keyframes pin-shadow {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  22%,
+  86% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.ripple,
+.ripple2 {
+  transform-origin: 50% 50%;
+  opacity: 0;
+  animation: ripple 3.6s ease-out infinite;
+}
+.ripple2 {
+  animation-delay: 0.45s;
+}
+@keyframes ripple {
+  0%,
+  22% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.55;
+  }
+  62%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.tag {
+  animation: tag-in 3.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@keyframes tag-in {
+  0%,
+  30% {
+    transform: translateX(-8px);
+    opacity: 0;
+  }
+  40%,
+  86% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Featured: your card rises to the top, the phone rings ---------- */
+
+.yours {
+  animation: rise 4.8s cubic-bezier(0.3, 0, 0.1, 1) infinite;
+}
+@keyframes rise {
+  0%,
+  12% {
+    transform: translateY(80px);
+  }
+  32%,
+  88% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(80px);
+  }
+}
+
+.others {
+  animation: sink 4.8s cubic-bezier(0.3, 0, 0.1, 1) infinite;
+}
+@keyframes sink {
+  0%,
+  12% {
+    transform: translateY(-40px);
+  }
+  32%,
+  88% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-40px);
+  }
+}
+
+.glow {
+  animation: glow 4.8s ease-in-out infinite;
+}
+@keyframes glow {
+  0%,
+  28% {
+    opacity: 0;
+  }
+  40%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.phone {
+  transform-origin: 50% 50%;
+  animation: ring 4.8s ease-in-out infinite;
+}
+@keyframes ring {
+  0%,
+  38%,
+  62%,
+  100% {
+    transform: rotate(0deg);
+  }
+  41%,
+  47%,
+  53% {
+    transform: rotate(-12deg);
+  }
+  44%,
+  50%,
+  56% {
+    transform: rotate(12deg);
+  }
+}
+
+.wave,
+.wave2 {
+  transform-origin: 0% 50%;
+  opacity: 0;
+  animation: wave 4.8s ease-out infinite;
+}
+.wave2 {
+  animation-delay: 0.25s;
+}
+@keyframes wave {
+  0%,
+  38% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  44% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+/* ---------- Spotlight: the beam sweeps in and lands on the #1 badge ---------- */
+
+.beam {
+  transform-origin: 0% 0%;
+  animation: sweep 5.4s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+@keyframes sweep {
+  0% {
+    transform: rotate(-26deg);
+    opacity: 0.4;
+  }
+  34%,
+  84% {
+    transform: rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-26deg);
+    opacity: 0.4;
+  }
+}
+
+.badge {
+  transform-origin: 50% 50%;
+  animation: badge 5.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@keyframes badge {
+  0%,
+  30% {
+    transform: scale(0.86);
+    opacity: 0.55;
+  }
+  40% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  48%,
+  84% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.86);
+    opacity: 0.55;
+  }
+}
+
+.rays {
+  transform-origin: 50% 50%;
+  animation: spin 18s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sparkle {
+  transform-origin: 50% 50%;
+  opacity: 0;
+  animation: twinkle 5.4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,
+  36% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  46% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+  60%,
+  100% {
+    transform: scale(0) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+.bar {
+  transform-origin: 50% 100%;
+  animation: grow 5.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@keyframes grow {
+  0%,
+  20% {
+    transform: scaleY(0.25);
+  }
+  50%,
+  88% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0.25);
+  }
+}
+
+/* Reduced motion: hold each picture in its finished state. */
+@media (prefers-reduced-motion: reduce) {
+  .art * {
+    animation: none !important;
+  }
+  .ripple,
+  .ripple2,
+  .wave,
+  .wave2,
+  .sparkle {
+    opacity: 0;
+  }
+  .glow {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,57 @@
+/* Popular card: a soft green ring with a highlight that slowly circles it. */
+@property --hh-ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.ring {
+  background: conic-gradient(
+    from var(--hh-ring-angle),
+    #34c759 0deg,
+    #a8f0bc 70deg,
+    #34c759 140deg,
+    #1f7a3d 230deg,
+    #34c759 360deg
+  );
+  animation: ring-turn 6s linear infinite;
+}
+
+@keyframes ring-turn {
+  to {
+    --hh-ring-angle: 360deg;
+  }
+}
+
+/* Best card's button: a light sweep every few seconds. */
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  animation: shimmer 3.2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  85%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .shimmer::after {
+    animation: none;
+  }
+}

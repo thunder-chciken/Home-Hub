@@ -11,12 +11,12 @@ import type { Plan } from "@/lib/types";
 export const plans: readonly Plan[] = [
   {
     id: "plan-free",
-    name: "Free Listing",
+    name: "Basic",
     slug: "free",
     priceCents: 0,
     billingInterval: "month",
     priceQualifier: null,
-    summary: "Be findable in your town's business directory at no cost, for as long as you like.",
+    summary: "Get found in your town's business directory. Free for as long as you like.",
     features: [
       { label: "Business name, trade, phone and website", included: true },
       { label: "Listed in your town's directory under your trade", included: true },
@@ -49,7 +49,7 @@ export const plans: readonly Plan[] = [
     summary:
       "A clearly labelled featured card where homeowners look first. One flat price, published here, the same for everyone.",
     features: [
-      { label: "Everything in Free Listing", included: true },
+      { label: "Everything in Basic", included: true },
       { label: "Featured card with your ad, photo and tap-to-call", included: true },
       { label: "Your own profile page: services, towns served, photos", included: true },
       { label: "Links straight to your Google reviews and website", included: true },
@@ -57,6 +57,28 @@ export const plans: readonly Plan[] = [
       { label: "Homeowners call you directly; we never sell or share leads", included: true },
       { label: "Month to month. No contract, no setup fee, cancel any time", included: true },
       { label: "Clearly labelled as Sponsored", included: true },
+    ],
+    isActive: true,
+  },
+  {
+    // Dec 2026 (Matt): a third, top tier. Price and contents are a proposal
+    // until Matt confirms them.
+    id: "plan-spotlight",
+    name: "Spotlight",
+    slug: "spotlight",
+    priceCents: 34900,
+    billingInterval: "month",
+    priceQualifier: "one per trade, per town",
+    summary:
+      "The top spot for your trade in your town. Only one business per trade, per town, can hold it.",
+    features: [
+      { label: "Everything in Featured", included: true },
+      { label: "The #1 spot for your trade in your town", included: true },
+      { label: "Only one Spotlight per trade, per town", included: true },
+      { label: "Video ad on your card", included: true },
+      { label: "Shown on the metro home page", included: true },
+      { label: "Live stats dashboard, updated daily", included: true },
+      { label: "Month to month. No contract, cancel any time", included: true },
     ],
     isActive: true,
   },

@@ -63,7 +63,7 @@ describe("service categories", () => {
 
 describe("plans", () => {
   it("offers a free listing and one flat featured price", () => {
-    expect(getActivePlans().map((plan) => plan.slug)).toEqual(["free", "featured"]);
+    expect(getActivePlans().map((plan) => plan.slug)).toEqual(["free", "featured", "spotlight"]);
   });
 
   it("stores money as integer cents", () => {
