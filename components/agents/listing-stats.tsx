@@ -117,7 +117,14 @@ const longDay = (day: string) =>
     timeZone: "UTC",
   });
 
-export function ListingStats({ listings }: { listings: Listing[] }) {
+export function ListingStats({
+  listings,
+  preloaded,
+}: {
+  listings: Listing[];
+  /** Rows already loaded (the demo page); skips the database read. */
+  preloaded?: DailyStat[];
+}) {
   const [range, setRange] = useState<Range>(28);
   const [only, setOnly] = useState<string>("all");
   const [metric, setMetric] = useState<Metric>("views");
@@ -128,6 +135,7 @@ export function ListingStats({ listings }: { listings: Listing[] }) {
   const ids = useMemo(() => listings.map((l) => l.ListingKey), [listings]);
 
   useEffect(() => {
+    if (preloaded) return;
     let live = true;
     listingStats(ids, days[0] ?? todayChicago())
       .then((r) => {
@@ -141,11 +149,16 @@ export function ListingStats({ listings }: { listings: Listing[] }) {
     return () => {
       live = false;
     };
-  }, [ids, days]);
+  }, [ids, days, preloaded]);
+
+  const loaded = useMemo(
+    () => (preloaded ? preloaded.filter((r) => r.day >= (days[0] ?? "")) : rows),
+    [preloaded, rows, days],
+  );
 
   const picked = useMemo(
-    () => (rows ?? []).filter((r) => only === "all" || r.listingId === only),
-    [rows, only],
+    () => (loaded ?? []).filter((r) => only === "all" || r.listingId === only),
+    [loaded, only],
   );
 
   const byDay = useMemo(() => {
@@ -161,9 +174,9 @@ export function ListingStats({ listings }: { listings: Listing[] }) {
 
   const byListing = useMemo(() => {
     const map = new Map<string, Totals>();
-    for (const r of rows ?? []) map.set(r.listingId, add(map.get(r.listingId) ?? ZERO, r));
+    for (const r of loaded ?? []) map.set(r.listingId, add(map.get(r.listingId) ?? ZERO, r));
     return listings.map((l) => ({ listing: l, t: map.get(l.ListingKey) ?? ZERO }));
-  }, [rows, listings]);
+  }, [loaded, listings]);
 
   if (listings.length === 0) {
     return (
@@ -242,7 +255,7 @@ export function ListingStats({ listings }: { listings: Listing[] }) {
                 {m.label}
               </span>
               <span className="text-ink-strong font-display mt-1 block text-3xl font-bold tabular-nums">
-                {rows ? fmt(value(total, m.key), m.key) : "…"}
+                {loaded ? fmt(value(total, m.key), m.key) : "…"}
               </span>
               {m.key === "contacts" ? (
                 <span className="text-ink-muted mt-0.5 block text-xs">
@@ -287,10 +300,12 @@ export function ListingStats({ listings }: { listings: Listing[] }) {
                 {[...byDay].reverse().map((d) => (
                   <tr key={d.day} className="border-line border-t">
                     <td className="py-1.5 pr-4">{longDay(d.day)}</td>
-                    <td className="py-1.5 pr-4 text-right">{d.t.impressions}</td>
-                    <td className="py-1.5 pr-4 text-right">{d.t.views}</td>
+                    <td className="py-1.5 pr-4 text-right">
+                      {d.t.impressions.toLocaleString("en-US")}
+                    </td>
+                    <td className="py-1.5 pr-4 text-right">{d.t.views.toLocaleString("en-US")}</td>
                     <td className="py-1.5 pr-4 text-right">{fmt(rate(d.t), "rate")}</td>
-                    <td className="py-1.5 text-right">{contacts(d.t)}</td>
+                    <td className="py-1.5 text-right">{contacts(d.t).toLocaleString("en-US")}</td>
                   </tr>
                 ))}
               </tbody>
@@ -326,12 +341,12 @@ export function ListingStats({ listings }: { listings: Listing[] }) {
                     </span>
                   ) : null}
                 </td>
-                <td className="py-2 pr-4 text-right">{t.impressions}</td>
-                <td className="py-2 pr-4 text-right">{t.views}</td>
+                <td className="py-2 pr-4 text-right">{t.impressions.toLocaleString("en-US")}</td>
+                <td className="py-2 pr-4 text-right">{t.views.toLocaleString("en-US")}</td>
                 <td className="py-2 pr-4 text-right">{fmt(rate(t), "rate")}</td>
-                <td className="py-2 pr-4 text-right">{t.calls}</td>
-                <td className="py-2 pr-4 text-right">{t.texts}</td>
-                <td className="py-2 text-right">{t.emails}</td>
+                <td className="py-2 pr-4 text-right">{t.calls.toLocaleString("en-US")}</td>
+                <td className="py-2 pr-4 text-right">{t.texts.toLocaleString("en-US")}</td>
+                <td className="py-2 text-right">{t.emails.toLocaleString("en-US")}</td>
               </tr>
             ))}
           </tbody>
@@ -351,10 +366,11 @@ export function ListingStats({ listings }: { listings: Listing[] }) {
 
 function niceMax(max: number, metric: Metric): number {
   if (metric === "rate") return max <= 0 ? 0.1 : Math.min(1, Math.ceil(max * 10) / 10);
-  if (max <= 4) return 4;
-  const step = 10 ** Math.floor(Math.log10(max));
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * step >= max) return m * step;
-  return 10 * step;
+  // Four gridline steps, each a whole step (1–10 × 10ⁿ), so labels stay whole numbers.
+  const raw = Math.max(1, max / 4);
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 3, 4, 5, 6, 8, 10].map((m) => m * mag).find((v) => v >= raw) ?? 10 * mag;
+  return step * 4;
 }
 
 function LineChart({

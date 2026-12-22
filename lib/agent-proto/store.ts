@@ -31,7 +31,7 @@ const db = () => (client ??= createSupabaseBrowserClient());
 /* ------------------------------------------------------------------ */
 /* row shapes                                                          */
 
-type AgentRow = {
+export type AgentRow = {
   id: string;
   full_name: string;
   brokerage: string;
@@ -52,7 +52,7 @@ type PhotoRow = {
   position: number;
 };
 
-type ListingRow = {
+export type ListingRow = {
   id: string;
   agent_id: string;
   listing_id: string;
@@ -90,7 +90,7 @@ export function publicUrl(path: string): string {
   return db().storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-function toAgent(r: AgentRow): Agent {
+export function toAgent(r: AgentRow): Agent {
   return {
     id: r.id,
     fullName: r.full_name,
@@ -108,7 +108,7 @@ function toAgent(r: AgentRow): Agent {
 /** "13:00:00" -> "13:00", the shape <input type="time"> wants. */
 const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");
 
-function toListing(r: ListingRow): Listing {
+export function toListing(r: ListingRow): Listing {
   return {
     ListingKey: r.id,
     agentId: r.agent_id,
