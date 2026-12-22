@@ -83,6 +83,14 @@ const METRICS: {
   },
 ];
 
+/** Same four tiles for a home service business (advertiser_events). */
+const BIZ_METRICS: typeof METRICS = [
+  { ...METRICS[0]!, hint: "Times your card scrolled into view on a town page" },
+  { ...METRICS[1]!, label: "Profile Opens", hint: "Times someone opened your profile" },
+  { ...METRICS[2]!, label: "Open Rate", hint: "Profile opens ÷ times seen on a town page" },
+  { ...METRICS[3]!, hint: "Taps on Call, Text or Website" },
+];
+
 const SPRING = { type: "spring", bounce: 0, duration: 0.45 } as const;
 
 type Totals = {
@@ -171,8 +179,14 @@ export function ListingStats({
   listings,
   preloaded,
   surface = true,
+  business = false,
+  load,
 }: {
   listings: Listing[];
+  /** A home service business instead of listings: no listing picker or list. */
+  business?: boolean;
+  /** Loads the rows instead of agent_listing_daily. Must be a stable function. */
+  load?: (fromDay: string) => Promise<DailyStat[]>;
   /** Rows already loaded (the demo page); skips the database read. */
   preloaded?: DailyStat[];
   /** Draw the gray app background. Off when the parent already provides it. */
@@ -193,7 +207,8 @@ export function ListingStats({
   useEffect(() => {
     if (preloaded) return;
     let live = true;
-    listingStats(ids, dayList(180)[0] ?? todayChicago())
+    const from = dayList(180)[0] ?? todayChicago();
+    (load ? load(from) : listingStats(ids, from))
       .then((r) => {
         if (!live) return;
         setRows(r);
@@ -205,7 +220,7 @@ export function ListingStats({
     return () => {
       live = false;
     };
-  }, [ids, preloaded]);
+  }, [ids, preloaded, load]);
 
   const all = preloaded ?? rows;
   const first = days[0] ?? "";
@@ -252,7 +267,7 @@ export function ListingStats({
     </MotionConfig>
   );
 
-  if (listings.length === 0) {
+  if (!business && listings.length === 0) {
     return wrap(
       <p className="py-10 text-center text-[15px] text-[var(--ios-secondary)]">
         Your stats start once you post a listing and Home Hub approves it.
@@ -260,7 +275,8 @@ export function ListingStats({
     );
   }
 
-  const current = METRICS.find((m) => m.key === metric)!;
+  const metrics = business ? BIZ_METRICS : METRICS;
+  const current = metrics.find((m) => m.key === metric)!;
   const onlyListing = listings.find((l) => l.ListingKey === only);
 
   return wrap(
@@ -273,25 +289,27 @@ export function ListingStats({
           onChange={setRange}
           options={RANGES.map((r) => ({ value: r.days, label: r.label }))}
         />
-        <label className="relative">
-          <span className="sr-only">Listing</span>
-          <select
-            value={only}
-            onChange={(e) => setOnly(e.target.value)}
-            className="h-9 cursor-pointer appearance-none rounded-full bg-white pr-9 pl-4 text-[14px] font-medium text-[var(--ios-label)] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08)] outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]"
-          >
-            <option value="all">All Listings ({listings.length})</option>
-            {listings.map((l) => (
-              <option key={l.ListingKey} value={l.ListingKey}>
-                {l.UnparsedAddress}
-              </option>
-            ))}
-          </select>
-          <ChevronRight
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 rotate-90 text-[var(--ios-secondary)]"
-          />
-        </label>
+        {business ? null : (
+          <label className="relative">
+            <span className="sr-only">Listing</span>
+            <select
+              value={only}
+              onChange={(e) => setOnly(e.target.value)}
+              className="h-9 cursor-pointer appearance-none rounded-full bg-white pr-9 pl-4 text-[14px] font-medium text-[var(--ios-label)] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08)] outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]"
+            >
+              <option value="all">All Listings ({listings.length})</option>
+              {listings.map((l) => (
+                <option key={l.ListingKey} value={l.ListingKey}>
+                  {l.UnparsedAddress}
+                </option>
+              ))}
+            </select>
+            <ChevronRight
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 rotate-90 text-[var(--ios-secondary)]"
+            />
+          </label>
+        )}
       </div>
 
       {error ? (
@@ -300,7 +318,7 @@ export function ListingStats({
 
       {/* metric tiles double as the chart's metric picker */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {METRICS.map((m) => {
+        {metrics.map((m) => {
           const on = metric === m.key;
           const Icon = m.icon;
           const now = value(total, m.key);
@@ -340,9 +358,9 @@ export function ListingStats({
               </span>
               <span className="mt-2 block min-h-[18px] text-[12px] text-[var(--ios-secondary)]">
                 {m.key === "contacts" ? (
-                  `${plural(total.calls, "call")} · ${plural(total.texts, "text")} · ${plural(total.emails, "email")}`
+                  `${plural(total.calls, "call")} · ${plural(total.texts, "text")} · ${business ? plural(total.emails, "website tap") : plural(total.emails, "email")}`
                 ) : (
-                  <Delta now={now} before={before} metric={m.key} range={range} />
+                  <Delta now={now} before={before} range={range} hint={m.hint} />
                 )}
               </span>
             </motion.button>
@@ -375,86 +393,92 @@ export function ListingStats({
           metric={metric}
           tint={current.tint}
         />
-        <ShowAllData byDay={byDay} />
+        <ShowAllData byDay={byDay} business={business} />
       </section>
 
-      {/* by listing: an inset grouped list */}
-      <section>
-        <h3 className="mb-2 px-4 text-[13px] font-semibold tracking-wide text-[var(--ios-secondary)] uppercase">
-          By Listing · Last {range} Days
-        </h3>
-        <ul className="overflow-hidden rounded-[22px] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.04)]">
-          {byListing.map(({ listing: l, t }, i) => {
-            const on = only === l.ListingKey;
-            return (
-              <li key={l.ListingKey} className="relative">
-                {i > 0 ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 right-0 left-[88px] h-px bg-[var(--ios-sep)]"
-                  />
-                ) : null}
-                <div className="flex items-center">
-                  <motion.button
-                    type="button"
-                    onClick={() => {
-                      setOnly(on ? "all" : l.ListingKey);
-                      top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                    aria-pressed={on}
-                    whileTap={{ backgroundColor: "rgba(0,0,0,0.05)" }}
-                    className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-2 pl-4 text-left outline-none focus-visible:bg-black/5"
-                  >
-                    {l.photos[0] ? (
-                      <PhotoImage
-                        photo={l.photos[0]}
-                        alt=""
-                        className="size-14 shrink-0 rounded-xl object-cover"
-                      />
-                    ) : (
-                      <span className="size-14 shrink-0 rounded-xl bg-[var(--ios-bg)]" />
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[17px] font-semibold text-[var(--ios-label)]">
-                        {l.UnparsedAddress}
-                      </span>
-                      <span className="block truncate text-[14px] text-[var(--ios-secondary)] tabular-nums">
-                        {l.review !== "approved"
-                          ? "Not live yet — counting starts when it’s approved"
-                          : `${t.impressions.toLocaleString("en-US")} seen · ${t.views.toLocaleString("en-US")} views · ${fmt(rate(t), "rate")}`}
-                      </span>
-                    </span>
-                    <span className="text-right">
-                      <span className="block text-[17px] font-semibold text-[var(--ios-label)] tabular-nums">
-                        {contacts(t)}
-                      </span>
-                      <span className="block text-[12px] text-[var(--ios-secondary)]">
-                        contacts
-                      </span>
-                    </span>
-                    {on ? (
-                      <span className="ml-1 rounded-full bg-[#007aff] px-2 py-0.5 text-[11px] font-semibold text-white">
-                        Showing
-                      </span>
-                    ) : null}
-                  </motion.button>
-                  <a
-                    href={`/agents/listing?id=${l.ListingKey}`}
-                    aria-label={`Open ${l.UnparsedAddress}`}
-                    className="grid size-12 shrink-0 place-items-center text-[#007aff] outline-none focus-visible:bg-black/5"
-                  >
-                    <SquareArrowOutUpRight aria-hidden="true" className="size-[18px]" />
-                  </a>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-2 px-4 text-[13px] text-[var(--ios-secondary)]">
-          Tap a listing to chart it on its own. Counts update within a minute. Opening your own
-          listing while signed in doesn’t count, and Home Hub never records who a visitor is.
+      {business ? (
+        <p className="px-4 text-[13px] text-[var(--ios-secondary)]">
+          Counts update within a minute and start once Home Hub approves your business. Home Hub
+          never records who a visitor is.
         </p>
-      </section>
+      ) : (
+        <section>
+          <h3 className="mb-2 px-4 text-[13px] font-semibold tracking-wide text-[var(--ios-secondary)] uppercase">
+            By Listing · Last {range} Days
+          </h3>
+          <ul className="overflow-hidden rounded-[22px] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.04)]">
+            {byListing.map(({ listing: l, t }, i) => {
+              const on = only === l.ListingKey;
+              return (
+                <li key={l.ListingKey} className="relative">
+                  {i > 0 ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 right-0 left-[88px] h-px bg-[var(--ios-sep)]"
+                    />
+                  ) : null}
+                  <div className="flex items-center">
+                    <motion.button
+                      type="button"
+                      onClick={() => {
+                        setOnly(on ? "all" : l.ListingKey);
+                        top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                      aria-pressed={on}
+                      whileTap={{ backgroundColor: "rgba(0,0,0,0.05)" }}
+                      className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-2 pl-4 text-left outline-none focus-visible:bg-black/5"
+                    >
+                      {l.photos[0] ? (
+                        <PhotoImage
+                          photo={l.photos[0]}
+                          alt=""
+                          className="size-14 shrink-0 rounded-xl object-cover"
+                        />
+                      ) : (
+                        <span className="size-14 shrink-0 rounded-xl bg-[var(--ios-bg)]" />
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[17px] font-semibold text-[var(--ios-label)]">
+                          {l.UnparsedAddress}
+                        </span>
+                        <span className="block truncate text-[14px] text-[var(--ios-secondary)] tabular-nums">
+                          {l.review !== "approved"
+                            ? "Not live yet — counting starts when it’s approved"
+                            : `${t.impressions.toLocaleString("en-US")} seen · ${t.views.toLocaleString("en-US")} views · ${fmt(rate(t), "rate")}`}
+                        </span>
+                      </span>
+                      <span className="text-right">
+                        <span className="block text-[17px] font-semibold text-[var(--ios-label)] tabular-nums">
+                          {contacts(t)}
+                        </span>
+                        <span className="block text-[12px] text-[var(--ios-secondary)]">
+                          contacts
+                        </span>
+                      </span>
+                      {on ? (
+                        <span className="ml-1 rounded-full bg-[#007aff] px-2 py-0.5 text-[11px] font-semibold text-white">
+                          Showing
+                        </span>
+                      ) : null}
+                    </motion.button>
+                    <a
+                      href={`/agents/listing?id=${l.ListingKey}`}
+                      aria-label={`Open ${l.UnparsedAddress}`}
+                      className="grid size-12 shrink-0 place-items-center text-[#007aff] outline-none focus-visible:bg-black/5"
+                    >
+                      <SquareArrowOutUpRight aria-hidden="true" className="size-[18px]" />
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-2 px-4 text-[13px] text-[var(--ios-secondary)]">
+            Tap a listing to chart it on its own. Counts update within a minute. Opening your own
+            listing while signed in doesn’t count, and Home Hub never records who a visitor is.
+          </p>
+        </section>
+      )}
     </div>,
   );
 }
@@ -528,16 +552,16 @@ function RollingNumber({ value: v, metric }: { value: number | null; metric: Met
 function Delta({
   now,
   before,
-  metric,
   range,
+  hint,
 }: {
   now: number | null;
   before: number | null;
-  metric: Metric;
   range: number;
+  hint: string;
 }) {
   if (now === null || before === null || before === 0) {
-    return <span>{METRICS.find((m) => m.key === metric)?.hint}</span>;
+    return <span>{hint}</span>;
   }
   const change = (now - before) / before;
   const up = change >= 0;
@@ -557,7 +581,13 @@ function Delta({
   );
 }
 
-function ShowAllData({ byDay }: { byDay: { day: string; t: Totals }[] }) {
+function ShowAllData({
+  byDay,
+  business = false,
+}: {
+  byDay: { day: string; t: Totals }[];
+  business?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-2 border-t border-[var(--ios-sep)]">
@@ -586,7 +616,9 @@ function ShowAllData({ byDay }: { byDay: { day: string; t: Totals }[] }) {
                   <tr>
                     <th className="py-2 pr-4 font-semibold">Day</th>
                     <th className="py-2 pr-4 text-right font-semibold">Seen</th>
-                    <th className="py-2 pr-4 text-right font-semibold">Views</th>
+                    <th className="py-2 pr-4 text-right font-semibold">
+                      {business ? "Opens" : "Views"}
+                    </th>
                     <th className="py-2 pr-4 text-right font-semibold">Rate</th>
                     <th className="py-2 text-right font-semibold">Contacts</th>
                   </tr>

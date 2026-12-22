@@ -53,6 +53,14 @@ export default function AdvertisePage() {
           Put your business in front of homeowners in your town. One flat monthly price, no lead
           fees, no contracts. Homeowners call you directly.
         </p>
+        <p className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[17px]">
+          <Link href="/pros/demo" className="text-[#007aff] hover:underline">
+            See a sample dashboard ›
+          </Link>
+          <Link href="/pros/panel" className="text-[#007aff] hover:underline">
+            Already listed? Open your panel ›
+          </Link>
+        </p>
       </Container>
 
       {/* plans */}

@@ -39,9 +39,8 @@ export const primaryNav: readonly NavItem[] = [
   { href: "/services", label: "Find a Service" },
   { href: "/map", label: "Map" },
   { href: "/garage-sales", label: "Garage Sales" },
-  { href: "/providers", label: "For Providers" },
+  { href: "/advertise", label: "For Pros" },
   { href: "/agents", label: "For Agents" },
-  { href: "/advertise", label: "Advertise" },
 ] as const;
 
 /** Footer navigation, grouped by column. */

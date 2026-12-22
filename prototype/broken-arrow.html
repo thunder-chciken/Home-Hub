@@ -3134,7 +3134,7 @@
     let tradeFilter = "all";
 
     function renderTradeFilters() {
-        const trades = ["all"].concat(sponsors.map(business => business.trade));
+        const trades = ["all"].concat([...new Set(sponsors.map(business => business.trade))]);
         document.getElementById("trade-filters").innerHTML = trades.map(trade => `
             <button type="button" class="place-filter${trade === tradeFilter ? " is-on" : ""}"
                     data-trade="${trade}" aria-pressed="${trade === tradeFilter}">
@@ -3500,13 +3500,17 @@
                     <h3>${trade}</h3>
 
                     <ul class="directory-list">
-                        ${businesses.map(([name, phone]) => `
+                        ${businesses.map(([name, phone]) => {
+                            const short = /^\d{4}$/.test(phone);
+                            const tel = short ? "+1918555" + phone : "+1" + phone.replace(/\D/g, "").slice(-10);
+                            return `
                             <li>
                                 <span>${name}</span>
-                                <a href="tel:+1918555${phone}">
-                                    (918) 555-${phone}
+                                <a href="tel:${tel}">
+                                    ${short ? "(918) 555-" + phone : phone}
                                 </a>
-                            </li>`
+                            </li>`;
+                        }
                         ).join("")}
                     </ul>
 
@@ -3528,6 +3532,58 @@
        comes back from /api/agent-listings (approved, current listings only)
        and joins the top of the homes grid. */
     loadAgentListings();
+    loadProBusinesses();
+
+    /* HOME SERVICE BUSINESSES (business panel)
+       Businesses sign up in /pros/panel; once Home Hub approves them they come
+       back from /api/pro-businesses. Spotlight and Featured join the sponsored
+       cards (Spotlight first), Basic joins the directory. Their slug is their
+       stats key, so views and taps land in their dashboard. */
+    async function loadProBusinesses() {
+        let rows;
+        try {
+            const res = await fetch("/api/pro-businesses?town=broken-arrow");
+            if (!res.ok) return;
+            rows = await res.json();
+        } catch (e) {
+            return;
+        }
+        if (!Array.isArray(rows) || !rows.length) return;
+        const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const spotlight = [], featured = [];
+        for (const r of rows) {
+            if (!/^[a-z0-9-]+$/.test(r.slug)) continue;
+            if (r.plan === "basic") {
+                const trade = esc(r.trade);
+                (directory[trade] = directory[trade] || []).unshift([esc(r.name), esc(r.phone)]);
+                continue;
+            }
+            const digits = String(r.phone).replace(/\D/g, "").slice(-10);
+            const business = {
+                slug: r.slug,
+                trade: esc(r.trade),
+                name: esc(r.name),
+                photo: /^https:\/\//.test(r.adUrl) ? esc(r.adUrl) : "",
+                alt: esc(r.name) + " advert",
+                hue: 140,
+                icon: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+                description: esc(r.description) || esc(r.trade),
+                about: esc(r.description),
+                services: (r.services || []).map(esc),
+                towns: (r.towns || []).map(esc),
+                reviewUrl: esc(r.googleUrl),
+                website: esc(r.website),
+                telHref: "+1" + digits,
+                phoneLabel: esc(r.phone)
+            };
+            (r.plan === "spotlight" ? spotlight : featured).push(business);
+        }
+        sponsors.unshift(...spotlight);
+        sponsors.push(...featured);
+        renderTradeFilters();
+        renderSponsors();
+        renderDirectory();
+    }
 
     async function loadAgentListings() {
         let rows;
