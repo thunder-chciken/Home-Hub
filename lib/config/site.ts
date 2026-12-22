@@ -40,6 +40,7 @@ export const primaryNav: readonly NavItem[] = [
   { href: "/map", label: "Map" },
   { href: "/garage-sales", label: "Garage Sales" },
   { href: "/providers", label: "For Providers" },
+  { href: "/agents", label: "For Agents" },
   { href: "/advertise", label: "Advertise" },
 ] as const;
 
