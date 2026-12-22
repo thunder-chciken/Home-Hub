@@ -126,7 +126,7 @@ export function MetroMapLive({ towns }: { towns: readonly City[] }) {
             </defs>
 
             <g className="hh-live-map__drift">
-              <image href="/maps/tulsa-metro-base.webp?v=1" width={W} height={H} />
+              <image href="/maps/tulsa-metro-base.webp?v=2" width={W} height={H} />
 
               {/* water moving down the Arkansas, traffic on the interstates */}
               <path d={map.river} className="hh-live-map__flow" />
