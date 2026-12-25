@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 
 /**
- * The neighborhood street under the search bar: a 20-second loop with its
+ * The neighborhood street under the search bar: a seamless loop with its
  * first frame as the still. The still is what loads first and what stays for
  * anybody on a thin connection or who has asked for less motion. The video
  * fades in once it can play and pauses while it is off screen.

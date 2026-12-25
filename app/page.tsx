@@ -128,9 +128,9 @@ export default function HomePage() {
         </div>
         <div className={styles.street}>
           <HeroVideo
-            src="/home/hero-loop.mp4"
-            smallSrc="/home/hero-loop-small.mp4"
-            poster="/home/hero-poster.webp"
+            src="/home/hero-street.mp4"
+            smallSrc="/home/hero-street-small.mp4"
+            poster="/home/hero-street-poster.webp"
             alt="A sunny neighborhood street with a corner café, a white cottage and a garage sale"
           />
         </div>
