@@ -26,7 +26,7 @@ type Look = {
 };
 
 const LOOKS: Record<string, Look> = {
-  free: { tint: "#007aff", ink: "#0062cc", cta: "Start Free", Art: BasicArt },
+  free: { tint: "#0449f0", ink: "#0062cc", cta: "Start Free", Art: BasicArt },
   featured: {
     tint: "#34c759",
     ink: "#1f7a3d",

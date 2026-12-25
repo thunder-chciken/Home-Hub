@@ -54,10 +54,10 @@ export default function AdvertisePage() {
           fees, no contracts. Homeowners call you directly.
         </p>
         <p className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[17px]">
-          <Link href="/pros/demo" className="text-[#007aff] hover:underline">
+          <Link href="/pros/demo" className="text-[#0449f0] hover:underline">
             See a sample dashboard ›
           </Link>
-          <Link href="/pros/panel" className="text-[#007aff] hover:underline">
+          <Link href="/pros/panel" className="text-[#0449f0] hover:underline">
             Already listed? Open your panel ›
           </Link>
         </p>
@@ -109,14 +109,14 @@ export default function AdvertisePage() {
                   className="absolute top-0 right-0 left-[52px] h-px bg-[var(--ios-sep)]"
                 />
               ) : null}
-              <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#007aff]" />
+              <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#0449f0]" />
               <span className="text-[15px] leading-relaxed text-[var(--ios-label)]">{limit}</span>
             </li>
           ))}
         </ul>
         <p className="mt-2 px-4 text-[13px] text-[var(--ios-secondary)]">
           Every sponsored spot is labelled “Sponsored”.{" "}
-          <Link href="/advertising-disclosure" className="text-[#007aff] hover:underline">
+          <Link href="/advertising-disclosure" className="text-[#0449f0] hover:underline">
             Read the full advertising disclosure
           </Link>
         </p>

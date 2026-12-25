@@ -233,7 +233,7 @@ function PlanTab({
         <>
           No card today. Home Hub confirms the price with you in writing before any charge, and you
           can switch or cancel any time.{" "}
-          <a href="/advertise" className="text-[#007aff] hover:underline">
+          <a href="/advertise" className="text-[#0449f0] hover:underline">
             Compare plans
           </a>
         </>
@@ -359,7 +359,7 @@ function TeamReview({ say }: { say: (m: string) => void }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open ${b.name}'s website`}
-                className="grid size-9 place-items-center rounded-full text-[#007aff] hover:bg-black/5"
+                className="grid size-9 place-items-center rounded-full text-[#0449f0] hover:bg-black/5"
               >
                 <ExternalLink aria-hidden="true" className="size-4" />
               </a>

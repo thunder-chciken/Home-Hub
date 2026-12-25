@@ -185,7 +185,7 @@ export function ProForm({
                   transition={{ type: "spring", bounce: 0, duration: 0.25 }}
                   className={cn(
                     CARD,
-                    "relative p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]",
+                    "relative p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]",
                   )}
                 >
                   {on ? (
@@ -225,7 +225,7 @@ export function ProForm({
           </div>
           <p className="mt-2 px-4 text-[13px] text-[var(--ios-secondary)]">
             No card today. Home Hub confirms the price with you in writing before any charge.{" "}
-            <a href="/advertise" className="text-[#007aff] hover:underline">
+            <a href="/advertise" className="text-[#0449f0] hover:underline">
               Compare plans
             </a>
           </p>
@@ -309,8 +309,8 @@ export function ProForm({
                   whileTap={{ scale: 0.95 }}
                   transition={{ type: "spring", bounce: 0, duration: 0.25 }}
                   className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]",
-                    on ? "bg-[#007aff] text-white" : "bg-[var(--ios-bg)] text-[var(--ios-label)]",
+                    "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]",
+                    on ? "bg-[#0449f0] text-white" : "bg-[var(--ios-bg)] text-[var(--ios-label)]",
                   )}
                 >
                   {on ? <Check aria-hidden="true" className="size-4" strokeWidth={3} /> : null}
@@ -451,7 +451,7 @@ export function Switch({
       aria-label={label}
       onClick={() => onChange(!on)}
       className={cn(
-        "flex h-[31px] w-[51px] items-center rounded-full p-[2px] transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#007aff] focus-visible:ring-offset-2",
+        "flex h-[31px] w-[51px] items-center rounded-full p-[2px] transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0] focus-visible:ring-offset-2",
         on ? "justify-end bg-[#34c759]" : "justify-start bg-[rgba(120,120,128,0.16)]",
       )}
     >
@@ -478,7 +478,7 @@ function PictureButton({
   return (
     <label
       className={cn(
-        "relative flex cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[16px] bg-[var(--ios-bg)] text-[14px] font-semibold text-[#007aff] focus-within:ring-2 focus-within:ring-[#007aff]",
+        "relative flex cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[16px] bg-[var(--ios-bg)] text-[14px] font-semibold text-[#0449f0] focus-within:ring-2 focus-within:ring-[#0449f0]",
         wide ? "aspect-video" : "aspect-square w-full sm:w-36",
       )}
     >

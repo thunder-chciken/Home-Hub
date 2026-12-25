@@ -160,14 +160,14 @@ export function AgentDemo() {
               onClick={() => setPicked(a.id)}
               whileTap={{ scale: 0.94 }}
               transition={{ type: "spring", bounce: 0, duration: 0.25 }}
-              className="flex w-[104px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl px-1 py-2 outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]"
+              className="flex w-[104px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl px-1 py-2 outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]"
             >
               <span className="relative grid place-items-center p-[4px]">
                 {on ? (
                   <motion.span
                     layoutId="hh-agent-ring"
                     className="absolute inset-0 rounded-full"
-                    style={{ boxShadow: "inset 0 0 0 2.5px #007aff" }}
+                    style={{ boxShadow: "inset 0 0 0 2.5px #0449f0" }}
                   />
                 ) : null}
                 <Monogram name={a.fullName} size={60} />

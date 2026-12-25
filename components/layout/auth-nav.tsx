@@ -59,7 +59,10 @@ export function AuthNav() {
     return (
       <Link
         href="/dashboard"
-        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
+          "text-ink-strong hidden bg-[#efeff1] sm:inline-flex",
+        )}
       >
         Dashboard
       </Link>
@@ -69,7 +72,10 @@ export function AuthNav() {
   return (
     <Link
       href="/sign-in"
-      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "sm" }),
+        "text-ink-strong hidden bg-[#efeff1] sm:inline-flex",
+      )}
     >
       Sign in
     </Link>

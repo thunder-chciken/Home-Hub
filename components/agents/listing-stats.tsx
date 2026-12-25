@@ -58,7 +58,7 @@ const METRICS: {
     label: "Seen on Town Page",
     hint: "Times your listing card scrolled into view",
     icon: LayoutGrid,
-    tint: "#007aff",
+    tint: "#0449f0",
   },
   {
     key: "views",
@@ -295,7 +295,7 @@ export function ListingStats({
             <select
               value={only}
               onChange={(e) => setOnly(e.target.value)}
-              className="h-9 cursor-pointer appearance-none rounded-full bg-white pr-9 pl-4 text-[14px] font-medium text-[var(--ios-label)] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08)] outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]"
+              className="h-9 cursor-pointer appearance-none rounded-full bg-white pr-9 pl-4 text-[14px] font-medium text-[var(--ios-label)] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08)] outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]"
             >
               <option value="all">All Listings ({listings.length})</option>
               {listings.map((l) => (
@@ -332,7 +332,7 @@ export function ListingStats({
               title={m.hint}
               whileTap={{ scale: 0.97 }}
               transition={{ type: "spring", bounce: 0, duration: 0.25 }}
-              className="relative rounded-[22px] bg-white p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.04)] outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]"
+              className="relative rounded-[22px] bg-white p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.04)] outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]"
             >
               {on ? (
                 <motion.span
@@ -456,7 +456,7 @@ export function ListingStats({
                         </span>
                       </span>
                       {on ? (
-                        <span className="ml-1 rounded-full bg-[#007aff] px-2 py-0.5 text-[11px] font-semibold text-white">
+                        <span className="ml-1 rounded-full bg-[#0449f0] px-2 py-0.5 text-[11px] font-semibold text-white">
                           Showing
                         </span>
                       ) : null}
@@ -464,7 +464,7 @@ export function ListingStats({
                     <a
                       href={`/agents/listing?id=${l.ListingKey}`}
                       aria-label={`Open ${l.UnparsedAddress}`}
-                      className="grid size-12 shrink-0 place-items-center text-[#007aff] outline-none focus-visible:bg-black/5"
+                      className="grid size-12 shrink-0 place-items-center text-[#0449f0] outline-none focus-visible:bg-black/5"
                     >
                       <SquareArrowOutUpRight aria-hidden="true" className="size-[18px]" />
                     </a>
@@ -514,7 +514,7 @@ function Segmented<T extends number>({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.value)}
-            className="relative min-w-[84px] rounded-[8px] px-3 text-[14px] font-semibold text-[var(--ios-label)] outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]"
+            className="relative min-w-[84px] rounded-[8px] px-3 text-[14px] font-semibold text-[var(--ios-label)] outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]"
           >
             {on ? (
               <motion.span

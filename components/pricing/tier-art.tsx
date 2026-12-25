@@ -42,7 +42,7 @@ export function BasicArt() {
         rx="34"
         ry="12"
         fill="none"
-        stroke="#007aff"
+        stroke="#0449f0"
         strokeWidth="2"
       />
       <ellipse
@@ -52,7 +52,7 @@ export function BasicArt() {
         rx="34"
         ry="12"
         fill="none"
-        stroke="#007aff"
+        stroke="#0449f0"
         strokeWidth="2"
       />
       <ellipse
@@ -68,7 +68,7 @@ export function BasicArt() {
       <g className={styles.pin}>
         <path
           d="M160 104 C160 104 140 80 140 66 A20 20 0 1 1 180 66 C180 80 160 104 160 104 Z"
-          fill="#007aff"
+          fill="#0449f0"
         />
         <circle cx="160" cy="65" r="7.5" fill="#fff" />
       </g>

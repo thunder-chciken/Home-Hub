@@ -11,35 +11,31 @@
    Layer 2. Components should only ever reference Layer 3 utilities
    (bg-surface, text-ink-muted, border-line, ...), never raw hex values.
 
-   The palette is warm and earthy: a cream ground, deep sage for action, and
-   clay as the one warm accent. Contrast ratios are noted where they are the
-   reason a value is what it is — several greens here are a shade deeper than
-   the reference they came from, because the reference's mid-sage carries white
-   text at about 3.6:1 and body copy needs 4.5:1.
+   The palette is the approved "neighborhood" design (Dec 2026,
+   docs/redesign/reference-home.webp): white ground, near-black headlines,
+   one bright signal blue for action, and pale blue, mint and butter panels.
+   The primitive names (sage, clay, cream) are historic; only the values moved.
    ========================================================================== */
 
 @theme {
   /* --- Brand primitives ------------------------------------------------- */
-  /* Matched to the Broken Arrow city page (public/broken-arrow), so the
-     network home and the city sites read as one product. The names stay
-     "sage" so no component has to change. */
-  --color-sage: #2d6a4d; /* Forest green — primary actions. 6.6:1 on white */
-  --color-sage-dark: #22543c; /* Hover                                          */
-  --color-sage-deep: #1b3d2e; /* Headlines, footer + dark bands. 12:1 w/ white  */
-  --color-sage-tint: #e9f1ec; /* Soft fill on cream                             */
-  --color-sage-ink: #22543c; /* Green as text on cream — 8.4:1                  */
+  --color-sage: #0449f0; /* Signal blue — primary actions. 6.6:1 on white   */
+  --color-sage-dark: #0338c0; /* Hover                                      */
+  --color-sage-deep: #0a1a4a; /* Dark bands                                 */
+  --color-sage-tint: #e8f0ff; /* Soft fill on white                         */
+  --color-sage-ink: #0338c0; /* Blue as text on white and tints             */
 
-  --color-clay: #b08968; /* Warm clay    — accents only, never as body text */
-  --color-clay-tint: #f4ece3;
-  --color-clay-ink: #7a5636; /* Accessible text partner for clay — 5.1:1       */
+  --color-clay: #f2b632; /* Butter yellow — accents only, never body text */
+  --color-clay-tint: #fef4db;
+  --color-clay-ink: #6f4d00; /* Accessible text partner for butter          */
 
-  --color-cream: #fdfaf5; /* Warm white   — page ground                     */
-  --color-linen: #faf5ea; /* Cream        — sunken surfaces, quiet bands    */
-  --color-bark: #22262a; /* Near-black   — strong ink, 14.9:1 on cream     */
-  --color-stone: #646b66; /* Muted body text — 5.3:1 on cream               */
+  --color-cream: #ffffff; /* Page ground                                    */
+  --color-linen: #f3f6fb; /* Sunken surfaces, quiet bands                   */
+  --color-bark: #111318; /* Near-black strong ink                           */
+  --color-stone: #575e6c; /* Muted body text — 6.5:1 on white               */
 
-  --color-line: #e7e1d4; /* Hairline borders on cream                      */
-  --color-line-strong: #d6cebd;
+  --color-line: #e3e8f1; /* Hairline borders                                */
+  --color-line-strong: #c9d2e1;
 
   /* Status colours, warmed to sit inside the palette rather than beside it */
   --color-green: #4b7355; /* Success / "active"                             */
@@ -50,21 +46,20 @@
   --color-warning-tint: #fbf1de;
 
   /* --- Typography -------------------------------------------------------
-     One geometric sans, Poppins, heavy for headlines and regular for body —
-     the Broken Arrow page's voice. Display and sans share the face so the
+     One friendly sans, Figtree, heavy for headlines and regular for body. Display and sans share the face so the
      old `font-display` utilities keep working without a serif. */
   --font-sans:
-    var(--font-poppins), "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui,
+    var(--font-figtree), "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui,
     sans-serif;
   --font-display: var(--font-sans);
 
   /* --- Radii: soft, like the city page. ---------------------------------- */
-  --radius-card: 10px;
-  --radius-control: 8px;
+  --radius-card: 22px;
+  --radius-control: 12px;
 
   /* --- Elevation: soft lift on cards. ----------------------------------- */
-  --shadow-card: 0 1px 2px rgb(31 40 35 / 0.05), 0 6px 18px rgb(31 40 35 / 0.06);
-  --shadow-raised: 0 2px 4px rgb(31 40 35 / 0.07), 0 14px 32px rgb(31 40 35 / 0.11);
+  --shadow-card: 0 1px 2px rgb(16 32 74 / 0.05), 0 6px 18px rgb(16 32 74 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(16 32 74 / 0.07), 0 14px 32px rgb(16 32 74 / 0.11);
 }
 
 /* --- Semantic roles ------------------------------------------------------ */
@@ -76,18 +71,18 @@
   --surface-sunken: var(--color-linen);
   --surface-inverse: var(--color-sage-deep);
 
-  --ink: #22262a; /* Body copy — 14.9:1 on cream */
-  --ink-strong: var(--color-sage-deep);
+  --ink: #16181d; /* Body copy */
+  --ink-strong: #07080b;
   --ink-muted: var(--color-stone);
   --ink-inverse: #ffffff;
-  --ink-inverse-muted: #c5d6cb;
+  --ink-inverse-muted: #c3cfee;
 
   /* Literal values, not var(--color-line): the @theme inline block below
      maps --color-line back onto --line, and pointing them at each other made
      a cycle that resolved to nothing, so every hairline fell back to the
      text colour and drew near-black. */
-  --line: #e7e1d4;
-  --line-strong: #d6cebd;
+  --line: #e3e8f1;
+  --line-strong: #c9d2e1;
 
   --accent: var(--color-sage);
   --accent-hover: var(--color-sage-dark);
@@ -150,6 +145,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    scrollbar-color: var(--color-sage-deep) var(--color-sage-tint);
   }
 
   body {
@@ -163,7 +159,7 @@
   }
 
   /*
-   * Heavy, tight sans headlines in deep forest green — the city page's look.
+   * Heavy, tight, near-black sans headlines.
    */
   h1,
   h2,
@@ -194,6 +190,25 @@
   /* Never rely on the UA default of removing outlines on mouse focus. */
   :focus:not(:focus-visible) {
     outline: none;
+  }
+
+  /* Brand scrollbar. Chrome ignores these when scrollbar-color is set, so
+     they only apply where it is not supported. */
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 14px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--color-sage-tint);
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 3px solid var(--color-sage-tint);
+      border-radius: 999px;
+      background: var(--color-sage-deep);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-sage);
+    }
   }
 
   ::selection {
@@ -231,136 +246,26 @@
   }
 }
 
-/* --- Home page (Broken Arrow look) -------------------------------------- */
-/*
- * Ported from public/broken-arrow/index.html so the network home and the
- * city page share one look. Prefixed hh- so nothing collides with the rest
- * of the app.
- */
+/* --- Home page shared pieces -------------------------------------- */
+/* Prefixed hh- so nothing collides with the rest of the app. Page-only styles
+   live in components/home/home.module.css. */
 @layer components {
-  .hh-hero {
-    position: relative;
-    overflow: hidden;
-    padding: 96px 0 104px;
-    border-bottom: 1px solid var(--line);
-    background-color: #cfdcc9;
-    background-image:
-      linear-gradient(
-        100deg,
-        rgb(253 250 245 / 0.96) 0%,
-        rgb(253 250 245 / 0.92) 30%,
-        rgb(253 250 245 / 0.62) 50%,
-        rgb(253 250 245 / 0.12) 68%,
-        rgb(253 250 245 / 0) 82%
-      ),
-      url("/broken-arrow/hero.jpg?v=3"),
-      linear-gradient(170deg, #e9dcc6 0%, #cfdcc9 45%, #a8bfa4 100%);
-    background-size: cover, cover, cover;
-    background-position:
-      center,
-      center 42%,
-      center;
-    background-repeat: no-repeat;
+  /* The roofline in the logo redraws on hover. */
+  .hh-brand path {
+    stroke-dasharray: 1;
   }
-
-  .hh-hero-scrim {
-    background: linear-gradient(
-      100deg,
-      rgb(253 250 245 / 0.97) 0%,
-      rgb(253 250 245 / 0.93) 30%,
-      rgb(253 250 245 / 0.66) 50%,
-      rgb(253 250 245 / 0.16) 68%,
-      rgb(253 250 245 / 0) 82%
-    );
+  a:hover .hh-brand path {
+    animation: hh-roof 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-
-  .hh-search-bar {
-    display: flex;
-    align-items: stretch;
-    max-width: 720px;
-    padding: 8px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow:
-      0 2px 6px rgb(31 40 35 / 0.07),
-      0 18px 40px rgb(31 40 35 / 0.13);
+  a:hover .hh-brand path + path {
+    animation-delay: 0.35s;
   }
-
-  .hh-filter {
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 6px 16px;
-    border-right: 1px solid #efe9dd;
-  }
-
-  .hh-filter label {
-    margin-bottom: 2px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #8e948f;
-  }
-
-  .hh-filter select {
-    appearance: none;
-    width: 100%;
-    padding: 0 20px 0 0;
-    border: 0;
-    background: transparent
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23646b66' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-      no-repeat right center / 11px 7px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink);
-    text-overflow: ellipsis;
-    cursor: pointer;
-  }
-
-  .hh-search-button {
-    flex: 0 0 auto;
-    padding: 0 30px;
-    border-radius: 8px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    transition:
-      background-color 0.15s,
-      transform 0.1s;
-  }
-
-  .hh-search-button:hover {
-    background: var(--accent-hover);
-  }
-
-  .hh-search-button:active {
-    transform: translateY(1px);
-  }
-
-  @media (max-width: 639px) {
-    .hh-hero {
-      padding: 56px 0 64px;
+  @keyframes hh-roof {
+    from {
+      stroke-dashoffset: 1;
     }
-
-    .hh-search-bar {
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .hh-filter {
-      padding: 10px 12px;
-      border-right: 0;
-      border-bottom: 1px solid #efe9dd;
-    }
-
-    .hh-search-button {
-      min-height: 48px;
+    to {
+      stroke-dashoffset: 0;
     }
   }
 
@@ -370,7 +275,7 @@
     gap: 9px;
     margin-top: 22px;
     padding: 7px 16px 7px 13px;
-    border: 1px solid #d8e3da;
+    border: 1px solid #d3e0ff;
     border-radius: 100px;
     background: rgb(255 255 255 / 0.82);
     font-size: 13px;
@@ -383,7 +288,7 @@
     height: 8px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 0 4px rgb(45 106 77 / 0.16);
+    box-shadow: 0 0 0 4px rgb(4 73 240 / 0.16);
   }
 
   .hh-card {
@@ -412,8 +317,8 @@
     z-index: 2;
     padding: 5px 11px;
     border-radius: 100px;
-    background: rgb(27 61 46 / 0.92);
-    box-shadow: 0 1px 6px rgb(17 30 23 / 0.35);
+    background: rgb(10 26 74 / 0.9);
+    box-shadow: 0 1px 6px rgb(10 26 74 / 0.3);
     color: #fff;
     font-size: 9.5px;
     font-weight: 800;
@@ -459,14 +364,14 @@
     font-weight: 800;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #8e948f;
+    color: #6b7280;
   }
 
   .hh-logo-note {
     margin-top: 20px;
     text-align: center;
     font-size: 10.5px;
-    color: #8e948f;
+    color: #6b7280;
   }
 
   .hh-marquee {
@@ -549,12 +454,12 @@
 .hh-map-chip {
   display: inline-block;
   border-radius: 999px;
-  border: 1px solid #e7e1d4;
+  border: 1px solid #e3e8f1;
   background: #fff;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   font-weight: 700;
-  color: #4a524d;
+  color: #575e6c;
   cursor: default;
   transition:
     background-color 0.2s,
@@ -562,34 +467,34 @@
     border-color 0.2s;
 }
 .hh-map-chip.is-live {
-  border-color: #2d6a4d;
-  color: #22543c;
+  border-color: #0449f0;
+  color: #0338c0;
   cursor: pointer;
 }
 .hh-map-chip.is-all {
-  background: #f4ecdb;
+  background: #fef4db;
 }
 .hh-map-chip.is-lit {
   color: #fff;
-  border-color: #2d6a4d;
+  border-color: #0449f0;
 }
 
 /* =====================================================================
    Live metro map (components/home/metro-map-live.tsx)
-   Real streets in brand greens; city limits draw as a marching dotted line.
+   Real streets in brand navy; city limits draw as a marching dotted line.
    SVG units: the map is 2400 wide, shown at ~1200px, so 1 unit ≈ 0.5px.
    ===================================================================== */
 .hh-live-map {
-  --map-bg: #143427;
-  --map-cream: #faf5ea;
-  --map-mint: #9be3b5;
+  --map-bg: #0c1934;
+  --map-cream: #f7faff;
+  --map-mint: #8fb8ff;
   position: relative;
   overflow: hidden;
   border-radius: 28px;
   background: var(--map-bg);
   color: var(--map-cream);
   isolation: isolate;
-  box-shadow: 0 30px 70px -30px rgba(20, 52, 39, 0.55);
+  box-shadow: 0 30px 70px -30px rgba(12, 25, 52, 0.55);
 }
 .hh-live-map__stage {
   position: relative;
@@ -633,7 +538,7 @@
 
 .hh-live-map__flow {
   fill: none;
-  stroke: rgba(190, 240, 228, 0.55);
+  stroke: rgba(170, 205, 255, 0.55);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-dasharray: 2 22;
@@ -659,8 +564,8 @@
 }
 
 .hh-live-map__area {
-  fill: rgba(250, 245, 234, 0.035);
-  stroke: rgba(250, 245, 234, 0.12);
+  fill: rgba(247, 250, 255, 0.035);
+  stroke: rgba(247, 250, 255, 0.12);
   stroke-width: 1.5;
   cursor: pointer;
   transition:
@@ -669,11 +574,11 @@
     opacity 0.5s ease;
 }
 .hh-live-map__area.is-on {
-  fill: rgba(155, 227, 181, 0.16);
+  fill: rgba(120, 168, 255, 0.16);
   stroke: transparent;
 }
 .hh-live-map__area.is-off {
-  fill: rgba(10, 26, 19, 0.28);
+  fill: rgba(6, 12, 30, 0.28);
 }
 
 .hh-live-map__edge {
@@ -751,9 +656,9 @@
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  background: rgba(20, 52, 39, 0.82);
+  background: rgba(12, 25, 52, 0.82);
   color: var(--map-cream);
-  border: 1px solid rgba(250, 245, 234, 0.18);
+  border: 1px solid rgba(247, 250, 255, 0.18);
   backdrop-filter: blur(6px);
   cursor: default;
   transition:
@@ -763,7 +668,7 @@
 }
 .hh-live-map__pill.is-live {
   background: var(--map-cream);
-  color: #1b3d2e;
+  color: #0a1a4a;
   border-color: transparent;
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
@@ -771,7 +676,7 @@
 .hh-live-map__pin.is-on .hh-live-map__pill {
   transform: scale(1.08);
   box-shadow:
-    0 0 0 4px rgba(155, 227, 181, 0.35),
+    0 0 0 4px rgba(120, 168, 255, 0.35),
     0 10px 30px rgba(0, 0, 0, 0.35);
 }
 .hh-live-map__dot {
@@ -782,17 +687,17 @@
   flex: none;
 }
 .hh-live-map__dot.is-live {
-  border-color: #2d6a4d;
-  background: #2d6a4d;
-  box-shadow: 0 0 0 0 rgba(45, 106, 77, 0.6);
+  border-color: #0449f0;
+  background: #0449f0;
+  box-shadow: 0 0 0 0 rgba(4, 73, 240, 0.6);
   animation: hhm-ping 2s ease-out infinite;
 }
 @keyframes hhm-ping {
   70% {
-    box-shadow: 0 0 0 8px rgba(45, 106, 77, 0);
+    box-shadow: 0 0 0 8px rgba(4, 73, 240, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(45, 106, 77, 0);
+    box-shadow: 0 0 0 0 rgba(4, 73, 240, 0);
   }
 }
 
@@ -830,7 +735,7 @@
   padding: 5px 2px 0;
   font-size: 11px;
   font-weight: 700;
-  color: #22543c;
+  color: #0338c0;
   text-align: center;
   letter-spacing: 0.02em;
 }
@@ -849,8 +754,8 @@
     90deg,
     var(--map-bg) 0%,
     var(--map-bg) 55%,
-    rgba(20, 52, 39, 0.85) 75%,
-    rgba(20, 52, 39, 0) 100%
+    rgba(12, 25, 52, 0.85) 75%,
+    rgba(12, 25, 52, 0) 100%
   );
 }
 .hh-live-map__eyebrow {
@@ -869,9 +774,7 @@
   color: var(--map-cream);
 }
 .hh-live-map__title em {
-  font-style: italic;
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 600;
+  font-style: normal;
   color: var(--map-mint);
 }
 .hh-live-map__lede {
@@ -879,7 +782,7 @@
   max-width: 26rem;
   font-size: 0.95rem;
   line-height: 1.6;
-  color: rgba(250, 245, 234, 0.72);
+  color: rgba(247, 250, 255, 0.72);
 }
 .hh-live-map__list {
   display: grid;
@@ -894,7 +797,7 @@
   white-space: nowrap;
   padding: 0.6rem 0.8rem;
   border-radius: 12px;
-  border: 1px solid rgba(250, 245, 234, 0.14);
+  border: 1px solid rgba(247, 250, 255, 0.14);
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--map-cream);
@@ -907,15 +810,15 @@ a.hh-live-map__row {
   cursor: pointer;
 }
 .hh-live-map__row.is-on {
-  background: rgba(155, 227, 181, 0.14);
-  border-color: rgba(155, 227, 181, 0.5);
+  background: rgba(120, 168, 255, 0.14);
+  border-color: rgba(120, 168, 255, 0.5);
 }
 .hh-live-map__status {
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(250, 245, 234, 0.5);
+  color: rgba(247, 250, 255, 0.5);
 }
 a.hh-live-map__row .hh-live-map__status {
   color: var(--map-mint);
@@ -923,7 +826,7 @@ a.hh-live-map__row .hh-live-map__status {
 .hh-live-map__credit {
   margin-top: 1.5rem;
   font-size: 10px;
-  color: rgba(250, 245, 234, 0.38);
+  color: rgba(247, 250, 255, 0.38);
 }
 
 @media (max-width: 900px) {
@@ -987,14 +890,12 @@ a.hh-live-map__row .hh-live-map__status {
 /* Apple-app surface for the agent dashboards (components/agents).    */
 /* System font (SF on Apple devices, Segoe UI on Windows), iOS grays. */
 .hh-apple {
-  --ios-bg: #f2f2f7;
-  --ios-label: #1c1c1e;
-  --ios-secondary: #6c6c70; /* 5.0:1 on white */
+  --ios-bg: #f3f6fb;
+  --ios-label: #07080b;
+  --ios-secondary: #575e6c; /* 6.5:1 on white */
   --ios-tertiary: #aeaeb2;
-  --ios-sep: rgba(60, 60, 67, 0.14);
-  font-family:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
-    system-ui, sans-serif;
+  --ios-sep: rgba(16, 32, 74, 0.12);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.005em;
@@ -1005,6 +906,6 @@ a.hh-live-map__row .hh-live-map__status {
 @media (prefers-reduced-transparency: reduce) {
   .hh-apple .backdrop-blur-xl {
     backdrop-filter: none;
-    background: #f2f2f7;
+    background: #f3f6fb;
   }
 }

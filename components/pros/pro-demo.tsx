@@ -53,14 +53,14 @@ export function ProDemo({ items }: { items: { business: ProBusiness; stats: Dail
                 aria-checked={on}
                 onClick={() => setSlug(x.slug)}
                 whileTap={{ scale: 0.94 }}
-                className="flex w-[112px] shrink-0 snap-start flex-col items-center gap-1.5 rounded-2xl py-2 outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]"
+                className="flex w-[112px] shrink-0 snap-start flex-col items-center gap-1.5 rounded-2xl py-2 outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]"
               >
                 <span className="relative grid place-items-center p-[4px]">
                   {on ? (
                     <motion.span
                       layoutId="hh-pro-ring"
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full ring-[2.5px] ring-[#007aff]"
+                      className="absolute inset-0 rounded-full ring-[2.5px] ring-[#0449f0]"
                     />
                   ) : null}
                   <Monogram name={x.name} size={60} />

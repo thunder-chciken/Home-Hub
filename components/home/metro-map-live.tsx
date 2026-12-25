@@ -36,7 +36,7 @@ function prefersLessMotion() {
 }
 
 /**
- * A real map of the Tulsa metro in the brand greens: OpenStreetMap streets
+ * A real map of the Tulsa metro in the brand navy: OpenStreetMap streets
  * and rivers baked into one image, with the Census city limits drawn on top.
  *
  * Point at a town (its pill, its chip on the left, or anywhere inside its
@@ -126,7 +126,7 @@ export function MetroMapLive({ towns }: { towns: readonly City[] }) {
             </defs>
 
             <g className="hh-live-map__drift">
-              <image href="/maps/tulsa-metro-base.webp?v=2" width={W} height={H} />
+              <image href="/maps/tulsa-metro-base-blue.webp?v=1" width={W} height={H} />
 
               {/* water moving down the Arkansas, traffic on the interstates */}
               <path d={map.river} className="hh-live-map__flow" />

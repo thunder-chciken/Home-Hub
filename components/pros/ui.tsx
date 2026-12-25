@@ -80,7 +80,7 @@ export function Row({
 }
 
 export const INPUT =
-  "w-full rounded-[10px] bg-[var(--ios-bg)] px-3 py-2 text-[16px] text-[var(--ios-label)] outline-none placeholder:text-[var(--ios-tertiary)] focus-visible:ring-2 focus-visible:ring-[#007aff]";
+  "w-full rounded-[10px] bg-[var(--ios-bg)] px-3 py-2 text-[16px] text-[var(--ios-label)] outline-none placeholder:text-[var(--ios-tertiary)] focus-visible:ring-2 focus-visible:ring-[#0449f0]";
 
 export function Segmented<T extends string>({
   id,
@@ -110,7 +110,7 @@ export function Segmented<T extends string>({
             role="tab"
             aria-selected={on}
             onClick={() => onChange(o.value)}
-            className="relative shrink-0 rounded-[9px] px-4 py-1.5 text-[14px] font-semibold whitespace-nowrap text-[var(--ios-label)] outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]"
+            className="relative shrink-0 rounded-[9px] px-4 py-1.5 text-[14px] font-semibold whitespace-nowrap text-[var(--ios-label)] outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]"
           >
             {on ? (
               <motion.span
@@ -129,7 +129,7 @@ export function Segmented<T extends string>({
 
 export function PressButton({
   children,
-  tint = "#007aff",
+  tint = "#0449f0",
   kind = "filled",
   className,
   ...rest
@@ -301,7 +301,7 @@ export function CardPreview({
             <Phone aria-hidden="true" className="size-4" /> {phone || "Call"}
           </span>
           {website ? (
-            <span className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#007aff1f] px-4 text-[14px] font-semibold text-[#007aff]">
+            <span className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#0449f01f] px-4 text-[14px] font-semibold text-[#0449f0]">
               <Globe aria-hidden="true" className="size-4" /> Website
             </span>
           ) : null}

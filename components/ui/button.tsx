@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
  */
 export const buttonVariants = cva(
   cn(
-    "inline-flex items-center justify-center gap-2 rounded-control",
-    // Bold sentence-case labels, as on the Broken Arrow city page.
-    "font-bold tracking-[-0.01em] whitespace-nowrap transition-colors active:translate-y-px",
+    "inline-flex items-center justify-center gap-2 rounded-full",
+    // Pills with bold sentence-case labels.
+    "font-bold tracking-[-0.01em] whitespace-nowrap transition-[color,background-color,transform] duration-200 active:scale-[0.97]",
     "disabled:pointer-events-none disabled:opacity-55",
     "aria-disabled:pointer-events-none aria-disabled:opacity-55",
     "[&_svg]:pointer-events-none [&_svg]:size-[1.125em] [&_svg]:shrink-0",

@@ -9,37 +9,50 @@
 <style>
     /* ============================================================
        Broken Arrow Local — stylesheet built to the mockup
-       Bold geometric sans, photographic hero, cream + deep green.
+       Colours, type and corners follow the Home Hub home page.
        ============================================================ */
 
+    @font-face {
+        font-family: "Figtree";
+        src: url("/fonts/figtree-latin.woff2") format("woff2");
+        font-weight: 300 900;
+        font-display: swap;
+    }
+
+    html { scrollbar-color: #0a1a4a #e8f0ff; }
+    ::-webkit-scrollbar { width: 14px; }
+    ::-webkit-scrollbar-track { background: #e8f0ff; }
+    ::-webkit-scrollbar-thumb { background: #0a1a4a; border: 3px solid #e8f0ff; border-radius: 100px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0338c0; }
+
     :root {
-        --page:        #fdfaf5;
-        --cream:       #faf5ea;
-        --cream-deep:  #f4ecdb;
+        --page:        #ffffff;
+        --cream:       #f3f6fb;
+        --cream-deep:  #e8eef8;
         --surface:     #ffffff;
 
-        --ink:         #22262a;
-        --ink-soft:    #646b66;
-        --ink-faint:   #8e948f;
+        --ink:         #07080b;
+        --ink-soft:    #575e6c;
+        --ink-faint:   #6b7280;
 
-        --green:       #2d6a4d;
-        --green-dark:  #22543c;
-        --green-deep:  #1b3d2e;
-        --green-tint:  #e9f1ec;
+        --green:       #0449f0;
+        --green-dark:  #0338c0;
+        --green-deep:  #0a1a4a;
+        --green-tint:  #e8f0ff;
 
         --red:         #b23a2a;
         --red-tint:    #fbeae7;
         --gold:        #b4802a;
 
-        --border:      #e7e1d4;
-        --border-soft: #efe9dd;
+        --border:      #e3e8f1;
+        --border-soft: #edf1f7;
 
-        --radius:      10px;
-        --radius-sm:   6px;
-        --shadow:      0 1px 2px rgba(31,40,35,.05), 0 6px 18px rgba(31,40,35,.06);
-        --shadow-lift: 0 2px 4px rgba(31,40,35,.07), 0 14px 32px rgba(31,40,35,.11);
+        --radius:      22px;
+        --radius-sm:   12px;
+        --shadow:      0 1px 2px rgba(16,32,74,.05), 0 6px 18px rgba(16,32,74,.06);
+        --shadow-lift: 0 2px 4px rgba(16,32,74,.07), 0 14px 32px rgba(16,32,74,.11);
 
-        --sans: "Poppins", "Montserrat", "Segoe UI Variable Display", "Segoe UI",
+        --sans: "Figtree", "Segoe UI Variable Display", "Segoe UI",
                 -apple-system, BlinkMacSystemFont, Inter, Arial, sans-serif;
     }
 
@@ -131,9 +144,9 @@
     .city-selector {
         appearance: none;
         background: var(--green-tint)
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%232d6a4d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%230449f0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
             no-repeat right 12px center / 11px 7px;
-        border: 1px solid #cfe0d5;
+        border: 1px solid #cfdcf5;
         border-radius: 100px;
         color: var(--green-dark);
         font-size: 13px;
@@ -168,16 +181,16 @@
     .hero {
         position: relative;
         padding: 96px 0 104px;
-        background-color: #cfdcc9;
+        background-color: #dfeafc;
         background-image:
             linear-gradient(100deg,
-                rgba(253,250,245,.96) 0%,
-                rgba(253,250,245,.92) 30%,
-                rgba(253,250,245,.62) 50%,
-                rgba(253,250,245,.12) 68%,
-                rgba(253,250,245,0) 82%),
+                rgba(255,255,255,.96) 0%,
+                rgba(255,255,255,.92) 30%,
+                rgba(255,255,255,.62) 50%,
+                rgba(255,255,255,.12) 68%,
+                rgba(255,255,255,0) 82%),
             url("/broken-arrow/hero.jpg?v=3"),
-            linear-gradient(170deg, #e9dcc6 0%, #cfdcc9 45%, #a8bfa4 100%);
+            linear-gradient(170deg, #f3f6fb 0%, #dfeafc 45%, #bcd4fb 100%);
         background-size: cover, cover, cover;
         background-position: center, center 42%, center;
         background-repeat: no-repeat;
@@ -233,11 +246,11 @@
         transition: opacity .9s ease;
         pointer-events: none;
         background: linear-gradient(100deg,
-            rgba(253,250,245,.97) 0%,
-            rgba(253,250,245,.93) 30%,
-            rgba(253,250,245,.66) 50%,
-            rgba(253,250,245,.16) 68%,
-            rgba(253,250,245,0) 82%);
+            rgba(255,255,255,.97) 0%,
+            rgba(255,255,255,.93) 30%,
+            rgba(255,255,255,.66) 50%,
+            rgba(255,255,255,.16) 68%,
+            rgba(255,255,255,0) 82%);
     }
 
     .hero.has-video .hero-scrim { opacity: 1; }
@@ -253,7 +266,7 @@
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 12px;
-        box-shadow: 0 2px 6px rgba(31,40,35,.07), 0 18px 40px rgba(31,40,35,.13);
+        box-shadow: 0 2px 6px rgba(16,32,74,.07), 0 18px 40px rgba(16,32,74,.13);
         padding: 8px;
         max-width: 880px;
     }
@@ -319,7 +332,7 @@
         font-weight: 600;
         color: var(--green-dark);
         background: rgba(255,255,255,.82);
-        border: 1px solid #d8e3da;
+        border: 1px solid #d5e0f5;
         border-radius: 100px;
         padding: 7px 16px 7px 13px;
     }
@@ -329,7 +342,7 @@
         height: 8px;
         border-radius: 50%;
         background: var(--green);
-        box-shadow: 0 0 0 4px rgba(45,106,77,.16);
+        box-shadow: 0 0 0 4px rgba(4,73,240,.16);
     }
 
     /* ============================================================
@@ -402,7 +415,7 @@
     .property-card:focus-visible {
         box-shadow: var(--shadow-lift);
         transform: translateY(-3px);
-        border-color: #d9d2c2;
+        border-color: #c9d2e1;
     }
 
     /* ---- photo ---- */
@@ -478,7 +491,7 @@
 
     .property-specs strong { font-weight: 700; color: var(--ink); }
 
-    .spec-separator { color: #d6cfbe; }
+    .spec-separator { color: #c9d2e1; }
 
     .address {
         margin-top: 10px;
@@ -507,7 +520,7 @@
         margin-top: 6px;
         font-size: 12px;
         font-weight: 600;
-        color: var(--muted, #5b6b62);
+        color: var(--muted, #575e6c);
     }
 
     .days-tag {
@@ -741,8 +754,8 @@
         right: 12px;   /* top-right: ad headlines start top-left */
         z-index: 2;
         /* Sits over a photograph now, so it carries its own contrast. */
-        box-shadow: 0 1px 6px rgba(17, 30, 23, .35);
-        background: rgba(27, 61, 46, .92);
+        box-shadow: 0 1px 6px rgba(10, 18, 44, .35);
+        background: rgba(10, 26, 74, .92);
         color: #fff;
         text-transform: uppercase;
         font-size: 9.5px;
@@ -818,7 +831,7 @@
         font-size: 13px;
         line-height: 1;
         letter-spacing: 1.5px;
-        color: #ded8ca;
+        color: #c9d2e1;
         white-space: nowrap;
     }
 
@@ -987,11 +1000,11 @@
         max-height: calc(100dvh - 40px);
         border-radius: 14px;
         background: var(--surface);
-        box-shadow: 0 30px 80px rgba(20,28,23,.4);
+        box-shadow: 0 30px 80px rgba(10,18,44,.4);
         overflow: auto;
     }
 
-    #pro-dialog::backdrop { background: rgba(22,32,26,.58); backdrop-filter: blur(3px); }
+    #pro-dialog::backdrop { background: rgba(10,18,44,.58); backdrop-filter: blur(3px); }
 
     .pro-art { position: relative; aspect-ratio: 16 / 9; background: var(--cream-deep); }
     .pro-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -1107,7 +1120,7 @@
     .place-card {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-left: 3px solid var(--green);
+        border-left: 1px solid var(--border);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         padding: 15px 16px 16px;
@@ -1129,9 +1142,6 @@
         box-shadow: 0 0 0 2px var(--green), var(--shadow-lift);
     }
 
-    .place-card.cat-coffee { border-left-color: var(--gold); }
-    .place-card.cat-bars   { border-left-color: var(--green-deep); }
-    .place-card.cat-shops  { border-left-color: var(--red); }
 
     .place-head {
         display: flex;
@@ -1401,12 +1411,12 @@
         width: min(640px, calc(100vw - 40px));
         border-radius: 14px;
         background: var(--surface);
-        box-shadow: 0 30px 80px rgba(20,28,23,.4);
+        box-shadow: 0 30px 80px rgba(10,18,44,.4);
         overflow: hidden;
     }
 
     #property-dialog::backdrop {
-        background: rgba(22,32,26,.58);
+        background: rgba(10,18,44,.58);
         backdrop-filter: blur(3px);
     }
 
@@ -1538,7 +1548,7 @@
     #map-canvas {
         height: 100%;
         width: 100%;
-        background: #e8eae4;
+        background: #e8eef8;
     }
 
     .map-rail {
@@ -1574,7 +1584,7 @@
         padding: 5px 9px;
         border-radius: 100px;
         border: 2px solid #fff;
-        box-shadow: 0 2px 6px rgba(20,30,24,.35);
+        box-shadow: 0 2px 6px rgba(10,18,44,.35);
         white-space: nowrap;
         text-align: center;
         transition: transform .12s;
@@ -1635,7 +1645,7 @@
         width: 16px;
         height: 11px;
         border: 2px solid var(--green);
-        background: rgba(45,106,77,.1);
+        background: rgba(4,73,240,.1);
         border-radius: 2px;
     }
 
@@ -1793,12 +1803,12 @@
         .hero {
             background-image:
                 linear-gradient(180deg,
-                    rgba(253,250,245,.95) 0%,
-                    rgba(253,250,245,.88) 42%,
-                    rgba(253,250,245,.62) 72%,
-                    rgba(253,250,245,.38) 100%),
+                    rgba(255,255,255,.95) 0%,
+                    rgba(255,255,255,.88) 42%,
+                    rgba(255,255,255,.62) 72%,
+                    rgba(255,255,255,.38) 100%),
                 url("/broken-arrow/hero.jpg?v=3"),
-                linear-gradient(170deg, #e9dcc6, #a8bfa4);
+                linear-gradient(170deg, #f3f6fb, #bcd4fb);
             background-position: center, 72% center, center;
         }
 
@@ -1892,6 +1902,12 @@
         * { transition-duration: .01ms !important; }
         .logo-track { animation: none; }
     }
+
+    /* Home Hub finish: black headlines, pill buttons, no stripe on rounded cards */
+    .brand, .hero h1 { color: var(--ink); }
+    .search-bar { border-radius: 100px; padding: 8px 8px 8px 22px; }
+    .primary-button { border-radius: 100px; }
+    @media (max-width: 1100px) { .search-bar { border-radius: 24px; padding: 8px; } }
 </style>
 </head>
 
@@ -2844,7 +2860,7 @@
     const sponsors = [
         {
             trade: "Electrical",
-            photo: "/broken-arrow/ad-electrical.jpg",
+            photo: "/home/pro-electrical.webp",
             alt: "An electrician kneeling at an open breaker panel in a garage, testing a circuit with a multimeter", rating: 4.9, reviews: 96, hue: 45,
             name: "Redbud Electric",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Redbud+Electric+Broken+Arrow+OK",
@@ -2854,7 +2870,7 @@
         },
         {
             trade: "Plumbing",
-            photo: "/broken-arrow/ad-plumbing.jpg",
+            photo: "/home/pro-plumbing.webp",
             alt: "A plumber working under a kitchen sink with a pipe wrench, toolbox open on the floor", rating: 4.6, reviews: 341, hue: 205,
             name: "Clear Creek Plumbing",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Clear+Creek+Plumbing+Broken+Arrow+OK",
@@ -2864,7 +2880,7 @@
         },
         {
             trade: "Painting",
-            photo: "/broken-arrow/ad-painting.jpg",
+            photo: "/home/pro-painting.webp",
             alt: "A painter on a ladder cutting in the trim on the exterior of a two-storey house", rating: null, reviews: 0, hue: 340,
             name: "Oak & Brush Painting",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Oak+Brush+Painting+Broken+Arrow+OK",
@@ -2886,7 +2902,7 @@
         },
         {
             trade: "Roofing",
-            photo: "/broken-arrow/ad-roofing.jpg",
+            photo: "/home/pro-roofing.webp",
             alt: "A roofer laying a course of shingles on a pitched roof, nail gun in hand", rating: 4.5, reviews: 402, hue: 12,
             name: "Prairie Shield Roofing",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Prairie+Shield+Roofing+Broken+Arrow+OK",
@@ -2896,7 +2912,7 @@
         },
         {
             trade: "HVAC",
-            photo: "/broken-arrow/ad-hvac.jpg",
+            photo: "/home/pro-hvac.webp",
             alt: "An HVAC technician checking gauges on an outdoor condenser unit beside a brick house", rating: 4.8, reviews: 271, hue: 195,
             name: "Green Country Comfort",
             reviewUrl: "https://www.google.com/maps/search/?api=1&query=Green+Country+Comfort+Broken+Arrow+OK",
@@ -4027,8 +4043,8 @@
                 {
                     interactive: false,
                     style: {
-                        color: "#2d6a4d", weight: 2.5, opacity: .9,
-                        fillColor: "#2d6a4d", fillOpacity: .07
+                        color: "#0449f0", weight: 2.5, opacity: .9,
+                        fillColor: "#0449f0", fillOpacity: .07
                     }
                 }
             ).addTo(map);

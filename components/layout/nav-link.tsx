@@ -33,7 +33,9 @@ export function NavLink({
         "transition-colors",
         // A filled pill marks "you are here" — a shape change as well as a
         // colour one, so it survives greyscale and colour-blindness.
-        isActive ? "bg-accent text-accent-ink" : "text-ink-muted hover:text-ink hover:bg-[#f4ecdb]",
+        isActive
+          ? "bg-accent text-accent-ink"
+          : "text-ink-strong hover:bg-accent-soft hover:text-accent-text",
         className,
       )}
     >

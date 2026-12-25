@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Figtree } from "next/font/google";
 
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -8,14 +8,10 @@ import { siteConfig } from "@/lib/config/site";
 
 import "./globals.css";
 
-/**
- * Poppins is not a variable font, so the weights are listed: 400 body,
- * 500/600 UI, 700/800 headlines — the same set the Broken Arrow page uses.
- */
-const poppins = Poppins({
+/** Figtree is variable, so one file covers body, UI and headline weights. */
+const figtree = Figtree({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-poppins",
+  variable: "--font-figtree",
   display: "swap",
 });
 
@@ -48,13 +44,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1b3d2e",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={figtree.variable}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
