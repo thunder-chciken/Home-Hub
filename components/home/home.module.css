@@ -164,14 +164,15 @@
   }
 }
 
-/* The street tucks up behind the search bar and fades into the white page. */
+/* The street tucks up behind the search bar; its sky fades into the white header. */
 .street {
   position: relative;
   z-index: 1;
   width: 100%;
-  aspect-ratio: 2041 / 770;
-  margin-top: clamp(-74px, -4.4vw, -20px);
-  mask-image: linear-gradient(180deg, transparent 0, #000 16%);
+  aspect-ratio: 1920 / 1088;
+  /* The sky (the top 19vw of the video) rises behind the headline. */
+  margin-top: calc(clamp(-74px, -4.4vw, -20px) - 18.9vw);
+  mask-image: linear-gradient(180deg, transparent 0, #000 34%);
   animation: street 1.5s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   transform-origin: 50% 100%;
 }
@@ -610,8 +611,8 @@
     margin: 8px 0 0;
   }
   .street {
-    aspect-ratio: 5 / 4;
-    margin-top: -26px;
+    aspect-ratio: 5 / 6;
+    margin-top: calc(-26px - 26vw);
   }
   .banner {
     aspect-ratio: auto;
