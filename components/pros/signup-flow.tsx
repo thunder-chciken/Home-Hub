@@ -29,6 +29,7 @@ import {
   Zap,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
@@ -51,6 +52,12 @@ import { demoBusinesses } from "@/lib/pros/demo-data";
 import { TRADE_SAMPLES, type TradeSample } from "@/lib/pros/signup-samples";
 import { PLAN_NAMES, PLAN_TINTS, type ProPlan } from "@/lib/pros/types";
 import { cn } from "@/lib/utils";
+
+const ServiceAreaMap = dynamic(() => import("@/components/pros/service-area-map"), {
+  ssr: false,
+  loading: () => <div className="size-full animate-pulse bg-[#e8f0ff]" />,
+});
+const TOWN_NAMES = Object.fromEntries(cities.map((c) => [c.slug, c.name]));
 
 /**
  * Practice sign-up for a home service pro. Modelled on how Angi, Thumbtack,
@@ -139,7 +146,7 @@ function answersFor(t: TradeSample, plan: ProPlan = "featured"): Answers {
     services: t.services.slice(0, 4),
     emergency: true,
     estimates: true,
-    towns: ["broken-arrow", "tulsa"],
+    towns: ["broken-arrow"],
     radius: "25",
     description: t.description,
     years: 12,
@@ -790,15 +797,15 @@ function AreaStep({ a, set, next }: StepProps) {
       onNext={next}
     >
       <div className={cn(CARD, "overflow-hidden")}>
-        <div className="relative aspect-[16/8] bg-[#e8f0ff]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static map art */}
-          <img
-            src="/maps/tulsa-metro-base-blue.webp"
-            alt="Map of the Tulsa metro"
-            className="absolute inset-0 size-full object-cover"
+        <div className="relative isolate aspect-[4/3] bg-[#e8f0ff] sm:aspect-[16/10]">
+          <ServiceAreaMap
+            towns={a.towns}
+            names={TOWN_NAMES}
+            miles={Number(a.radius)}
+            onToggle={toggle}
           />
-          <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[13px] font-semibold text-[var(--ios-label)] shadow backdrop-blur">
-            Tulsa metro · {a.towns.length} {a.towns.length === 1 ? "town" : "towns"}
+          <span className="pointer-events-none absolute top-3 left-3 z-[500] rounded-full bg-white/90 px-3 py-1 text-[13px] font-semibold text-[var(--ios-label)] shadow backdrop-blur">
+            {a.towns.length} {a.towns.length === 1 ? "town" : "towns"} · up to {a.radius} miles
           </span>
         </div>
         <div className="flex flex-wrap gap-2 p-4">
