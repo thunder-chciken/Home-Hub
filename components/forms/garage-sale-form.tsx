@@ -291,14 +291,24 @@ export function GarageSaleForm({
               />
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2">
               <Field
                 id="startDate"
-                label="Date"
+                label="First day"
                 type="date"
+                hint="The day your sale opens."
                 required
                 errors={fieldErrors.startDate}
               />
+              <Field
+                id="endDate"
+                label="Last day"
+                type="date"
+                hint="Leave blank for a one-day sale. Up to 2 weeks, same hours each day."
+                errors={fieldErrors.endDate}
+              />
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
               <Field
                 id="startTime"
                 label="Starts"
@@ -324,6 +334,10 @@ export function GarageSaleForm({
               hint="Optional. Shown on the listing so people know your backup day."
               errors={fieldErrors.rainDate}
             />
+            <p className="text-ink-muted text-sm">
+              Your listing comes off the site as soon as the sale ends, and we delete it a week
+              after that.
+            </p>
 
             {/* ------------------------------------------------------------ */}
             <fieldset className="border-line border-t pt-5">
@@ -332,7 +346,8 @@ export function GarageSaleForm({
               </legend>
               <p className="text-ink-muted mt-1 text-sm leading-relaxed">
                 You can change this later, or take the listing down entirely. Either way the whole
-                listing — address included — is deleted when the sale ends.
+                listing comes off the site when the sale ends, and we delete it, address included,
+                a week later.
               </p>
               <div className="mt-3 space-y-2">
                 {REVEAL_OPTIONS.map((option, index) => (

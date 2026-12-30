@@ -79,6 +79,7 @@ export type ListingRow = {
   confirmed_at: string;
   created_at: string;
   updated_at: string;
+  expires_at?: string;
   photos?: PhotoRow[];
   agent?: AgentRow | null;
 };
@@ -146,6 +147,7 @@ export function toListing(r: ListingRow): Listing {
     ModificationTimestamp: r.updated_at,
     confirmedAt: r.confirmed_at,
     createdAt: r.created_at,
+    expiresAt: r.expires_at,
   };
 }
 
@@ -338,11 +340,13 @@ async function syncPhotos(agentId: string, listingId: string, photos: ListingPho
 /** Small updates from the listings list: status, "still for sale". */
 export async function updateListing(
   id: string,
-  patch: { standardStatus?: StandardStatus; confirmedAt?: string },
+  patch: { standardStatus?: StandardStatus; confirmedAt?: string; expiresAt?: string },
 ): Promise<void> {
   const row: Record<string, unknown> = {};
   if (patch.standardStatus) row.standard_status = patch.standardStatus;
   if (patch.confirmedAt) row.confirmed_at = patch.confirmedAt;
+  // The database clamps this to 180 days from today.
+  if (patch.expiresAt) row.expires_at = patch.expiresAt;
   const { error } = await db().from("agent_listings").update(row).eq("id", id);
   if (error) fail("Could not update the listing", error);
 }

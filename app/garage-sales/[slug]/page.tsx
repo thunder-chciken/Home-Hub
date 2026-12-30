@@ -160,6 +160,21 @@ export default async function GarageSaleDetailPage(props: PageProps<"/garage-sal
                           day: "numeric",
                         })}
                       </time>
+                      {formatInMarketTimezone(sale.startAt, { dateStyle: "short" }) !==
+                      formatInMarketTimezone(sale.endAt, { dateStyle: "short" }) ? (
+                        <>
+                          {" "}
+                          through{" "}
+                          <time dateTime={sale.endAt}>
+                            {formatInMarketTimezone(sale.endAt, {
+                              weekday: "long",
+                              month: "long",
+                              day: "numeric",
+                            })}
+                          </time>
+                          <span className="text-ink-muted block">Same hours each day</span>
+                        </>
+                      ) : null}
                     </dd>
                   </div>
                   <div className="flex items-start gap-2">

@@ -67,11 +67,14 @@ export function fairHousingFlags(text: string): FairHousingFlag[] {
 /** Why a listing is, or is not, showing on the public town pages. */
 export type Visibility =
   | { shown: true; label: string }
-  | { shown: false; reason: "waiting" | "removed" | "stale" | "sold-expired" };
+  | { shown: false; reason: "waiting" | "removed" | "stale" | "sold-expired" | "expired" };
 
 export function visibility(listing: Listing, now = Date.now()): Visibility {
   if (listing.review === "removed") return { shown: false, reason: "removed" };
   if (listing.review === "waiting") return { shown: false, reason: "waiting" };
+  if (listing.expiresAt && Date.parse(listing.expiresAt) <= now) {
+    return { shown: false, reason: "expired" };
+  }
 
   if (listing.StandardStatus === "Closed") {
     const since = now - Date.parse(listing.StatusChangeTimestamp);
@@ -90,6 +93,12 @@ export function visibility(listing: Listing, now = Date.now()): Visibility {
 export function daysUntilStale(listing: Listing, now = Date.now()): number {
   const left = FRESH_DAYS - (now - Date.parse(listing.confirmedAt)) / DAY;
   return Math.max(0, Math.ceil(left));
+}
+
+/** Whole days until the listing comes down for good, or null if unknown. */
+export function daysUntilExpiry(listing: Listing, now = Date.now()): number | null {
+  if (!listing.expiresAt) return null;
+  return Math.max(0, Math.ceil((Date.parse(listing.expiresAt) - now) / DAY));
 }
 
 /** "Open house Sat" for an open house in the next 7 days, else null. */

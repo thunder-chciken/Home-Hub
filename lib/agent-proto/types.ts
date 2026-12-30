@@ -88,10 +88,16 @@ export type Listing = {
   /** Last time the agent confirmed the home is still available. */
   confirmedAt: string;
   createdAt: string;
+  /** When the listing comes down for good (180 days, renewable). */
+  expiresAt?: string;
 };
 
 /** How long a listing stays up without the agent confirming it. */
 export const FRESH_DAYS = 14;
+/** How long a listing runs before it is deleted (about six months). */
+export const LISTING_DAYS = 180;
+/** The agent is emailed this many days before it comes down. */
+export const LISTING_NOTICE_DAYS = 14;
 /** How long a sold home stays on the site. */
 export const SOLD_DAYS = 30;
 export const MAX_PHOTOS = 40;

@@ -131,14 +131,15 @@ export async function listGarageSales(
 
   if (filters.thisWeekendOnly) {
     const { start, end } = weekendWindow(now);
-    sales = sales.filter((sale) => {
-      const startAt = new Date(sale.startAt);
-      return startAt >= start && startAt < end;
-    });
+    // Any overlap counts, so a sale running all week shows up for the weekend.
+    sales = sales.filter((sale) => new Date(sale.startAt) < end && new Date(sale.endAt) > start);
   }
 
   if (filters.date) {
-    sales = sales.filter((sale) => marketDateKey(sale.startAt) === filters.date);
+    const wanted = filters.date;
+    sales = sales.filter(
+      (sale) => marketDateKey(sale.startAt) <= wanted && marketDateKey(sale.endAt) >= wanted,
+    );
   }
 
   if (filters.marketSlug) {

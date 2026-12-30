@@ -596,3 +596,41 @@ sorted out — ${siteConfig.url}/garage-sales/post
     userId: params.userId,
   };
 }
+
+// -----------------------------------------------------------------------------
+// Agent listings
+// -----------------------------------------------------------------------------
+
+/** Sent once, 14 days before a listing's six months are up. */
+export function listingExpiringEmail(params: {
+  to: string;
+  agentName: string;
+  address: string;
+  endsOn: string;
+  daysLeft: number;
+  userId?: string | null;
+}): EmailMessage {
+  const subject = `${params.address} comes down in ${params.daysLeft} ${params.daysLeft === 1 ? "day" : "days"}`;
+  const link = `${siteConfig.url}/agents/panel`;
+
+  const text = `Hi ${params.agentName},
+
+Your listing at ${params.address} has been up for almost six months. It will be taken down and deleted on ${params.endsOn}.
+
+Still for sale? Open your dashboard and tap "Keep it up 6 more months":
+${link}
+
+If it sold or you no longer have the listing, you don't need to do anything.
+
+— ${siteConfig.name}`;
+
+  const html = layout(
+    `<p style="margin:0 0 12px">Hi ${escapeHtml(params.agentName)},</p>
+     <p style="margin:0 0 12px">Your listing at <strong>${escapeHtml(params.address)}</strong> has been up for almost six months. It will be taken down and deleted on <strong>${escapeHtml(params.endsOn)}</strong>.</p>
+     <p style="margin:0 0 12px">Still for sale? Tap <strong>Keep it up 6 more months</strong> in your dashboard.</p>
+     ${button(link, "Open my dashboard")}
+     <p style="margin:0">If it sold or you no longer have the listing, you don't need to do anything.</p>`,
+  );
+
+  return { to: params.to, subject, text, html, type: "agent.listing_expiring", userId: params.userId };
+}

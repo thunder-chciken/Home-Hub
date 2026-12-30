@@ -61,6 +61,7 @@ export async function submitGarageSale(
     zipCode: formData.get("zipCode"),
     neighborhood: formData.get("neighborhood") ?? "",
     startDate: formData.get("startDate"),
+    endDate: formData.get("endDate") ?? "",
     startTime: formData.get("startTime"),
     endTime: formData.get("endTime"),
     rainDate: formData.get("rainDate") ?? "",
@@ -107,7 +108,12 @@ export async function submitGarageSale(
   // not published an hour late. Both states are Central today; the timezone
   // becomes a per-market value the day coverage crosses one.
   const startAt = zonedTimeToUtc(input.startDate, input.startTime, siteConfig.coverage.timeZone);
-  const endAt = zonedTimeToUtc(input.startDate, input.endTime, siteConfig.coverage.timeZone);
+  // A multi-day sale keeps the same hours each day and ends on its last day.
+  const endAt = zonedTimeToUtc(
+    input.endDate || input.startDate,
+    input.endTime,
+    siteConfig.coverage.timeZone,
+  );
   const revealAt = resolveRevealAt(input.revealOption, startAt);
 
   const user = await getCurrentUser();

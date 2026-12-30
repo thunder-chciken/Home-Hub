@@ -29,7 +29,7 @@ export default async function PostGarageSalePage() {
           { href: "/garage-sales", label: "Garage sales" },
           { href: "/garage-sales/post", label: "Post a garage sale" },
         ]}
-        description="Free, and you choose when your exact address becomes visible. The listing and the address are deleted when the sale ends."
+        description="Free, and you choose when your exact address becomes visible. Your sale can run up to 2 weeks. It comes off the site when it ends and is deleted a week later."
       />
 
       <Container width="default" className="py-10 lg:py-14">

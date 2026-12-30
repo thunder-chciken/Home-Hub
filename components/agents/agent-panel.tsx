@@ -18,7 +18,14 @@ import { ListingStats } from "@/components/agents/listing-stats";
 import { Avatar, Notice, PhotoImage } from "@/components/agents/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { daysUntilStale, money, openHouseBadge, visibility } from "@/lib/agent-proto/rules";
+import {
+  daysUntilExpiry,
+  daysUntilStale,
+  money,
+  openHouseBadge,
+  visibility,
+} from "@/lib/agent-proto/rules";
+import { LISTING_DAYS, LISTING_NOTICE_DAYS } from "@/lib/agent-proto/types";
 import {
   deleteListing,
   getAgent,
@@ -311,6 +318,10 @@ function ListingRow({
   const vis = visibility(l);
   const open = openHouseBadge(l);
   const left = daysUntilStale(l);
+  const runsOut = daysUntilExpiry(l);
+  const endsOn = l.expiresAt
+    ? new Date(l.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    : "";
 
   const act = async (work: () => Promise<void>, msg: string) => {
     try {
@@ -348,6 +359,8 @@ function ListingRow({
     where = <Badge tone="danger">Hidden · confirm it&rsquo;s still for sale</Badge>;
   } else if (vis.reason === "sold-expired") {
     where = <Badge tone="neutral">Sold · off the site after 30 days</Badge>;
+  } else if (vis.reason === "expired") {
+    where = <Badge tone="danger">Six months are up · being taken down</Badge>;
   } else {
     where = <Badge tone="danger">Removed by Home Hub</Badge>;
   }
@@ -370,6 +383,36 @@ function ListingRow({
           {townName(l.town)} · {l.BedroomsTotal} bd · {l.BathroomsTotalInteger} ba ·{" "}
           {l.LivingArea.toLocaleString()} sq ft · {l.photos.length} photos
         </p>
+        {runsOut !== null && l.StandardStatus !== "Closed" ? (
+          <div
+            className={`mt-2 flex flex-wrap items-center gap-2 text-sm ${
+              runsOut <= LISTING_NOTICE_DAYS ? "text-danger font-medium" : "text-ink-muted"
+            }`}
+          >
+            <span>
+              {runsOut <= LISTING_NOTICE_DAYS
+                ? `Comes down ${endsOn} (${runsOut} ${runsOut === 1 ? "day" : "days"} left)`
+                : `Up until ${endsOn}`}
+            </span>
+            {runsOut <= LISTING_NOTICE_DAYS ? (
+              <Button
+                size="sm"
+                variant="highlight"
+                onClick={() =>
+                  act(
+                    () =>
+                      updateListing(l.ListingKey, {
+                        expiresAt: new Date(Date.now() + LISTING_DAYS * 86_400_000).toISOString(),
+                      }),
+                    "Done. It stays up for another six months.",
+                  )
+                }
+              >
+                <RotateCcw aria-hidden="true" /> Keep it up 6 more months
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <label className="text-ink-muted flex items-center gap-2 text-sm">

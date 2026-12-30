@@ -96,7 +96,9 @@ export function ListingView({ id }: { id: string }) {
             ? ": it's waiting for Home Hub approval."
             : vis.reason === "stale"
               ? ": the agent needs to confirm it's still for sale."
-              : "."}
+              : vis.reason === "expired"
+                ? ": its six months are up."
+                : "."}
         </Notice>
       ) : null}
 

@@ -85,6 +85,20 @@ const isoTime = z
   .trim()
   .regex(/^\d{2}:\d{2}$/, "Use the time picker");
 
+/**
+ * How long one listing may run. A sale is one day by default; a poster can
+ * stretch it to two weeks (same hours every day), never more. Once the last
+ * day ends it is off the site at once, and the record itself is deleted a
+ * week later by the daily clean-up job (app/api/cron/cleanup).
+ */
+export const MAX_SALE_DAYS = 14;
+export const DELETE_SALE_AFTER_DAYS = 7;
+
+/** Whole days from one YYYY-MM-DD to another. */
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
 const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
 
 export const garageSaleSchema = z
@@ -122,6 +136,8 @@ export const garageSaleSchema = z
     neighborhood: optionalText(120),
 
     startDate: isoDate,
+    /** Last day of the sale. Blank means a one-day sale. */
+    endDate: isoDate.optional().or(z.literal("")),
     startTime: isoTime,
     endTime: isoTime,
     rainDate: isoDate.optional().or(z.literal("")),
@@ -148,6 +164,14 @@ export const garageSaleSchema = z
   .refine((data) => data.endTime > data.startTime, {
     message: "The sale has to end after it starts",
     path: ["endTime"],
+  })
+  .refine((data) => !data.endDate || daysBetween(data.startDate, data.endDate) >= 0, {
+    message: "The last day can't be before the first day",
+    path: ["endDate"],
+  })
+  .refine((data) => !data.endDate || daysBetween(data.startDate, data.endDate) < MAX_SALE_DAYS, {
+    message: `A sale can run for up to ${MAX_SALE_DAYS / 7} weeks`,
+    path: ["endDate"],
   })
   .refine(
     (data) => {

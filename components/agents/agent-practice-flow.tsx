@@ -1384,6 +1384,14 @@ function Dashboard({
   addListing: () => void;
 }) {
   const [confirmed, setConfirmed] = useState(false);
+  // Listings run 180 days (lib/agent-proto/types.ts LISTING_DAYS).
+  const [sixMonthsOut] = useState(() =>
+    new Date(Date.now() + 180 * 86_400_000).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }),
+  );
   const checks = useMemo(
     () => [
       { label: "License found", done: true },
@@ -1614,6 +1622,15 @@ function Dashboard({
                       "Still for sale"
                     )}
                   </motion.button>
+                </div>
+                <div className="relative px-4 py-3">
+                  <Sep />
+                  <p className="text-[14px] text-[var(--ios-secondary)]">
+                    Up for 6 months, until{" "}
+                    <span className="font-semibold text-[var(--ios-label)]">{sixMonthsOut}</span>.
+                    We&rsquo;ll email you 2 weeks before it comes down, and one tap keeps it up
+                    another 6 months.
+                  </p>
                 </div>
               </div>
             )}

@@ -15,7 +15,7 @@ import { features } from "@/lib/env/server";
  * The town pages are plain HTML in /public, so they fetch this and drop the
  * homes into their grid. Reads go through the publishable key: row-level
  * security only lets out approved listings, and the 14-day "still for sale"
- * and 30-day sold rules are applied here (lib/agent-proto/rules.ts), so a
+ * and 30-day sold rules, and the six-month limit, are applied here (lib/agent-proto/rules.ts), so a
  * stale listing never reaches a page.
  */
 
@@ -39,6 +39,7 @@ type Row = {
   review: Listing["review"];
   confirmed_at: string;
   created_at: string;
+  expires_at: string;
   photos: { storage_path: string; position: number }[];
   agent: { full_name: string; brokerage: string } | null;
 };
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await db
     .from("agent_listings")
     .select(
-      "id, unparsed_address, town, list_price_cents, bedrooms_total, bathrooms_total_integer, living_area, standard_status, status_change_timestamp, open_house_date, open_house_end, review, confirmed_at, created_at, photos:agent_listing_photos(storage_path, position), agent:agents(full_name, brokerage)",
+      "id, unparsed_address, town, list_price_cents, bedrooms_total, bathrooms_total_integer, living_area, standard_status, status_change_timestamp, open_house_date, open_house_end, review, confirmed_at, created_at, expires_at, photos:agent_listing_photos(storage_path, position), agent:agents(full_name, brokerage)",
     )
     .eq("town", town)
     .eq("review", "approved")
@@ -77,6 +78,7 @@ export async function GET(request: NextRequest) {
           StandardStatus: r.standard_status,
           StatusChangeTimestamp: r.status_change_timestamp,
           confirmedAt: r.confirmed_at,
+          expiresAt: r.expires_at,
         } as Listing).shown,
     )
     .map((r) => {

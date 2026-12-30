@@ -23,11 +23,18 @@ export function GarageSaleCard({
 }) {
   const revealed = isAddressRevealed(sale, now);
 
-  const day = formatInMarketTimezone(sale.startAt, {
+  const firstDay = formatInMarketTimezone(sale.startAt, {
     weekday: "long",
     month: "short",
     day: "numeric",
   });
+  const lastDay = formatInMarketTimezone(sale.endAt, {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  });
+  // A multi-day sale runs the same hours each day, through its last day.
+  const day = firstDay === lastDay ? firstDay : `${firstDay} – ${lastDay}`;
   const startTime = formatInMarketTimezone(sale.startAt, { hour: "numeric", minute: "2-digit" });
   const endTime = formatInMarketTimezone(sale.endAt, { hour: "numeric", minute: "2-digit" });
 
