@@ -1091,6 +1091,33 @@
        comes from its owner's own upload.
        ============================================================ */
 
+    /* --- Garage sales: same card as Eat & Shop, filled from /api/garage-sales.
+       Only the area is ever shown here; the street address lives on the sale
+       page and appears at the poster's chosen time. --- */
+    .sales-section { padding: 52px 0 58px; background: var(--surface); }
+    .sales-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .sale-card { cursor: pointer; }
+    .sale-card .place-tag { color: #0338c0; background: #e8f0ff; }
+    .sale-card .place-tag.is-demo { color: #8a6200; background: #fff7d6; }
+    .sale-count {
+        position: absolute; right: 10px; bottom: 10px;
+        font-size: 11.5px; font-weight: 700; color: #fff;
+        background: rgba(0,0,0,.62); border-radius: 100px; padding: 3px 9px;
+    }
+    .sale-when { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 8px; }
+    .sale-noimg {
+        position: absolute; inset: 0; display: grid; place-items: center;
+        color: var(--ink-faint); font-size: 13px; font-weight: 600;
+    }
+    .sale-card .place-actions { grid-template-columns: 1fr; margin-top: auto; padding-top: 12px; }
+    .sales-empty {
+        border: 1px dashed var(--border); border-radius: var(--radius);
+        padding: 28px; text-align: center; color: var(--ink-faint); font-size: 14px;
+    }
+    @media (max-width: 1399px) { .sales-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 899px)  { .sales-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sales-section { padding: 36px 0 38px; } }
+    @media (max-width: 599px)  { .sales-grid { grid-template-columns: 1fr; } }
+
     .places-section {
         padding: 52px 0 58px;
         background: var(--page);
@@ -2028,6 +2055,7 @@
             <a href="#homes" class="active">Homes</a>
             <a href="#services">Home Services</a>
             <a href="#around">Eat &amp; Shop</a>
+            <a href="#sales">Garage Sales</a>
             <a href="#directory">Directory</a>
             <a href="#about">About</a>
         </nav>
@@ -2264,6 +2292,34 @@
                 alongside the homes because somebody deciding where to live
                 wants to know what is open on a Saturday morning.
             </p>
+
+        </div>
+    </section>
+
+    <!-- GARAGE SALES -->
+
+    <section class="sales-section" id="sales">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">Garage sales</div>
+                    <h2>Garage sales in Broken Arrow</h2>
+                    <p class="section-description">
+                        Posted by neighbors and checked by a person first. Exact
+                        addresses show up shortly before each sale.
+                    </p>
+                </div>
+
+                <div class="directory-actions">
+                    <a class="outline-button" href="/garage-sales/post">Post your sale free</a>
+                    <small><a href="/garage-sales">See every sale in the Tulsa area</a></small>
+                </div>
+            </div>
+
+            <div class="sales-grid" id="sales-grid">
+                <p class="sales-empty">Loading this week&rsquo;s sales&hellip;</p>
+            </div>
 
         </div>
     </section>
@@ -3698,6 +3754,7 @@
        comes back from /api/agent-listings (approved, current listings only)
        and joins the top of the homes grid. */
     loadAgentListings();
+    loadGarageSales();
     loadProBusinesses();
 
     /* HOME SERVICE BUSINESSES (business panel)
@@ -3749,6 +3806,56 @@
         renderTradeFilters();
         renderSponsors();
         renderDirectory();
+    }
+
+    /* Garage sales for Broken Arrow ZIPs, with the cover photo. */
+    async function loadGarageSales() {
+        const grid = document.getElementById("sales-grid");
+        if (!grid) return;
+        const empty = `<p class="sales-empty">No sales posted right now.
+            <a href="/garage-sales/post">Post yours free</a>, it takes two minutes.</p>`;
+        let rows;
+        try {
+            const res = await fetch("/api/garage-sales?town=broken-arrow");
+            rows = res.ok ? await res.json() : [];
+        } catch (e) {
+            rows = [];
+        }
+        if (!Array.isArray(rows) || !rows.length) { grid.innerHTML = empty; return; }
+
+        const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const tz = { timeZone: "America/Chicago" };
+        const day = iso => new Date(iso).toLocaleDateString("en-US", { ...tz, weekday: "short", month: "short", day: "numeric" });
+        const time = iso => new Date(iso).toLocaleTimeString("en-US", { ...tz, hour: "numeric", minute: "2-digit" }).replace(":00", "");
+
+        grid.innerHTML = rows.map(sale => {
+            const href = "/garage-sales/" + encodeURIComponent(sale.slug);
+            const first = day(sale.startAt), last = day(sale.endAt);
+            const when = (first === last ? first : first + " – " + last) +
+                " &middot; " + time(sale.startAt) + " – " + time(sale.endAt);
+            const photo = /^https:\/\//.test(sale.photo)
+                ? `<img src="${esc(sale.photo)}" alt="" loading="lazy" decoding="async">`
+                : `<span class="sale-noimg">No photos yet</span>`;
+            return `
+            <article class="place-card sale-card" onclick="location.href='${href}'">
+                <a class="place-photo" href="${href}" tabindex="-1" aria-hidden="true">
+                    ${photo}
+                    <span class="place-tags">
+                        <span class="place-tag">${esc(sale.neighborhood || "Broken Arrow")}</span>
+                        ${sale.isDemo ? `<span class="place-tag is-demo">Sample</span>` : ""}
+                    </span>
+                    ${sale.photoCount > 1 ? `<span class="sale-count">${sale.photoCount} photos</span>` : ""}
+                </a>
+                <div class="place-body">
+                    <h3 class="place-name">${esc(sale.title)}</h3>
+                    <p class="sale-when">${when}</p>
+                    <p class="place-features">${(sale.items || []).map(esc).join(" &middot; ")}</p>
+                    <div class="place-actions">
+                        <a href="${href}">See the sale</a>
+                    </div>
+                </div>
+            </article>`;
+        }).join("");
     }
 
     async function loadAgentListings() {
