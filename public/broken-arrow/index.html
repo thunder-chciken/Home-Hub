@@ -987,7 +987,6 @@
     .directory-actions small { font-size: 11.5px; color: var(--ink-faint); }
     a.outline-button { display: inline-block; text-align: center; }
 
-    .place-hours { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 
     .place-directions {
         font-size: 12px;
@@ -1078,8 +1077,9 @@
 
     /* ============================================================
        AROUND TOWN — restaurants, coffee, bars and shops.
-       No photographs: a restaurant's own photos belong to whoever
-       shot them, and these cards read fine without them.
+       Same card as the Eat & Shop sign-up preview. The sample photos
+       are AI-made for these fictional places; a real place's photo
+       comes from its owner's own upload.
        ============================================================ */
 
     .places-section {
@@ -1124,10 +1124,9 @@
     .place-card {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-left: 1px solid var(--border);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
-        padding: 15px 16px 16px;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         text-align: left;
@@ -1146,85 +1145,163 @@
         box-shadow: 0 0 0 2px var(--green), var(--shadow-lift);
     }
 
-
-    .place-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 11px;
+    .place-photo {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background: #f3f6fb;
+        overflow: hidden;
     }
+
+    .place-photo img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .5s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .place-card:hover .place-photo img { transform: scale(1.04); }
+
+    .place-tags { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
 
     .place-tag {
-        font-size: 9.5px;
-        font-weight: 800;
-        letter-spacing: .1em;
-        text-transform: uppercase;
-        color: var(--green);
-        background: var(--green-tint);
-        border-radius: 100px;
-        padding: 5px 10px;
-        white-space: nowrap;
-    }
-
-    .cat-coffee .place-tag { color: #8a5f17; background: #f7efdd; }
-    .cat-bars   .place-tag { color: var(--green-deep); background: var(--green-tint); }
-    .cat-shops  .place-tag { color: var(--red); background: #f8e7e3; }
-
-    .place-dollars {
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: .05em;
-        color: var(--ink-faint);
-    }
-
-    .place-name {
-        font-size: 16.5px;
-        font-weight: 800;
-        line-height: 1.2;
-        letter-spacing: -.028em;
-        margin-bottom: 5px;
-    }
-
-    .place-kind {
         font-size: 11.5px;
         font-weight: 700;
-        color: var(--ink-faint);
-        margin-bottom: 9px;
+        border-radius: 100px;
+        padding: 3px 10px;
+        white-space: nowrap;
+        color: #a34f00;
+        background: #fff1e0;
     }
 
-    .place-blurb {
-        font-size: 12.5px;
-        line-height: 1.55;
-        color: var(--ink-soft);
-        margin-bottom: 14px;
+    .cat-coffee .place-tag { color: #7a5230; background: #f4ece3; }
+    .cat-bars   .place-tag { color: #8a6200; background: #fff7d6; }
+    .cat-shops  .place-tag { color: #5b2fc2; background: #efe8ff; }
+
+    .place-deal {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        display: flex;
+    }
+
+    .place-deal span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        background: #ff3b30;
+        color: #fff;
+        font-size: 11.5px;
+        font-weight: 700;
+        border-radius: 100px;
+        padding: 3px 10px;
+        box-shadow: 0 2px 6px rgba(0,0,0,.18);
+    }
+
+    .place-deal svg { width: 12px; height: 12px; flex: 0 0 auto; }
+    .place-deal em { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+    .place-body {
+        padding: 14px 15px 15px;
+        display: flex;
+        flex-direction: column;
         flex-grow: 1;
     }
 
-    .place-foot {
-        border-top: 1px solid var(--border-soft);
-        padding-top: 11px;
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
+    .place-title { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+
+    .place-mono {
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(#a7a7ad, #86868c);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
     }
 
-    .place-street { font-size: 12px; color: var(--ink-faint); }
+    .place-title > div { min-width: 0; }
 
-    .place-phone {
-        display: block;
-        text-align: center;
-        padding: 9px 6px;
-        border-radius: 8px;
-        border: 1.5px solid var(--green);
-        color: var(--green-dark);
+    .place-name {
+        font-size: 16px;
         font-weight: 700;
-        font-size: 12.5px;
-        white-space: nowrap;
-        transition: background .15s, color .15s;
+        line-height: 1.25;
+        letter-spacing: -.01em;
+        color: var(--ink);
     }
 
-    .place-phone:hover { background: var(--green); color: #fff; }
+    .place-kind { font-size: 12.5px; color: var(--ink-faint); margin-top: 1px; }
+
+    .place-blurb {
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--ink);
+        margin-bottom: 8px;
+        flex-grow: 1;
+    }
+
+    .place-features { font-size: 11.5px; color: var(--ink-faint); margin-bottom: 8px; }
+
+    .place-open { font-size: 12.5px; color: var(--ink-faint); }
+    .place-open b { font-weight: 600; margin-right: 5px; color: #d70015; }
+    .place-open b.is-open { color: #248a3d; }
+
+    .place-street { font-size: 12.5px; color: var(--ink-faint); margin-top: 2px; }
+
+    .place-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .place-actions a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 36px;
+        border-radius: 100px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        background: #e8f0ff;
+        color: #0338c0;
+        transition: filter .15s, transform .1s;
+    }
+
+    .place-actions a.place-call { background: #34c759; color: #fff; }
+    .place-actions a:hover { filter: brightness(.95); }
+    .place-actions a:active { transform: scale(.97); }
+    .place-actions svg { width: 14px; height: 14px; }
+
+    /* The map's side rail is two narrow columns: keep the photo, name,
+       hours and buttons, drop the rest.                                 */
+    .map-rail .place-mono,
+    .map-rail .place-blurb,
+    .map-rail .place-features { display: none; }
+    .map-rail .place-body { padding: 10px 11px 11px; }
+    .map-rail .place-title { margin-bottom: 5px; }
+    .map-rail .place-name { font-size: 14px; }
+    .map-rail .place-kind,
+    .map-rail .place-open,
+    .map-rail .place-street { font-size: 11.5px; }
+    .map-rail .place-tag,
+    .map-rail .place-deal span { font-size: 10.5px; padding: 2px 8px; }
+    .map-rail .place-tags { top: 7px; left: 7px; }
+    .map-rail .place-deal { left: 7px; right: 7px; bottom: 7px; }
+    .map-rail .place-actions { gap: 6px; margin-top: 9px; }
+    .map-rail .place-actions a { height: 32px; font-size: 12px; gap: 4px; }
+    .map-rail .place-actions svg { width: 12px; height: 12px; }
 
     .places-note {
         margin-top: 22px;
@@ -3253,108 +3330,165 @@
             kind: "American \u00b7 Breakfast all day",
             blurb: "Counter seats, bottomless coffee and a chicken-fried steak the size of the plate.",
             street: "118 S Main St", phone: "0201",
-            coords: [36.033288, -95.790835]
+            coords: [36.033288, -95.790835],
+            photo: "place-diner.jpg", features: ["Dine-in","Takeout","Breakfast all day"]
         },
         {
             name: "Tallgrass Smokehouse", cat: "food", price: "$$",
             kind: "Barbecue \u00b7 Smoked daily",
             blurb: "Brisket by the pound until it runs out, which on a Saturday is early afternoon.",
             street: "2240 W Kenosha St", phone: "0202",
-            coords: [36.060891, -95.820926]
+            coords: [36.060891, -95.820926],
+            photo: "place-bbq.jpg", features: ["Dine-in","Takeout","Catering"]
         },
         {
             name: "Rose District Taqueria", cat: "food", price: "$",
             kind: "Mexican \u00b7 Tacos & tortas",
             blurb: "Street tacos, three salsas on the table and a line out the door at lunch.",
             street: "210 S Main St", phone: "0203",
-            coords: [36.0319, -95.7906]
+            coords: [36.0319, -95.7906],
+            photo: "place-food.jpg", features: ["Dine-in","Takeout","Patio","Kid-friendly"],
+            deal: "Taco Tuesday: 3 tacos for $6"
         },
         {
             name: "Cedar & Clay Pizzeria", cat: "food", price: "$$",
             kind: "Pizza \u00b7 Wood-fired",
             blurb: "Thin crust out of a brick oven, a short wine list and patio tables in the summer.",
             street: "1512 E Kenosha St", phone: "0204",
-            coords: [36.0604, -95.78]
+            coords: [36.0604, -95.78],
+            photo: "place-pizza.jpg", features: ["Dine-in","Patio","Beer & wine"]
         },
         {
             name: "Prairie Noodle House", cat: "food", price: "$$",
             kind: "Ramen \u00b7 Asian",
             blurb: "Tonkotsu, spicy miso and a handful of small plates. Narrow room, open late.",
             street: "905 E New Orleans St", phone: "0205",
-            coords: [36.017401, -95.746232]
+            coords: [36.017401, -95.746232],
+            photo: "place-ramen.jpg", features: ["Dine-in","Takeout","Open late"], hours: "late"
         },
         {
             name: "Olive Avenue Fish Fry", cat: "food", price: "$$",
             kind: "Seafood \u00b7 Family style",
             blurb: "Catfish, hush puppies and sweet tea in a room that has not changed in thirty years.",
             street: "3300 S Olive Ave", phone: "0206",
-            coords: [36.018552, -95.833117]
+            coords: [36.018552, -95.833117],
+            photo: "place-fish.jpg", features: ["Dine-in","Takeout","Kid-friendly"]
         },
         {
             name: "Water Tower Coffee Co.", cat: "coffee", price: "$",
             kind: "Coffee \u00b7 Roasted in house",
             blurb: "Single-origin pour-overs, big windows and enough outlets to work a morning.",
             street: "124 N Main St", phone: "0207",
-            coords: [36.0351, -95.791]
+            coords: [36.0351, -95.791],
+            photo: "place-coffee.jpg", features: ["Wi-Fi","Outlets","Patio","Pet-friendly"],
+            deal: "Free drip coffee with any pastry before 8 AM"
         },
         {
             name: "Sunrise Flour Bakery", cat: "coffee", price: "$",
             kind: "Bakery \u00b7 Bread & pastry",
             blurb: "Sourdough out of the oven at seven, cinnamon rolls gone by ten.",
             street: "1430 N Aspen Ave", phone: "0208",
-            coords: [36.053452, -95.815334]
+            coords: [36.053452, -95.815334],
+            photo: "place-bakery.jpg", features: ["Takeout","Custom orders"], hours: "bakery"
         },
         {
             name: "Battle Creek Donut Shop", cat: "coffee", price: "$",
             kind: "Donuts \u00b7 Open 5am",
             blurb: "Glazed, cake and apple fritters, cash box on the counter, closed by noon.",
             street: "2800 E Houston St", phone: "0209",
-            coords: [36.04624, -95.69886]
+            coords: [36.04624, -95.69886],
+            photo: "place-donuts.jpg", features: ["Takeout","Drive-up"],
+            deal: "Dozen glazed for $9 before 7 AM", hours: "donuts"
         },
         {
             name: "Broken Spoke Brewing", cat: "bars", price: "$$",
             kind: "Brewery \u00b7 Taproom",
             blurb: "Eight of their own on tap, a food truck most evenings and trivia on Wednesdays.",
             street: "616 W Washington St", phone: "0210",
-            coords: [36.03195, -95.791088]
+            coords: [36.03195, -95.791088],
+            photo: "place-bars.jpg", features: ["21+","Patio","Trivia night","Food truck"],
+            deal: "$2 off pints during Wednesday trivia"
         },
         {
             name: "Ninth Street Taproom", cat: "bars", price: "$$",
             kind: "Bar \u00b7 Craft beer & cocktails",
             blurb: "Rotating local taps, a shuffleboard table and a patio that catches the evening sun.",
             street: "1105 N 9th St", phone: "0211",
-            coords: [36.06634, -95.779562]
+            coords: [36.06634, -95.779562],
+            photo: "place-taproom.jpg", features: ["21+","Patio","Shuffleboard"]
         },
         {
             name: "Rose District Mercantile", cat: "shops", price: "$$",
             kind: "Gifts \u00b7 Home goods",
             blurb: "Candles, cards and local makers. The shop people walk into because the window looks good.",
             street: "108 S Main St", phone: "0212",
-            coords: [36.0343, -95.7905]
+            coords: [36.0343, -95.7905],
+            photo: "place-gifts.jpg", features: ["Local makers","Gift wrap"]
         },
         {
             name: "Elm Place Hardware & Feed", cat: "shops", price: "$",
             kind: "Hardware \u00b7 Garden & feed",
             blurb: "Loose screws by the pound, seed in spring and somebody who knows which part you need.",
             street: "2101 S Elm Place", phone: "0213",
-            coords: [35.991928, -95.797401]
+            coords: [35.991928, -95.797401],
+            photo: "place-hardware.jpg", features: ["Garden center","Key cutting"]
         },
         {
             name: "Cross Timbers Books", cat: "shops", price: "$",
             kind: "Bookshop \u00b7 New & used",
             blurb: "Two floors, a reading chair nobody minds you using and a shop cat called Dewey.",
             street: "740 E Dallas St", phone: "0214",
-            coords: [36.049917, -95.692933]
+            coords: [36.049917, -95.692933],
+            photo: "place-shops.jpg", features: ["Gift wrap","Local makers","Wheelchair access"],
+            deal: "10% off for Broken Arrow library card holders"
         }
     ];
 
-    /* Sample hours for the fictional places. */
+    /* Sample hours for the fictional places: opening and closing minute
+       of the day, plus the days they're closed (0 = Sunday).            */
     const PLACE_HOURS = {
-        food:   "Open daily 11am–9pm",
-        coffee: "Open daily 6:30am–3pm",
-        bars:   "Open 3pm–midnight, closed Mon",
-        shops:  "Open 10am–6pm, closed Sun"
+        food:   { open: 660, close: 1260, closed: [],  text: "Mon–Sun 11 AM–9 PM" },
+        coffee: { open: 390, close: 900,  closed: [],  text: "Mon–Sun 6:30 AM–3 PM" },
+        bars:   { open: 900, close: 1440, closed: [1], text: "Tue–Sun 3 PM–12 AM" },
+        shops:  { open: 600, close: 1080, closed: [0], text: "Mon–Sat 10 AM–6 PM" },
+        late:   { open: 1020, close: 1440, closed: [1], text: "Tue–Sun 5 PM–12 AM" },
+        bakery: { open: 420, close: 900,  closed: [1], text: "Tue–Sun 7 AM–3 PM" },
+        donuts: { open: 300, close: 720,  closed: [],  text: "Mon–Sun 5 AM–12 PM" }
     };
+
+    const PLACE_TAG = { food: "Restaurant", coffee: "Coffee & bakery", bars: "Bar & brewery", shops: "Shop" };
+
+    const PLACE_ICON = {
+        tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/></svg>',
+        phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+        nav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>'
+    };
+
+    /* Minute of the day and weekday in Broken Arrow, wherever the visitor is. */
+    function brokenArrowNow() {
+        const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23"
+        }).formatToParts(new Date());
+        const get = type => parts.find(part => part.type === type)?.value;
+        const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+        return { day, minute: Number(get("hour")) * 60 + Number(get("minute")) };
+    }
+
+    function placeHours(place) {
+        return PLACE_HOURS[place.hours || place.cat];
+    }
+
+    function placeOpenNow(place) {
+        const hours = placeHours(place);
+        const now = brokenArrowNow();
+        if (hours.closed.includes(now.day)) return false;
+        return now.minute >= hours.open && now.minute < hours.close;
+    }
+
+    function placeInitials(name) {
+        return name.split(/\s+/).filter(word => /^[a-z0-9]/i.test(word)).slice(0, 2)
+            .map(word => word[0].toUpperCase()).join("");
+    }
 
     function placeCategory(key) {
         return PLACE_CATEGORIES.find(c => c.key === key);
@@ -3363,27 +3497,38 @@
     let placeFilter = "all";
 
     function placeCardHTML(place, index) {
-        const category = placeCategory(place.cat);
+        const hours = placeHours(place);
+        const open = placeOpenNow(place);
+        const directions = "https://www.google.com/maps/dir/?api=1&destination=" +
+            encodeURIComponent(place.street + ", Broken Arrow, OK");
         return `
             <article class="place-card cat-${place.cat}" data-place="${index}"
                      tabindex="0" role="button"
                      aria-label="Show ${place.name} on the map">
-                <div class="place-head">
-                    <span class="place-tag">${category.label}</span>
-                    <span class="place-dollars">${place.price}</span>
+                <div class="place-photo">
+                    <img src="/broken-arrow/${place.photo}" alt="" loading="lazy" decoding="async">
+                    <span class="place-tags"><span class="place-tag">${PLACE_TAG[place.cat]}</span></span>
+                    ${place.deal ? `<span class="place-deal"><span>${PLACE_ICON.tag}<em>${place.deal}</em></span></span>` : ""}
                 </div>
-                <h3 class="place-name">${place.name}</h3>
-                <p class="place-kind">${place.kind}</p>
-                <p class="place-blurb">${place.blurb}</p>
-                <div class="place-foot">
-                    <span class="place-hours">${PLACE_HOURS[place.cat] || ""}</span>
-                    <span class="place-street">${place.street} &middot;
-                        <a class="place-directions" target="_blank" rel="noopener"
-                           onclick="event.stopPropagation()"
-                           href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.street + ', Broken Arrow, OK')}">Directions</a>
-                    </span>
-                    <a class="place-phone" href="tel:+1918555${place.phone}"
-                       onclick="event.stopPropagation()">(918) 555-${place.phone}</a>
+                <div class="place-body">
+                    <div class="place-title">
+                        <span class="place-mono" aria-hidden="true">${placeInitials(place.name)}</span>
+                        <div>
+                            <h3 class="place-name">${place.name}</h3>
+                            <p class="place-kind">${place.kind} &middot; ${place.price}</p>
+                        </div>
+                    </div>
+                    <p class="place-blurb">${place.blurb}</p>
+                    <p class="place-features">${(place.features || []).slice(0, 4).join(" &middot; ")}</p>
+                    <p class="place-open"><b class="${open ? "is-open" : ""}">${open ? "Open now" : "Closed now"}</b>${hours.text}</p>
+                    <p class="place-street">${place.street}, Broken Arrow</p>
+                    <div class="place-actions">
+                        <a class="place-call" href="tel:+1918555${place.phone}"
+                           aria-label="Call ${place.name}, (918) 555-${place.phone}"
+                           onclick="event.stopPropagation()">${PLACE_ICON.phone}Call</a>
+                        <a href="${directions}" target="_blank" rel="noopener"
+                           onclick="event.stopPropagation()">${PLACE_ICON.nav}Directions</a>
+                    </div>
                 </div>
             </article>`;
     }
