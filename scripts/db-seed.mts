@@ -22,6 +22,7 @@
  * The script is idempotent: every write is an upsert keyed on a natural key,
  * so running it twice changes nothing the second time.
  */
+import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -184,10 +185,11 @@ async function seedDemo(db: pg.Client) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Local development accounts. The password is deliberately obvious: these
-  // exist only in a development project and must never be created in
-  // production. `example.com` is reserved and cannot receive mail.
-  const DEMO_PASSWORD = "DemoPassw0rd!2026";
+  // Local development accounts. `example.com` is reserved and cannot receive
+  // mail. The password comes from DEMO_PASSWORD in .env.local (never in this
+  // public repo); without it each run uses a throwaway random password, so
+  // nobody can sign in as these accounts.
+  const DEMO_PASSWORD = process.env.DEMO_PASSWORD || randomBytes(32).toString("base64url");
   const demoAccounts = [
     { email: "demo-homeowner@example.com", role: "homeowner", name: "Demo Homeowner" },
     { email: "demo-provider@example.com", role: "provider_member", name: "Demo Provider Member" },
@@ -224,7 +226,9 @@ async function seedDemo(db: pg.Client) {
       [id, account.role, account.name],
     );
   }
-  console.log(`\n✓ Demo accounts: ${demoAccounts.length} (password: ${DEMO_PASSWORD})`);
+  console.log(
+    `\n✓ Demo accounts: ${demoAccounts.length} (password: ${process.env.DEMO_PASSWORD ? "from DEMO_PASSWORD" : "random, not saved"})`,
+  );
   for (const account of demoAccounts) {
     console.log(`    ${account.role.padEnd(16)} ${account.email}`);
   }
