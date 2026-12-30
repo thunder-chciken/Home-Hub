@@ -69,6 +69,9 @@ export function MobileNav() {
             </NavLink>
           ))}
           <div className="border-line mt-2 flex flex-col gap-2 border-t pt-4">
+            <Link href="/pros/signup" className={cn(buttonVariants({ block: true }))}>
+              Service provider sign up
+            </Link>
             <Link
               href="/sign-in"
               className={cn(buttonVariants({ variant: "secondary", block: true }))}
