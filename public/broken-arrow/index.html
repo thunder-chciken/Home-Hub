@@ -438,29 +438,56 @@
 
     .property-photo img { z-index: 1; }
 
-    /* ---- status pill ---- */
+    /* ---- status pill (same look as the agent sign-up's listing card) ---- */
 
-    .status {
+    .pills {
         position: absolute;
         top: 10px;
         left: 10px;
+        right: 10px;
         z-index: 2;
-        display: inline-block;
-        background: var(--green);
-        color: #fff;
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: .09em;
-        text-transform: uppercase;
-        padding: 5px 10px;
-        border-radius: 100px;
-        box-shadow: 0 2px 6px rgba(0,0,0,.2);
-        white-space: nowrap;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
     }
 
-    .status.price-cut { background: var(--red); }
-    .status.open-sat  { background: var(--green-deep); }
-    .status.new       { background: var(--green); }
+    .status,
+    .featured-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.5;
+        padding: 1px 10px;
+        border-radius: 100px;
+        white-space: nowrap;
+        box-shadow: 0 1px 4px rgba(0,0,0,.18);
+    }
+
+    .status { background: #248a3d; color: #fff; }
+    .status.new        { background: #0449f0; }
+    .status.price-cut  { background: #8944ab; }
+    .status.open-sat,
+    .status.open-house { background: #0071a4; }
+    .status.pending    { background: #c93400; }
+    .status.sold       { background: #d70015; }
+
+    .featured-pill { background: rgba(255,255,255,.92); color: #0338c0; }
+    .featured-pill svg { width: 12px; height: 12px; }
+
+    .photo-count {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        z-index: 2;
+        background: rgba(0,0,0,.55);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 10px;
+        border-radius: 100px;
+    }
 
     /* ---- card body ---- */
 
@@ -472,74 +499,51 @@
     }
 
     .property-price {
-        font-size: 22px;
-        font-weight: 800;
-        letter-spacing: -.03em;
-        line-height: 1.1;
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: -.02em;
+        line-height: 1.15;
         color: var(--ink);
     }
 
     .property-specs {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 5px;
-        margin-top: 7px;
-        font-size: 12.5px;
+        gap: 4px 12px;
+        margin-top: 4px;
+        font-size: 13.5px;
+        color: var(--ink);
+    }
+
+    .property-specs span { display: inline-flex; align-items: center; gap: 4px; }
+    .property-specs svg { width: 15px; height: 15px; color: var(--ink-faint); flex: none; }
+
+    .address {
+        margin-top: 6px;
+        font-size: 13.5px;
+        line-height: 1.35;
         color: var(--ink-soft);
     }
 
-    .property-specs strong { font-weight: 700; color: var(--ink); }
-
-    .spec-separator { color: #c9d2e1; }
-
-    .address {
-        margin-top: 10px;
-        font-size: 13.5px;
-        font-weight: 600;
-        line-height: 1.35;
+    .neighbourhood {
+        margin-top: 1px;
+        font-size: 12.5px;
+        color: var(--ink-faint);
     }
 
-    .neighbourhood {
-        margin-top: 3px;
+    .listed-by {
+        margin-top: 8px;
         font-size: 12px;
-        color: var(--ink-faint);
+        color: #8e8e93;
     }
 
     .card-bottom {
         margin-top: auto;
-        padding-top: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        border-top: 1px solid var(--border-soft);
-    }
-
-    .listed-by {
-        margin-top: 6px;
+        padding-top: 10px;
         font-size: 12px;
-        font-weight: 600;
-        color: var(--muted, #575e6c);
-    }
-
-    .days-tag {
-        font-size: 11px;
-        font-weight: 600;
         color: var(--ink-faint);
-        background: var(--cream);
-        border-radius: 100px;
-        padding: 4px 9px;
     }
-
-    .card-arrow {
-        color: var(--green);
-        font-weight: 800;
-        font-size: 15px;
-        transition: transform .18s;
-    }
-
-    .property-card:hover .card-arrow { transform: translateX(3px); }
 
     .listing-bottom {
         margin-top: 34px;
@@ -1844,12 +1848,13 @@
 
         .property-content { padding: 11px 11px 12px; }
         .property-price   { font-size: 18px; }
-        .property-specs   { font-size: 11px; gap: 4px; margin-top: 5px; }
+        .property-specs   { font-size: 11.5px; gap: 3px 8px; margin-top: 4px; }
         .address          { font-size: 12.5px; margin-top: 8px; }
         .neighbourhood    { font-size: 11px; }
         .card-bottom      { padding-top: 9px; }
-        .days-tag         { font-size: 10px; padding: 3px 7px; }
-        .status           { font-size: 9px; padding: 4px 8px; top: 8px; left: 8px; }
+        .card-bottom      { font-size: 10.5px; }
+        .status, .featured-pill { font-size: 10.5px; padding: 0 8px; }
+        .pills            { top: 8px; left: 8px; }
 
         .listing-bottom { flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
         .outline-button { width: 100%; padding: 13px; }
@@ -2288,7 +2293,7 @@
         {
             price: 419000, beds: 4, baths: 3, sqft: 2650,
             address: "3821 E Kenosha St", area: "Forest Ridge",
-            days: 8, status: "", style: 1,
+            days: 8, status: "", style: 1, featured: true,
             coords: [36.060977, -95.744878]
         },
         {
@@ -2566,6 +2571,41 @@
     let showAll = false;
     let lastList = [];
 
+
+    /* One listing card, the same look as the agent sign-up's listing card. */
+    const ICON = {
+        bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg>',
+        bath: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4 8 6"/><path d="M17 19v2"/><path d="M2 12h20"/><path d="M7 19v2"/><path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>',
+        ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>',
+        star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.3a.5.5 0 0 1 .9 0l2.3 4.7a2 2 0 0 0 1.6 1.1l5.2.8a.5.5 0 0 1 .3.9l-3.8 3.6a2 2 0 0 0-.6 1.9l.9 5.1a.5.5 0 0 1-.8.6l-4.6-2.5a2 2 0 0 0-1.9 0l-4.6 2.5a.5.5 0 0 1-.8-.6l.9-5.1a2 2 0 0 0-.6-1.9L2.2 9.8a.5.5 0 0 1 .3-.9l5.2-.8a2 2 0 0 0 1.6-1.1z"/></svg>'
+    };
+
+    function listingCardInner(property, photoHtml) {
+        const label = property.status || "For sale";
+        const cls = label.toLowerCase().replaceAll(" ", "-");
+        return `
+            <div class="property-photo">
+                ${photoHtml}
+                <div class="pills">
+                    <span class="status ${cls}">${label}</span>
+                    ${property.featured ? `<span class="featured-pill">${ICON.star} Featured</span>` : ""}
+                </div>
+                ${property.photoCount > 1 ? `<span class="photo-count">${property.photoCount} photos</span>` : ""}
+            </div>
+            <div class="property-content">
+                <div class="property-price">${money(property.price)}</div>
+                <div class="property-specs">
+                    <span>${ICON.bed}${property.beds} bd</span>
+                    <span>${ICON.bath}${property.baths} ba</span>
+                    <span>${ICON.ruler}${number(property.sqft)} sq ft</span>
+                </div>
+                <div class="address">${property.address}, Broken Arrow, OK</div>
+                ${property.area && property.area !== "Broken Arrow" ? `<div class="neighbourhood">${property.area}</div>` : ""}
+                ${property.listedBy ? `<div class="listed-by">${property.listedBy}</div>` : ""}
+                <div class="card-bottom">${property.days} ${property.days === 1 ? "day" : "days"} on Home Hub</div>
+            </div>`;
+    }
+
     function renderProperties(list) {
         const grid = document.getElementById("property-grid");
 
@@ -2590,63 +2630,16 @@
             grid.innerHTML = shown.map(property => {
                 const index = properties.indexOf(property);
 
-                const statusClass = property.status
-                    .toLowerCase()
-                    .replaceAll(" ", "-");
-
+                const photo = property.photoUrl
+                    ? `<img src="${property.photoUrl}" alt="" loading="lazy">`
+                    : houseArt(property.style) + housePhoto(property.style);
                 return `
                     <article class="property-card"
                              tabindex="0"
                              role="button"
                              data-index="${index}"
                              aria-label="View home at ${property.address}">
-
-                        <div class="property-photo">
-                            ${property.photoUrl
-                                ? `<img src="${property.photoUrl}" alt="" loading="lazy">`
-                                : houseArt(property.style) + housePhoto(property.style)}
-                            ${property.status ? `
-                                <span class="status ${statusClass}">
-                                    ${property.status}
-                                </span>` : ""}
-                        </div>
-
-                        <div class="property-content">
-
-                            <div class="property-price">
-                                ${money(property.price)}
-                            </div>
-
-                            <div class="property-specs">
-                                <span>
-                                    <strong>${property.beds}</strong> beds
-                                </span>
-                                <span class="spec-separator">|</span>
-                                <span>
-                                    <strong>${property.baths}</strong> baths
-                                </span>
-                                <span class="spec-separator">|</span>
-                                <span>
-                                    <strong>${number(property.sqft)}</strong> sqft
-                                </span>
-                            </div>
-
-                            <div class="address">${property.address}</div>
-
-                            <div class="neighbourhood">
-                                ${property.area}
-                            </div>
-                            ${property.listedBy ? `<div class="listed-by">${property.listedBy}</div>` : ""}
-
-                            <div class="card-bottom">
-                                <span class="days-tag">
-                                    ${property.days}
-                                    ${property.days === 1 ? "day" : "days"} on market
-                                </span>
-                                <span class="card-arrow">&rsaquo;</span>
-                            </div>
-
-                        </div>
+                        ${listingCardInner(property, photo)}
                     </article>`;
             }).join("");
         }
@@ -3621,6 +3614,7 @@
             style: i % 5,
             coords: [BA_CENTER[0] + ((i * 37) % 11 - 5) * 0.004, BA_CENTER[1] + ((i * 53) % 13 - 6) * 0.005],
             photoUrl: /^https:\/\//.test(l.photo) ? esc(l.photo) : "",
+            photoCount: Number(l.photoCount) || 0,
             listedBy: esc(l.listedBy),
             listingKey: l.id
         }));
@@ -3819,27 +3813,11 @@
 
     function renderMapRail() {
         document.getElementById("map-rail").innerHTML = properties.map((property, index) => {
-            const statusClass = property.status.toLowerCase().replaceAll(" ", "-");
+            const photo = `<img src="${property.photoUrl || `/broken-arrow/house-${(property.style % PHOTO_COUNT) + 1}.jpg?v=3`}" alt="" loading="lazy">`;
             return `
                 <article class="property-card" data-index="${index}" tabindex="0"
                          role="button" aria-label="Show ${property.address} on the map">
-                    <div class="property-photo">
-                        <img src="${property.photoUrl || `/broken-arrow/house-${(property.style % PHOTO_COUNT) + 1}.jpg?v=3`}"
-                             alt="" loading="lazy">
-                        ${property.status ? `<span class="status ${statusClass}">${property.status}</span>` : ""}
-                    </div>
-                    <div class="property-content">
-                        <div class="property-price">${money(property.price)}</div>
-                        <div class="property-specs">
-                            <span><strong>${property.beds}</strong> bd</span>
-                            <span class="spec-separator">|</span>
-                            <span><strong>${property.baths}</strong> ba</span>
-                            <span class="spec-separator">|</span>
-                            <span><strong>${number(property.sqft)}</strong> sqft</span>
-                        </div>
-                        <div class="address">${property.address}</div>
-                        <div class="neighbourhood">${property.area}</div>
-                    </div>
+                    ${listingCardInner(property, photo)}
                 </article>`;
         }).join("");
 

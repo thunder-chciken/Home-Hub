@@ -1,4 +1,12 @@
-import { ArrowRight, ArrowUpRight, ChevronRight, Phone } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bath,
+  BedDouble,
+  ChevronRight,
+  Phone,
+  Ruler,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -101,6 +109,17 @@ const pins = [
   { left: "64%", top: "69%", animationDelay: "1.2s" },
   { left: "25%", top: "85%", animationDelay: "2.4s" },
 ];
+
+/** Same status colors as the agent listing card and the Broken Arrow page. */
+const STATUS_COLOR: Record<string, string> = {
+  "": "#248a3d",
+  New: "#0449f0",
+  "Price cut": "#8944ab",
+  "Open Sat": "#0071a4",
+  "Open house": "#0071a4",
+  Pending: "#c93400",
+  Sold: "#d70015",
+};
 
 export default function HomePage() {
   const liveCities = states.flatMap((state) =>
@@ -381,22 +400,35 @@ export default function HomePage() {
                         sizes="(min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                       />
-                      {home.status ? (
-                        <span className="bg-accent absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[.1em] text-white uppercase shadow-[0_1px_6px_rgba(10,26,74,.3)]">
-                          {home.status}
-                        </span>
-                      ) : null}
+                      <span
+                        className="absolute top-3 left-3 rounded-full px-2.5 py-px text-[12px] font-bold text-white shadow-[0_1px_4px_rgba(0,0,0,.18)]"
+                        style={{ background: STATUS_COLOR[home.status ?? ""] ?? "#248a3d" }}
+                      >
+                        {home.status || "For sale"}
+                      </span>
                     </div>
                     <div className="p-5">
-                      <p className="text-ink-strong text-2xl font-extrabold tracking-[-0.03em]">
+                      <p className="text-ink-strong text-2xl font-bold tracking-[-0.02em]">
                         {money.format(home.price)}
                       </p>
-                      <p className="text-ink mt-1 text-sm font-semibold">
-                        {home.beds} bd · {home.baths} ba · {home.sqft.toLocaleString("en-US")} sq ft
+                      <p className="text-ink mt-1 flex flex-wrap gap-x-3 text-sm">
+                        <span className="inline-flex items-center gap-1">
+                          <BedDouble aria-hidden="true" className="text-ink-muted size-4" />
+                          {home.beds} bd
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Bath aria-hidden="true" className="text-ink-muted size-4" />
+                          {home.baths} ba
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Ruler aria-hidden="true" className="text-ink-muted size-4" />
+                          {home.sqft.toLocaleString("en-US")} sq ft
+                        </span>
                       </p>
-                      <p className="text-ink-muted mt-2 text-sm">
-                        {home.address} · {home.area}
+                      <p className="text-ink-muted mt-1.5 text-sm">
+                        {home.address}, Broken Arrow, OK
                       </p>
+                      <p className="text-ink-muted mt-0.5 text-[13px] opacity-80">{home.area}</p>
                     </div>
                   </a>
                 </Reveal>

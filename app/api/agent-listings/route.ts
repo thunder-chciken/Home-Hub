@@ -9,7 +9,7 @@ import { features } from "@/lib/env/server";
  * Agent listings for a static town page.
  *
  *   GET /api/agent-listings?town=broken-arrow
- *   200 [{ id, price, beds, baths, sqft, address, status, openHouse, photo,
+ *   200 [{ id, price, beds, baths, sqft, address, status, openHouse, photo, photoCount,
  *          listedBy, createdAt }]
  *
  * The town pages are plain HTML in /public, so they fetch this and drop the
@@ -94,6 +94,7 @@ export async function GET(request: NextRequest) {
         status: r.standard_status,
         openHouse: openEnds > now && openEnds - now < 7 * DAY,
         photo: cover ? db.storage.from(BUCKET).getPublicUrl(cover.storage_path).data.publicUrl : "",
+        photoCount: r.photos.length,
         listedBy: r.agent ? `Listed by ${r.agent.full_name}, ${r.agent.brokerage}` : "",
         createdAt: r.created_at,
       };

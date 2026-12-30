@@ -1170,10 +1170,10 @@ function ListingCard({ a, status = "Active" }: { a: Answers; status?: StandardSt
             className={cn(
               "rounded-full px-2.5 py-0.5 text-[12px] font-bold text-white",
               status === "Active"
-                ? "bg-[#34c759]"
+                ? "bg-[#248a3d]"
                 : status === "Pending"
-                  ? "bg-[#ff9500]"
-                  : "bg-[#ff3b30]",
+                  ? "bg-[#c93400]"
+                  : "bg-[#d70015]",
             )}
           >
             {status === "Closed" ? "Sold" : status === "Active" ? "For sale" : "Pending"}
