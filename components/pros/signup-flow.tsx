@@ -130,8 +130,8 @@ type Answers = {
   photo: string;
 };
 
-type DayHours = { on: boolean; open: number; close: number; allDay: boolean };
-type Week = DayHours[];
+export type DayHours = { on: boolean; open: number; close: number; allDay: boolean };
+export type Week = DayHours[];
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -145,7 +145,7 @@ function clock(min: number): string {
 }
 const short = (min: number) => clock(min).replace(":00", "");
 
-function defaultWeek(): Week {
+export function defaultWeek(): Week {
   return DAYS.map((_, i) => ({
     on: i < 5,
     open: i === 5 ? 540 : 480,
@@ -155,7 +155,7 @@ function defaultWeek(): Week {
 }
 
 /** "Mon–Fri 8 AM–5 PM · Sat 9 AM–2 PM", grouping days in a row with the same hours. */
-function weekSummary(w: Week): string {
+export function weekSummary(w: Week): string {
   const label = (d: DayHours) =>
     !d.on ? "" : d.allDay ? "24 hours" : `${short(d.open)}–${short(d.close)}`;
   const parts: string[] = [];
@@ -947,7 +947,17 @@ const MIN_W = 1600;
 const MIN_H = 900;
 
 /** The 16:9 ad photo. Practice mode: the picture stays in this browser tab. */
-function PhotoPicker({ photo, onChange }: { photo: string; onChange: (url: string) => void }) {
+export function PhotoPicker({
+  photo,
+  onChange,
+  label = "Ad photo",
+  tip = "This is the big picture on your card. Hold your phone sideways when you take it. A real photo of you or your crew at work gets the most calls.",
+}: {
+  photo: string;
+  onChange: (url: string) => void;
+  label?: string;
+  tip?: string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
 
@@ -981,7 +991,7 @@ function PhotoPicker({ photo, onChange }: { photo: string; onChange: (url: strin
     <div>
       <div className="relative aspect-video bg-[var(--ios-bg)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
-        <img src={photo} alt="Your ad photo" className="absolute inset-0 size-full object-cover" />
+        <img src={photo} alt={`Your ${label.toLowerCase()}`} className="absolute inset-0 size-full object-cover" />
         <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[12px] font-semibold text-white backdrop-blur">
           <RectangleHorizontal aria-hidden="true" className="size-3.5" /> 16:9 wide photo
         </span>
@@ -1009,12 +1019,9 @@ function PhotoPicker({ photo, onChange }: { photo: string; onChange: (url: strin
       </div>
       <div className="px-4 pt-3">
         <p className="text-[14px] font-semibold text-[var(--ios-label)]">
-          Ad photo: 16:9 (wide), at least {MIN_W} × {MIN_H} pixels
+          {label}: 16:9 (wide), at least {MIN_W} × {MIN_H} pixels
         </p>
-        <p className="text-[13px] text-[var(--ios-secondary)]">
-          This is the big picture on your card. Hold your phone sideways when you take it. A real
-          photo of you or your crew at work gets the most calls.
-        </p>
+        <p className="text-[13px] text-[var(--ios-secondary)]">{tip}</p>
         <AnimatePresence initial={false}>
           {note ? (
             <motion.p
@@ -1042,7 +1049,7 @@ function PhotoPicker({ photo, onChange }: { photo: string; onChange: (url: strin
 }
 
 /** Pick each day, then set opening and closing times for each day you work. */
-function HoursEditor({ week, onChange }: { week: Week; onChange: (w: Week) => void }) {
+export function HoursEditor({ week, onChange }: { week: Week; onChange: (w: Week) => void }) {
   const update = (i: number, patch: Partial<DayHours>) =>
     onChange(week.map((d, k) => (k === i ? { ...d, ...patch } : d)));
   const firstOn = week.findIndex((d) => d.on);
