@@ -128,6 +128,13 @@ export async function approveGarageSale(
     return { error: "Could not publish that listing." };
   }
 
+  // Photos were reviewed on the same screen as the listing; they go live with it.
+  await admin
+    .from("garage_sale_media")
+    .update({ moderation_status: "approved" })
+    .eq("garage_sale_id", saleId.data)
+    .eq("moderation_status", "pending");
+
   await writeAudit({
     actorId: user.id,
     action: "garage_sale.published",

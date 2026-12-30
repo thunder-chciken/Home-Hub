@@ -6,6 +6,7 @@ import { garageSaleItemCategories } from "@/lib/config/garage-sale-categories";
 import { DEFAULT_TIME_ZONE } from "@/lib/config/geography";
 import { createSupabasePublicClient } from "@/lib/db/public";
 import { features } from "@/lib/env/server";
+import { salePhotoUrls } from "@/lib/garage-sales/photos";
 import type { GarageSaleSummary } from "@/lib/types";
 
 /**
@@ -155,7 +156,10 @@ export async function listGarageSales(
     sales = sales.filter((sale) => sale.itemCategories.includes(wanted));
   }
 
-  return sales.toSorted((a, b) => a.startAt.localeCompare(b.startAt));
+  const photos = await salePhotoUrls(sales.map((sale) => sale.id));
+  return sales
+    .map((sale) => ({ ...sale, photos: photos.get(sale.id) ?? [] }))
+    .toSorted((a, b) => a.startAt.localeCompare(b.startAt));
 }
 
 export async function getGarageSaleBySlug(
@@ -163,7 +167,10 @@ export async function getGarageSaleBySlug(
   now = new Date(),
 ): Promise<GarageSaleSummary | undefined> {
   const sales = await loadListings();
-  return sales.find((sale) => sale.slug === slug && !isExpired(sale, now));
+  const sale = sales.find((s) => s.slug === slug && !isExpired(s, now));
+  if (!sale) return undefined;
+  const photos = await salePhotoUrls([sale.id]);
+  return { ...sale, photos: photos.get(sale.id) ?? [] };
 }
 
 /** Every currently active sale slug. */

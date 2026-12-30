@@ -39,7 +39,18 @@ export function GarageSaleCard({
   const endTime = formatInMarketTimezone(sale.endAt, { hour: "numeric", minute: "2-digit" });
 
   return (
-    <Card className="hover:border-line-strong relative h-full transition-colors">
+    <Card className="hover:border-line-strong relative h-full overflow-hidden transition-colors">
+      {sale.photos?.[0] ? (
+        <div className="relative aspect-[16/9] bg-[var(--color-line)]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL */}
+          <img src={sale.photos[0]} alt="" loading="lazy" className="h-full w-full object-cover" />
+          {sale.photos.length > 1 ? (
+            <span className="absolute right-2 bottom-2 rounded-full bg-black/65 px-2 py-0.5 text-xs font-semibold text-white">
+              {sale.photos.length} photos
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <CardBody className="flex h-full flex-col">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="info">{sale.neighborhood}</Badge>

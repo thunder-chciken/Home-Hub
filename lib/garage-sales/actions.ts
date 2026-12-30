@@ -14,6 +14,7 @@ import { createSupabaseServerClient } from "@/lib/db/server";
 import { sendEmail } from "@/lib/email/send";
 import { garageSaleReceivedEmail, verifyGarageSaleEmail } from "@/lib/email/templates";
 import { features } from "@/lib/env/server";
+import { readSalePhotos, saveSalePhotos } from "@/lib/garage-sales/photos";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { slugify, zonedTimeToUtc } from "@/lib/utils";
 import { VERIFICATION_HOURS } from "@/lib/validation/service-request";
@@ -116,6 +117,11 @@ export async function submitGarageSale(
   );
   const revealAt = resolveRevealAt(input.revealOption, startAt);
 
+  // Photos are checked before anything is saved, so a bad file never leaves a
+  // half-made listing behind.
+  const photoCheck = await readSalePhotos(formData);
+  if (photoCheck.error !== null) return { error: photoCheck.error };
+
   const user = await getCurrentUser();
   const admin = createSupabaseAdminClient();
 
@@ -168,6 +174,7 @@ export async function submitGarageSale(
 
   const saleId = created.id as string;
   await linkItemCategories(saleId, input.itemCategories);
+  await saveSalePhotos(saleId, photoCheck.photos);
 
   if (user) {
     await sendEmail(

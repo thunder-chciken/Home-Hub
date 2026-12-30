@@ -5,6 +5,7 @@ import { useActionState, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { Field } from "@/components/forms/field";
+import { SalePhotoPicker, type SalePhoto } from "@/components/garage-sales/sale-photo-picker";
 import type { MarketGroup } from "@/components/forms/service-request-form-types";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
@@ -54,6 +55,7 @@ export function GarageSaleForm({
 }) {
   const [state, formAction] = useActionState(submitGarageSale, initialState);
   const [step, setStep] = useState(1);
+  const [photos, setPhotos] = useState<SalePhoto[]>([]);
   const [stepError, setStepError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -89,7 +91,15 @@ export function GarageSaleForm({
   }
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-6">
+    <form
+      ref={formRef}
+      action={(formData) => {
+        // The shrunk photos ride along with the rest of the form.
+        photos.forEach((photo, i) => formData.append("photos", photo.blob, `photo-${i + 1}.webp`));
+        formAction(formData);
+      }}
+      className="space-y-6"
+    >
       <div>
         <p className="text-ink-muted text-sm font-medium" aria-live="polite">
           Step {step} of {TOTAL_STEPS}
@@ -197,6 +207,8 @@ export function GarageSaleForm({
                 ))}
               </div>
             </fieldset>
+
+            <SalePhotoPicker photos={photos} onChange={setPhotos} />
           </CardBody>
         </Card>
       </div>

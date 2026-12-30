@@ -94,6 +94,11 @@ const isoTime = z
 export const MAX_SALE_DAYS = 14;
 export const DELETE_SALE_AFTER_DAYS = 7;
 
+/** Photos on one garage sale. */
+export const MAX_SALE_PHOTOS = 10;
+/** Per photo, after the browser has shrunk it. */
+export const MAX_SALE_PHOTO_BYTES = 3 * 1024 * 1024;
+
 /** Whole days from one YYYY-MM-DD to another. */
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);

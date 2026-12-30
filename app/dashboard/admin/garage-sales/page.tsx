@@ -11,6 +11,7 @@ import {
   rejectGarageSale,
   unpublishGarageSale,
 } from "@/lib/garage-sales/admin-actions";
+import { salePhotoUrls } from "@/lib/garage-sales/photos";
 import { listGarageSaleQueue, type QueuedGarageSale } from "@/lib/garage-sales/queries";
 import { formatInMarketTimezone } from "@/lib/utils";
 
@@ -20,6 +21,11 @@ export default async function AdminGarageSalesPage() {
   const queue = await listGarageSaleQueue(["pending_review", "published"]);
   const waiting = queue.filter((sale) => sale.status === "pending_review");
   const live = queue.filter((sale) => sale.status === "published");
+  // Pending photos too: they go live with the listing, so check them here.
+  const photos = await salePhotoUrls(
+    waiting.map((sale) => sale.id),
+    { approvedOnly: false },
+  );
 
   return (
     <DashboardPage
@@ -42,7 +48,7 @@ export default async function AdminGarageSalesPage() {
           <ul className="mt-4 space-y-6">
             {waiting.map((sale) => (
               <li key={sale.id}>
-                <QueueCard sale={sale} />
+                <QueueCard sale={sale} photos={photos.get(sale.id) ?? []} />
               </li>
             ))}
           </ul>
@@ -114,7 +120,7 @@ export default async function AdminGarageSalesPage() {
   );
 }
 
-function QueueCard({ sale }: { sale: QueuedGarageSale }) {
+function QueueCard({ sale, photos }: { sale: QueuedGarageSale; photos: string[] }) {
   return (
     <Card>
       <CardBody>
@@ -138,6 +144,29 @@ function QueueCard({ sale }: { sale: QueuedGarageSale }) {
         </div>
 
         <p className="text-ink-muted mt-3 leading-relaxed">{sale.description}</p>
+
+        {photos.length ? (
+          <div className="mt-3">
+            <p className="text-ink-strong text-sm font-medium">
+              {photos.length} {photos.length === 1 ? "photo" : "photos"}: check for house numbers,
+              street signs, faces or anything that isn&rsquo;t for sale.
+            </p>
+            <ul className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
+              {photos.map((url, i) => (
+                <li key={url}>
+                  <a href={url} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL */}
+                    <img
+                      src={url}
+                      alt={`Photo ${i + 1}`}
+                      className="rounded-control border-line aspect-square w-full border object-cover"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         {sale.itemCategories.length > 0 ? (
           <p className="text-ink-muted mt-2 text-sm">{sale.itemCategories.join(" · ")}</p>

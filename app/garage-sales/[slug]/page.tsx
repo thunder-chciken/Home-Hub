@@ -113,6 +113,31 @@ export default async function GarageSaleDetailPage(props: PageProps<"/garage-sal
               </section>
             ) : null}
 
+            {sale.photos?.length ? (
+              <section aria-labelledby="photos-heading">
+                <h2 id="photos-heading" className="text-2xl">
+                  Photos
+                </h2>
+                <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {sale.photos.map((url, i) => (
+                    <li key={url} className={i === 0 ? "col-span-2 sm:col-span-3" : ""}>
+                      <a href={url} target="_blank" rel="noopener noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL */}
+                        <img
+                          src={url}
+                          alt={`Photo ${i + 1} of ${sale.photos?.length ?? 0} from ${sale.title}`}
+                          loading={i === 0 ? "eager" : "lazy"}
+                          className={`rounded-card border-line w-full border object-cover ${
+                            i === 0 ? "aspect-[16/9]" : "aspect-square"
+                          }`}
+                        />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
             {sale.itemCategories.length > 0 ? (
               <section aria-labelledby="items-heading">
                 <h2 id="items-heading" className="text-2xl">

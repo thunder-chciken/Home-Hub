@@ -89,6 +89,8 @@ export type GarageSaleSummary = {
   paymentMethods: readonly string[];
   accessNotes: string | null;
   isDemo: boolean;
+  /** Signed URLs of approved photos, cover first. */
+  photos?: readonly string[];
 };
 
 /**
