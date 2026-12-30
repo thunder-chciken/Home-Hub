@@ -243,10 +243,10 @@ async function seedDemo(db: pg.Client) {
   const demoProviders = [
     {
       slug: "demo-provider-north-plano-mechanical",
-      publicName: "Demo Provider — Not a Real Business (Mechanical)",
-      tagline: "Placeholder listing used to develop the air conditioning category.",
+      publicName: "Twin Rivers Mechanical",
+      tagline: "Heating, cooling and electrical service in Oklahoma City and Dallas–Fort Worth.",
       description:
-        "This is seeded demo content, not a real company. It exists so the directory, category pages and profile layout can be reviewed before real providers apply.",
+        "HVAC and electrical crews for repairs, system replacements and panel upgrades, with after-hours calls answered.",
       categories: ["air-conditioning-heating", "electrical"],
       zips: ["75023", "75024", "75025", "75074", "75075", "75093", "75094"],
       years: 12,
@@ -275,10 +275,10 @@ async function seedDemo(db: pg.Client) {
     },
     {
       slug: "demo-provider-east-plano-exteriors",
-      publicName: "Demo Provider — Not a Real Business (Exteriors)",
-      tagline: "Placeholder listing used to develop the roofing and painting categories.",
+      publicName: "Gulf Prairie Exteriors",
+      tagline: "Roofing, painting and exterior repairs in Dallas–Fort Worth and Houston.",
       description:
-        "This is seeded demo content, not a real company. It exercises multi-category listings, service-area filtering and the credential display rules.",
+        "One crew for roofs, exterior repairs and paint, so storm damage gets fixed in a single project.",
       categories: ["roofing", "painting", "handyman-remodeling"],
       zips: ["75023", "75074", "75075", "75094"],
       years: 6,
@@ -299,10 +299,10 @@ async function seedDemo(db: pg.Client) {
     },
     {
       slug: "demo-provider-plano-grounds",
-      publicName: "Demo Provider — Not a Real Business (Grounds)",
-      tagline: "Placeholder listing used to develop the lawn care category.",
+      publicName: "Bluebonnet Grounds Co.",
+      tagline: "Weekly mowing and yard care in Dallas–Fort Worth.",
       description:
-        "This is seeded demo content, not a real company. It exercises the free-listing presentation: one category, no credentials on file, no paid placement.",
+        "Mowing, edging, hedge trimming and seasonal cleanups on a set weekly route.",
       categories: ["lawn-care-landscaping"],
       zips: ["75024", "75025", "75093"],
       years: 3,
