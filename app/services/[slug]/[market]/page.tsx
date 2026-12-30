@@ -82,6 +82,10 @@ export default async function CategoryMarketPage(props: PageProps<"/services/[sl
     provider.markets.some((entry) => entry.slug === market.slug),
   );
 
+  // Everyone else goes in the list below, so no business appears twice.
+  const sponsoredSlugs = new Set(sponsoredHere.map((provider) => provider.slug));
+  const others = providers.filter((provider) => !sponsoredSlugs.has(provider.slug));
+
   const nearby = otherMarkets
     .filter((entry) => entry.stateCode === market.stateCode && entry.slug !== market.slug)
     .slice(0, 6);
@@ -122,12 +126,25 @@ export default async function CategoryMarketPage(props: PageProps<"/services/[sl
               </li>
             ))}
           </ul>
+          <p className="text-ink-muted mt-5 text-sm">
+            Want your business in this spot?{" "}
+            <Link
+              href="/advertise"
+              className="text-accent font-semibold underline-offset-4 hover:underline"
+            >
+              See ad plans
+            </Link>
+          </p>
         </Section>
       ) : null}
 
       <Section
-        title={`${category.name} providers serving ${market.name}`}
-        description="Ordered by how long each business has been established, then alphabetically. Payment plays no part in this list."
+        title={
+          sponsoredHere.length > 0
+            ? `More ${category.name.toLowerCase()} providers serving ${market.name}`
+            : `${category.name} providers serving ${market.name}`
+        }
+        description={`${providers.length} ${providers.length === 1 ? "business serves" : "businesses serve"} ${market.name} for this service. Below are the ones not shown above, longest established first, then alphabetically. Payment plays no part in this order.`}
       >
         {providers.length === 0 ? (
           <EmptyState
@@ -150,7 +167,7 @@ export default async function CategoryMarketPage(props: PageProps<"/services/[sl
           </EmptyState>
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {providers.map((provider) => (
+            {others.map((provider) => (
               <li key={provider.slug}>
                 <ProviderCard provider={provider} />
               </li>

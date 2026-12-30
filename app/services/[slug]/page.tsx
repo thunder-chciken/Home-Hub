@@ -60,6 +60,12 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
     organic.flatMap((provider) => provider.markets.map((market) => market.slug)),
   );
 
+  // Under the sponsored row, list everyone else, so a paying business is not
+  // shown twice on one screen. The sponsored ones stay findable by their own
+  // badge above, and the count still covers the whole category.
+  const sponsoredSlugs = new Set(sponsored.map((provider) => provider.slug));
+  const others = organic.filter((provider) => !sponsoredSlugs.has(provider.slug));
+
   const faqJsonLd =
     category.faqs.length > 0
       ? {
@@ -118,12 +124,25 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
               </li>
             ))}
           </ul>
+          <p className="text-ink-muted mt-5 text-sm">
+            Want your business in this spot?{" "}
+            <Link
+              href="/advertise"
+              className="text-accent font-semibold underline-offset-4 hover:underline"
+            >
+              See ad plans
+            </Link>
+          </p>
         </Section>
       ) : null}
 
       <Section
-        title={`All ${category.name.toLowerCase()} providers`}
-        description="Every provider in this category, sponsored or not, in a fixed order that does not depend on payment: longest established first, then alphabetically."
+        title={
+          sponsored.length > 0
+            ? `More ${category.name.toLowerCase()} providers`
+            : `All ${category.name.toLowerCase()} providers`
+        }
+        description={`${organic.length} ${organic.length === 1 ? "business offers" : "businesses offer"} this service. Below are the ones not shown above, longest established first, then alphabetically. Payment plays no part in this order.`}
       >
         {organic.length === 0 ? (
           <EmptyState
@@ -146,7 +165,7 @@ export default async function CategoryPage(props: PageProps<"/services/[slug]">)
           </EmptyState>
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {organic.map((provider) => (
+            {others.map((provider) => (
               <li key={provider.slug}>
                 <ProviderCard provider={provider} />
               </li>
