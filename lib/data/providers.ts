@@ -6,6 +6,8 @@ import { createSupabasePublicClient } from "@/lib/db/public";
 import { features } from "@/lib/env/server";
 import type { CredentialSummary, MarketRef, ProviderSummary } from "@/lib/types";
 
+import { providerPhotos } from "./provider-photos";
+
 /**
  * Provider directory reads.
  *
@@ -71,6 +73,7 @@ function toProvider(row: DirectoryRow): ProviderSummary {
     // Null unless real published reviews exist. We never invent a score.
     rating: average !== null && count > 0 ? { average, count } : null,
     isDemo: row.is_demo,
+    photo: providerPhotos[row.slug] ?? null,
   };
 }
 

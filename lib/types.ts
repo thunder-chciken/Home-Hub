@@ -64,6 +64,8 @@ export type ProviderSummary = {
   rating: { average: number; count: number } | null;
   /** True for seeded fixtures. Demo records are always labelled in the UI. */
   isDemo: boolean;
+  /** Cover photo for the directory card, when the business has one. */
+  photo: string | null;
 };
 
 export type GarageSaleSummary = {

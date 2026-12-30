@@ -23,11 +23,23 @@ export function ProviderCard({
     <Card
       className={
         sponsored
-          ? "border-highlight-ink/30 bg-highlight-soft/40 relative h-full border-2"
-          : "hover:border-line-strong relative h-full transition-colors"
+          ? "border-highlight-ink/30 bg-highlight-soft/40 group relative flex h-full flex-col overflow-hidden border-2"
+          : "hover:border-line-strong group relative flex h-full flex-col overflow-hidden transition-colors"
       }
     >
-      <CardBody className="flex h-full flex-col">
+      {provider.photo ? (
+        <div className="bg-surface-sunken relative aspect-video overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small static card photo */}
+          <img
+            src={provider.photo}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          />
+        </div>
+      ) : null}
+      <CardBody className="flex flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-2">
           {sponsored ? <Badge tone="sponsored">Sponsored</Badge> : null}
           {provider.isDemo ? <Badge tone="warning">Demo listing</Badge> : null}
