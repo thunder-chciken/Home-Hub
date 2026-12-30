@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Broken Arrow Local — Homes & Home Services</title>
+<title>Broken Arrow, OK — Homes & Home Services | Home Hub</title>
 
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
@@ -132,14 +132,23 @@
     }
 
     .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         font-size: 24px;
+        line-height: 1;
         font-weight: 800;
-        letter-spacing: -.035em;
-        color: var(--green-deep);
+        letter-spacing: -.04em;
+        color: var(--ink);
         white-space: nowrap;
     }
 
-    .brand span { color: var(--green); }
+    .brand svg { height: .8em; width: auto; flex: 0 0 auto; }
+    .brand path { stroke-dasharray: 1; }
+    .brand:hover path { animation: brand-roof .7s cubic-bezier(.22,1,.36,1) both; }
+    .brand:hover path + path { animation-delay: .35s; }
+    @keyframes brand-roof { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .brand:hover path { animation: none; } }
 
     .city-selector {
         appearance: none;
@@ -2001,7 +2010,9 @@
     <div class="container header-inner">
 
         <div class="brand-group">
-            <a href="#" class="brand">Broken Arrow <span>Local.</span></a>
+            <!-- Site logo, same as every other page. The name lives in lib/config/site.ts
+                 for the app; change it here too if the site is renamed. -->
+            <a href="/" class="brand" aria-label="Home Hub, home page"><svg viewBox="0 0 44 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path pathLength="1" d="M2.5 17.5 21 3.5l20.5 14"/><path pathLength="1" d="M32 3v6.5"/></svg>Home Hub.</a>
 
             <select class="city-selector" id="city-selector" aria-label="Select city">
                 <option value="Broken Arrow">Broken Arrow, OK</option>
@@ -2291,7 +2302,7 @@
 
         <div class="footer-top">
             <div>
-                <a href="#" class="footer-brand">Broken Arrow Local.</a>
+                <a href="/" class="footer-brand">Home Hub.</a>
                 <p class="footer-location">Broken Arrow, Oklahoma</p>
             </div>
 
@@ -2306,7 +2317,7 @@
         </div>
 
         <div class="footer-bottom">
-            <span>&copy; 2026 Broken Arrow Local.</span>
+            <span>&copy; 2026 Home Hub.</span>
             <span>
                 Demonstration only. All listings, businesses, prices
                 and contact details are fictional.
