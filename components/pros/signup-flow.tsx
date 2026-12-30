@@ -14,24 +14,27 @@ import {
   FileCheck2,
   Hammer,
   House,
+  ImageUp,
   Mail,
   MapPin,
   Minus,
   Paintbrush,
   Plus,
+  RectangleHorizontal,
   RotateCcw,
   Search,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Trees,
+  TriangleAlert,
   Wrench,
   Zap,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { ListingStats } from "@/components/agents/listing-stats";
 import { BasicArt, FeaturedArt, SpotlightArt } from "@/components/pricing/tier-art";
@@ -117,7 +120,7 @@ type Answers = {
   radius: "10" | "25" | "50";
   description: string;
   years: number;
-  hours: "weekdays" | "saturday" | "always";
+  hours: Week;
   payments: string[];
   license: string;
   insured: boolean;
@@ -127,11 +130,45 @@ type Answers = {
   photo: string;
 };
 
-const HOURS = {
-  weekdays: "Mon–Fri, 8–5",
-  saturday: "Mon–Sat, 8–6",
-  always: "24/7",
-} as const;
+type DayHours = { on: boolean; open: number; close: number; allDay: boolean };
+type Week = DayHours[];
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** Every half hour; minutes after midnight. 1440 = midnight at the end of the day. */
+const TIMES = Array.from({ length: 49 }, (_, i) => i * 30);
+function clock(min: number): string {
+  if (min === 0 || min === 1440) return min === 0 ? "12:00 AM" : "Midnight";
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+const short = (min: number) => clock(min).replace(":00", "");
+
+function defaultWeek(): Week {
+  return DAYS.map((_, i) => ({
+    on: i < 5,
+    open: i === 5 ? 540 : 480,
+    close: i === 5 ? 840 : 1020,
+    allDay: false,
+  }));
+}
+
+/** "Mon–Fri 8 AM–5 PM · Sat 9 AM–2 PM", grouping days in a row with the same hours. */
+function weekSummary(w: Week): string {
+  const label = (d: DayHours) =>
+    !d.on ? "" : d.allDay ? "24 hours" : `${short(d.open)}–${short(d.close)}`;
+  const parts: string[] = [];
+  let i = 0;
+  while (i < 7) {
+    const l = label(w[i]!);
+    let j = i;
+    while (j + 1 < 7 && label(w[j + 1]!) === l) j++;
+    if (l) parts.push(`${DAY_SHORT[i]}${j > i ? `–${DAY_SHORT[j]}` : ""} ${l}`);
+    i = j + 1;
+  }
+  return parts.join(" · ") || "No hours set";
+}
 const PAYMENTS = ["Cash", "Card", "Check", "Financing", "Venmo / Zelle"];
 
 function answersFor(t: TradeSample, plan: ProPlan = "featured"): Answers {
@@ -150,7 +187,7 @@ function answersFor(t: TradeSample, plan: ProPlan = "featured"): Answers {
     radius: "25",
     description: t.description,
     years: 12,
-    hours: "weekdays",
+    hours: defaultWeek(),
     payments: ["Cash", "Card", "Check"],
     license: t.license,
     insured: true,
@@ -853,16 +890,7 @@ function ProfileStep({ a, set, next }: StepProps) {
       onNext={next}
     >
       <div className={cn(CARD, "overflow-hidden")}>
-        <div className="relative aspect-video bg-[var(--ios-bg)]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- sample photo */}
-          <img src={a.photo} alt="" className="absolute inset-0 size-full object-cover" />
-          <span
-            className="absolute right-3 bottom-3 rounded-full bg-white/90 px-3 py-1.5 text-[14px] font-semibold shadow backdrop-blur"
-            style={{ color: BLUE }}
-          >
-            Change photo
-          </span>
-        </div>
+        <PhotoPicker photo={a.photo} onChange={(url) => set("photo", url)} />
         <Field label="One line about your business" first>
           <textarea
             className={cn(INPUT, "min-h-[72px] resize-y")}
@@ -887,25 +915,8 @@ function ProfileStep({ a, set, next }: StepProps) {
             </Stepper>
           </span>
         </div>
-        <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
-          <span
-            aria-hidden="true"
-            className="absolute top-0 right-0 left-4 h-px bg-[var(--ios-sep)]"
-          />
-          <span className="text-[16px] font-medium text-[var(--ios-label)]">Hours</span>
-          <Segmented
-            id="hours"
-            label="Hours"
-            value={a.hours}
-            onChange={(v) => set("hours", v)}
-            options={[
-              { value: "weekdays", label: "Weekdays" },
-              { value: "saturday", label: "+ Saturday" },
-              { value: "always", label: "24/7" },
-            ]}
-          />
-        </div>
       </div>
+      <HoursEditor week={a.hours} onChange={(w) => set("hours", w)} />
       <div>
         <p className="mb-2 px-1 text-[13px] font-semibold tracking-wide text-[var(--ios-secondary)] uppercase">
           Payment you take
@@ -919,6 +930,251 @@ function ProfileStep({ a, set, next }: StepProps) {
         </div>
       </div>
     </Screen>
+  );
+}
+
+const MIN_W = 1600;
+const MIN_H = 900;
+
+/** The 16:9 ad photo. Practice mode: the picture stays in this browser tab. */
+function PhotoPicker({ photo, onChange }: { photo: string; onChange: (url: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [note, setNote] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
+
+  const pick = (file: File | undefined) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      if (Math.abs(w / h - 16 / 9) > 0.03) {
+        setNote({
+          tone: "warn",
+          text: `This photo is ${w} × ${h}, not 16:9. We cropped it to fit, so check nothing important got cut off, or pick a wide photo.`,
+        });
+      } else if (w < MIN_W || h < MIN_H) {
+        setNote({
+          tone: "warn",
+          text: `Right shape, but small (${w} × ${h}). It may look blurry. Use at least ${MIN_W} × ${MIN_H}.`,
+        });
+      } else {
+        setNote({ tone: "ok", text: `Perfect: ${w} × ${h}, 16:9.` });
+      }
+      if (photo.startsWith("blob:")) URL.revokeObjectURL(photo);
+      onChange(url);
+    };
+    img.src = url;
+  };
+
+  return (
+    <div>
+      <div className="relative aspect-video bg-[var(--ios-bg)]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
+        <img src={photo} alt="Your ad photo" className="absolute inset-0 size-full object-cover" />
+        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[12px] font-semibold text-white backdrop-blur">
+          <RectangleHorizontal aria-hidden="true" className="size-3.5" /> 16:9 wide photo
+        </span>
+        <motion.button
+          type="button"
+          onClick={() => input.current?.click()}
+          whileTap={{ scale: 0.95 }}
+          className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[14px] font-semibold shadow backdrop-blur outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]"
+          style={{ color: BLUE }}
+        >
+          <ImageUp aria-hidden="true" className="size-4" /> Change photo
+        </motion.button>
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => {
+            pick(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      <div className="px-4 pt-3">
+        <p className="text-[14px] font-semibold text-[var(--ios-label)]">
+          Ad photo: 16:9 (wide), at least {MIN_W} × {MIN_H} pixels
+        </p>
+        <p className="text-[13px] text-[var(--ios-secondary)]">
+          This is the big picture on your card. Hold your phone sideways when you take it. A real
+          photo of you or your crew at work gets the most calls.
+        </p>
+        <AnimatePresence initial={false}>
+          {note ? (
+            <motion.p
+              key={note.text}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className={cn(
+                "mt-2 flex items-start gap-1.5 rounded-[10px] px-3 py-2 text-[13px] font-medium",
+                note.tone === "ok" ? "bg-[#e6f6ea] text-[#1d6b31]" : "bg-[#fbf1de] text-[#8a5a00]",
+              )}
+            >
+              {note.tone === "ok" ? (
+                <CircleCheck aria-hidden="true" className="mt-px size-4 shrink-0" />
+              ) : (
+                <TriangleAlert aria-hidden="true" className="mt-px size-4 shrink-0" />
+              )}
+              {note.text}
+            </motion.p>
+          ) : null}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/** Pick each day, then set opening and closing times for each day you work. */
+function HoursEditor({ week, onChange }: { week: Week; onChange: (w: Week) => void }) {
+  const update = (i: number, patch: Partial<DayHours>) =>
+    onChange(week.map((d, k) => (k === i ? { ...d, ...patch } : d)));
+  const firstOn = week.findIndex((d) => d.on);
+  const copyToAll = () => {
+    const src = week[firstOn];
+    if (!src) return;
+    onChange(
+      week.map((d) => (d.on ? { ...d, open: src.open, close: src.close, allDay: src.allDay } : d)),
+    );
+  };
+
+  return (
+    <div>
+      <p className="mb-2 px-1 text-[13px] font-semibold tracking-wide text-[var(--ios-secondary)] uppercase">
+        Days and hours you work
+      </p>
+      <div className={cn(CARD, "overflow-hidden")}>
+        <div className="flex justify-between gap-1.5 p-4" role="group" aria-label="Days you work">
+          {DAYS.map((day, i) => {
+            const on = week[i]!.on;
+            return (
+              <motion.button
+                key={day}
+                type="button"
+                aria-pressed={on}
+                aria-label={day}
+                onClick={() => update(i, { on: !on })}
+                whileTap={{ scale: 0.9 }}
+                className={cn(
+                  "grid aspect-square w-full max-w-12 place-items-center rounded-full text-[14px] font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0] focus-visible:ring-offset-2",
+                  on ? "text-white" : "bg-[var(--ios-bg)] text-[var(--ios-secondary)]",
+                )}
+                style={on ? { background: BLUE } : undefined}
+              >
+                {DAY_SHORT[i]!.slice(0, 2)}
+              </motion.button>
+            );
+          })}
+        </div>
+        <AnimatePresence initial={false}>
+          {week.map((d, i) =>
+            d.on ? (
+              <motion.div
+                key={DAYS[i]}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 right-0 left-4 h-px bg-[var(--ios-sep)]"
+                  />
+                  <span className="w-24 text-[16px] font-medium text-[var(--ios-label)]">
+                    {DAYS[i]}
+                  </span>
+                  {d.allDay ? (
+                    <span className="order-3 w-full text-[15px] font-semibold text-[var(--ios-label)] sm:order-none sm:w-auto sm:flex-1">
+                      Open 24 hours
+                    </span>
+                  ) : (
+                    <span className="order-3 flex w-full items-center gap-2 sm:order-none sm:w-auto sm:flex-1">
+                      <TimeSelect
+                        label={`${DAYS[i]} opens`}
+                        value={d.open}
+                        options={TIMES.slice(0, 48)}
+                        onChange={(v) => update(i, { open: v })}
+                      />
+                      <span className="text-[var(--ios-secondary)]">to</span>
+                      <TimeSelect
+                        label={`${DAYS[i]} closes`}
+                        value={d.close}
+                        options={TIMES.slice(1)}
+                        onChange={(v) => update(i, { close: v })}
+                      />
+                    </span>
+                  )}
+                  <span className="ml-auto flex items-center gap-2 text-[13px] font-semibold text-[var(--ios-secondary)] sm:ml-0">
+                    24 hrs
+                    <Switch
+                      label={`${DAYS[i]} open 24 hours`}
+                      on={d.allDay}
+                      onChange={(v) => update(i, { allDay: v })}
+                    />
+                  </span>
+                  {!d.allDay && d.close <= d.open ? (
+                    <p className="order-4 w-full text-[13px] font-medium text-[#a63a2b]">
+                      Closing time is before opening time.
+                    </p>
+                  ) : null}
+                </div>
+              </motion.div>
+            ) : null,
+          )}
+        </AnimatePresence>
+        {firstOn === -1 ? (
+          <p className="border-t border-[var(--ios-sep)] px-4 py-3 text-[14px] text-[var(--ios-secondary)]">
+            Tap the days you work.
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-sep)] px-4 py-3">
+            <span className="text-[13px] text-[var(--ios-secondary)]">{weekSummary(week)}</span>
+            <button
+              type="button"
+              onClick={copyToAll}
+              className="text-[14px] font-semibold outline-none focus-visible:underline"
+              style={{ color: BLUE }}
+            >
+              Use {DAYS[firstOn]}’s hours for every day
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TimeSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  options: number[];
+  onChange: (v: number) => void;
+}) {
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className="h-9 min-w-0 flex-1 rounded-[10px] bg-[var(--ios-bg)] px-2.5 text-[15px] font-semibold text-[var(--ios-label)] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0] sm:max-w-[9.5rem]"
+    >
+      {options.map((t) => (
+        <option key={t} value={t}>
+          {clock(t)}
+        </option>
+      ))}
+    </select>
   );
 }
 
@@ -1133,7 +1389,7 @@ function ReviewStep({ a, go, next }: { a: Answers; go: (p: Phase) => void; next:
     },
     {
       label: "Profile",
-      value: `${a.years} years · ${HOURS[a.hours]} · ${a.payments.join(", ")}`,
+      value: `${a.years} years · ${weekSummary(a.hours)} · ${a.payments.join(", ")}`,
       step: "profile",
     },
     {
