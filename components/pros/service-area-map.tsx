@@ -106,8 +106,10 @@ function FitCircles({ towns, meters }: { towns: string; meters: number }) {
       .map((t) => TOWN_POINTS[t])
       .filter((p): p is [number, number] => Boolean(p));
     if (!list.length) list.push(TOWN_POINTS["broken-arrow"]!);
-    let b = L.latLng(list[0]!).toBounds(meters * 2);
-    for (const p of list.slice(1)) b = b.extend(L.latLng(p).toBounds(meters * 2));
+    // No drive distance (agents): frame the towns with a few miles around them.
+    const box = meters > 0 ? meters * 2 : 12_000;
+    let b = L.latLng(list[0]!).toBounds(box);
+    for (const p of list.slice(1)) b = b.extend(L.latLng(p).toBounds(box));
     return b;
   }, [towns, meters]);
   const latest = useRef(bounds);
@@ -140,6 +142,7 @@ export default function ServiceAreaMap({
   towns: string[];
   /** slug -> display name, for every town that can be picked. */
   names: Record<string, string>;
+  /** Drive distance; 0 draws pins only. */
   miles: number;
   onToggle: (slug: string) => void;
 }) {
@@ -174,7 +177,7 @@ export default function ServiceAreaMap({
       />
       <FitCircles towns={picked.join("|")} meters={meters} />
 
-      {picked.map((slug) => (
+      {(meters > 0 ? picked : []).map((slug) => (
         <GrowingCircle key={`c-${slug}`} center={TOWN_POINTS[slug]!} radius={meters} />
       ))}
 

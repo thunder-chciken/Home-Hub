@@ -56,11 +56,11 @@ import { TRADE_SAMPLES, type TradeSample } from "@/lib/pros/signup-samples";
 import { PLAN_NAMES, PLAN_TINTS, type ProPlan } from "@/lib/pros/types";
 import { cn } from "@/lib/utils";
 
-const ServiceAreaMap = dynamic(() => import("@/components/pros/service-area-map"), {
+export const ServiceAreaMap = dynamic(() => import("@/components/pros/service-area-map"), {
   ssr: false,
   loading: () => <div className="size-full animate-pulse bg-[#e8f0ff]" />,
 });
-const TOWN_NAMES = Object.fromEntries(cities.map((c) => [c.slug, c.name]));
+export const TOWN_NAMES = Object.fromEntries(cities.map((c) => [c.slug, c.name]));
 
 /**
  * Practice sign-up for a home service pro. Modelled on how Angi, Thumbtack,
@@ -73,8 +73,8 @@ const TOWN_NAMES = Object.fromEntries(cities.map((c) => [c.slug, c.name]));
  * and improved before it is wired to the real panel (/pros/panel).
  */
 
-const BLUE = "#0449f0";
-const SPRING = { type: "spring", bounce: 0, duration: 0.45 } as const;
+export const BLUE = "#0449f0";
+export const SPRING = { type: "spring", bounce: 0, duration: 0.45 } as const;
 
 const ICONS = {
   Droplets,
@@ -366,7 +366,7 @@ type StepProps = {
   next: () => void;
 };
 
-function Screen({
+export function Screen({
   eyebrow,
   title,
   sub,
@@ -409,7 +409,7 @@ function Screen({
   );
 }
 
-function Primary({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+export function Primary({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
     <motion.button
       type="button"
@@ -424,7 +424,7 @@ function Primary({ children, onClick }: { children: ReactNode; onClick: () => vo
   );
 }
 
-function Chip({
+export function Chip({
   on,
   onClick,
   children,
@@ -454,7 +454,7 @@ function Chip({
   );
 }
 
-function ToggleRow({
+export function ToggleRow({
   label,
   hint,
   on,
@@ -484,7 +484,7 @@ function ToggleRow({
   );
 }
 
-function Field({
+export function Field({
   label,
   children,
   first,
@@ -665,10 +665,20 @@ function FindStep({ a, sample, set, next }: StepProps & { sample: TradeSample })
   );
 }
 
-function AccountStep({ a, set, next }: StepProps) {
+/** Contact details the account and phone steps need, from either sign-up. */
+export type ContactProps = {
+  a: { name: string; email: string; phone: string };
+  set: (k: "email" | "phone", v: string) => void;
+  next: () => void;
+  eyebrow?: string;
+  /** "Business" for pros, "Work" for agents. */
+  kind?: string;
+};
+
+export function AccountStep({ a, set, next, eyebrow = "Step 3", kind = "Business" }: ContactProps) {
   return (
     <Screen
-      eyebrow="Step 3"
+      eyebrow={eyebrow}
       title="Create your account"
       sub={`You’ll use this to manage ${a.name} on Home Hub.`}
       onNext={next}
@@ -698,7 +708,7 @@ function AccountStep({ a, set, next }: StepProps) {
         <span className="h-px flex-1 bg-[var(--ios-sep)]" />
       </div>
       <div className={cn(CARD, "overflow-hidden")}>
-        <Field label="Business email" first>
+        <Field label={`${kind} email`} first>
           <span className="relative block">
             <Mail
               aria-hidden="true"
@@ -717,7 +727,7 @@ function AccountStep({ a, set, next }: StepProps) {
   );
 }
 
-function VerifyStep({ a, set, next }: StepProps) {
+export function VerifyStep({ a, set, next, eyebrow = "Step 4", kind = "Business" }: ContactProps) {
   const CODE = "482917";
   const [typed, setTyped] = useState("");
   useEffect(() => {
@@ -730,19 +740,19 @@ function VerifyStep({ a, set, next }: StepProps) {
   const done = typed.length === CODE.length;
   return (
     <Screen
-      eyebrow="Step 4"
+      eyebrow={eyebrow}
       title="Verify your phone"
       sub={
         <>
           We texted a 6-digit code to <strong className="text-[var(--ios-label)]">{a.phone}</strong>
-          . This proves the business is yours, like Google and Yelp do.
+          . This proves it’s really you, like Google and Yelp do.
         </>
       }
       onNext={next}
       cta={done ? "Continue" : "Waiting for the code…"}
     >
       <div className={cn(CARD, "overflow-hidden")}>
-        <Field label="Business phone" first>
+        <Field label={`${kind} phone`} first>
           <span className="relative block">
             <Smartphone
               aria-hidden="true"
@@ -1178,7 +1188,7 @@ function TimeSelect({
   );
 }
 
-function Stepper({
+export function Stepper({
   label,
   onClick,
   children,
@@ -1247,7 +1257,7 @@ function TrustStep({ a, set, next }: StepProps) {
   );
 }
 
-function ActionRow({
+export function ActionRow({
   icon,
   label,
   doneLabel,
@@ -1719,7 +1729,7 @@ function Dashboard({
   );
 }
 
-function Ring({ value }: { value: number }) {
+export function Ring({ value }: { value: number }) {
   const r = 34;
   const c = 2 * Math.PI * r;
   return (
@@ -1747,7 +1757,7 @@ function Ring({ value }: { value: number }) {
   );
 }
 
-function GoogleG() {
+export function GoogleG() {
   return (
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
       <path
@@ -1767,7 +1777,7 @@ function GoogleG() {
   );
 }
 
-function AppleLogo() {
+export function AppleLogo() {
   return (
     <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
       <path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.9-4.2zM13.9 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.3.7-3 1.5-.7.7-1.2 1.9-1.1 3.1 1.2.1 2.3-.6 3.1-1.4z" />

@@ -73,6 +73,12 @@ export function MobileNav() {
               Service provider sign up
             </Link>
             <Link
+              href="/agents/signup"
+              className={cn(buttonVariants({ variant: "secondary", block: true }))}
+            >
+              Real estate agent sign up
+            </Link>
+            <Link
               href="/sign-in"
               className={cn(buttonVariants({ variant: "secondary", block: true }))}
             >

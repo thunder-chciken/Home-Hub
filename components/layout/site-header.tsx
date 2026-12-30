@@ -31,6 +31,12 @@ export function SiteHeader() {
           >
             Pro sign up
           </Link>
+          <Link
+            href="/agents/signup"
+            className="hidden h-9 items-center rounded-full bg-[#e8f0ff] px-4 text-[14px] font-semibold text-[#0338c0] transition-colors hover:bg-[#d8e5ff] focus-visible:ring-2 focus-visible:ring-[#0449f0] focus-visible:ring-offset-2 focus-visible:outline-none sm:inline-flex"
+          >
+            Agent sign up
+          </Link>
           <AuthNav />
           <MobileNav />
         </div>
