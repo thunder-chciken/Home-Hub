@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Home, Store, Wrench } from "lucide-react";
+import { ChevronDown, Home, KeyRound, Store, Wrench } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -19,6 +19,12 @@ const ITEMS = [
     Icon: Home,
   },
   {
+    href: "/agents/signup?role=owner",
+    title: "For sale by owner",
+    line: "Sell your own home, no agent",
+    Icon: KeyRound,
+  },
+  {
     href: "/places/signup",
     title: "Restaurant or shop",
     line: "Eat, drink & shop listings",
@@ -26,7 +32,7 @@ const ITEMS = [
   },
 ] as const;
 
-/** One "Sign up" button in the header with a small menu of the three practice sign-ups. */
+/** One "Sign up" button in the header with a small menu of the practice sign-ups. */
 export function SignupMenu() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);

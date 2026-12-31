@@ -11,6 +11,7 @@ import {
   ChevronRight,
   CircleCheck,
   Clock,
+  House,
   ImagePlus,
   MessageSquare,
   Minus,
@@ -58,7 +59,9 @@ import { cn } from "@/lib/utils";
  * Practice sign-up for real estate agents, at /agents/signup. Modelled on how
  * Zillow, Realtor.com and Homes.com onboard agents: role, license lookup,
  * account, phone code, brokerage, areas and specialties, profile, first
- * listing, plan, review, then "license check" and a dashboard.
+ * listing, plan, review, then "license check" and a dashboard. Owners selling
+ * their own home ("For sale by owner") get a shorter path: account, phone,
+ * listing, plan, review, then an ownership check.
  *
  * Everything is pre-filled and nothing is saved or sent. The real agent panel
  * (Supabase-backed) is /agents/panel.
@@ -77,9 +80,12 @@ const STEPS = [
   "review",
 ] as const;
 type Step = (typeof STEPS)[number];
+
+/** Owners selling their own home skip the license, brokerage and agent-profile steps. */
+const OWNER_STEPS: readonly Step[] = ["role", "account", "verify", "listing", "plan", "review"];
 type Phase = Step | "done" | "dashboard";
 
-type Role = "agent" | "team" | "broker";
+type Role = "agent" | "team" | "broker" | "owner";
 type AgentPlan = "free" | "listing" | "agent";
 
 type Photo = { id: string; url: string };
@@ -172,6 +178,28 @@ function sampleAnswers(): Answers {
   };
 }
 
+/** Owners get their own sample name and contact; agents get Ashley back. */
+function withRole(s: Answers, role: Role): Answers {
+  const base = sampleAnswers();
+  if (role === "owner") {
+    return {
+      ...s,
+      role,
+      name: "Laura Jensen",
+      email: "laura.jensen@example.com",
+      phone: "(918) 555-0163",
+      skipListing: false,
+      plan: s.plan === "agent" ? "listing" : s.plan,
+    };
+  }
+  const wasOwner = s.role === "owner";
+  return {
+    ...s,
+    role,
+    ...(wasOwner ? { name: base.name, email: base.email, phone: base.phone } : {}),
+  };
+}
+
 /** Deterministic sample numbers for the practice dashboard. */
 function sampleStats(key: string): DailyStat[] {
   let seed = 0;
@@ -204,10 +232,10 @@ function sampleStats(key: string): DailyStat[] {
 
 const PRACTICE_KEY = "practice-listing";
 
-export function AgentPracticeFlow() {
+export function AgentPracticeFlow({ initialRole = "agent" }: { initialRole?: Role }) {
   const [phase, setPhase] = useState<Phase>("role");
   const [dir, setDir] = useState(1);
-  const [a, setA] = useState<Answers>(sampleAnswers);
+  const [a, setA] = useState<Answers>(() => withRole(sampleAnswers(), initialRole));
   const [approved, setApproved] = useState(false);
   const [status, setStatus] = useState<StandardStatus>("Active");
   const [stats, setStats] = useState<DailyStat[] | null>(null);
@@ -215,18 +243,19 @@ export function AgentPracticeFlow() {
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => setA((s) => ({ ...s, [k]: v }));
   const setContact = (k: "email" | "phone", v: string) => set(k, v);
 
-  const index = STEPS.indexOf(phase as Step);
+  const steps = a.role === "owner" ? OWNER_STEPS : STEPS;
+  const index = steps.indexOf(phase as Step);
   const go = (to: Phase) => {
-    const from = STEPS.indexOf(phase as Step);
-    const n = STEPS.indexOf(to as Step);
+    const from = steps.indexOf(phase as Step);
+    const n = steps.indexOf(to as Step);
     setDir(n === -1 || n > from ? 1 : -1);
     setPhase(to);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  const next = () => go(index >= STEPS.length - 1 ? "done" : STEPS[index + 1]!);
-  const back = () => index > 0 && go(STEPS[index - 1]!);
+  const next = () => go(index >= steps.length - 1 ? "done" : steps[index + 1]!);
+  const back = () => index > 0 && go(steps[index - 1]!);
   const restart = () => {
-    setA(sampleAnswers());
+    setA(withRole(sampleAnswers(), a.role));
     setApproved(false);
     setStatus("Active");
     setStats(null);
@@ -263,13 +292,13 @@ export function AgentPracticeFlow() {
                   role="progressbar"
                   aria-label="Sign-up progress"
                   aria-valuemin={1}
-                  aria-valuemax={STEPS.length}
+                  aria-valuemax={steps.length}
                   aria-valuenow={index + 1}
                 >
                   <motion.div
                     className="h-full rounded-full"
                     style={{ background: BLUE }}
-                    animate={{ width: `${((index + 1) / STEPS.length) * 100}%` }}
+                    animate={{ width: `${((index + 1) / steps.length) * 100}%` }}
                   />
                 </div>
               ) : (
@@ -311,13 +340,34 @@ export function AgentPracticeFlow() {
               exit="exit"
             >
               {phase === "role" ? (
-                <RoleStep a={a} set={set} next={next} />
+                <RoleStep
+                  a={a}
+                  set={set}
+                  next={next}
+                  pick={(role) => setA((s) => withRole(s, role))}
+                />
               ) : phase === "license" ? (
                 <LicenseStep a={a} set={set} next={next} />
               ) : phase === "account" ? (
-                <AccountStep a={a} set={setContact} next={next} kind="Work" />
+                a.role === "owner" ? (
+                  <AccountStep
+                    a={{ ...a, name: "your listing" }}
+                    set={setContact}
+                    next={next}
+                    eyebrow="Step 2"
+                    kind="Your"
+                  />
+                ) : (
+                  <AccountStep a={a} set={setContact} next={next} kind="Work" />
+                )
               ) : phase === "verify" ? (
-                <VerifyStep a={a} set={setContact} next={next} kind="Mobile" />
+                <VerifyStep
+                  a={a}
+                  set={setContact}
+                  next={next}
+                  kind="Mobile"
+                  eyebrow={a.role === "owner" ? "Step 3" : undefined}
+                />
               ) : phase === "brokerage" ? (
                 <BrokerageStep a={a} set={set} next={next} />
               ) : phase === "areas" ? (
@@ -384,19 +434,33 @@ const ROLES: { value: Role; title: string; line: string; Icon: typeof UserRound 
   { value: "agent", title: "Agent", line: "I list and sell homes", Icon: UserRound },
   { value: "team", title: "Team lead", line: "I run a team of agents", Icon: Users },
   { value: "broker", title: "Broker", line: "I manage a brokerage", Icon: Building2 },
+  { value: "owner", title: "For sale by owner", line: "I’m selling my own home", Icon: House },
 ];
 
-function RoleStep({ a, set, next }: StepProps) {
+function RoleStep({ a, set, next, pick }: StepProps & { pick: (role: Role) => void }) {
+  const owner = a.role === "owner";
   return (
     <Screen
-      eyebrow="For real estate agents"
-      title="Put your listings in front of your town"
-      sub="Free to post. Buyers call and text you directly, and leads are never sold to other agents."
+      eyebrow={owner ? "For homeowners" : "For real estate agents"}
+      title={owner ? "Sell your home yourself" : "Put your listings in front of your town"}
+      sub={
+        owner
+          ? "List your home free, no agent needed. Buyers call and text you directly."
+          : "Free to post. Buyers call and text you directly, and leads are never sold to other agents."
+      }
       onNext={next}
       cta="Get started"
-      note="Takes about 4 minutes. You’ll need your Oklahoma license number."
+      note={
+        owner
+          ? "Takes about 2 minutes. No license needed."
+          : "Takes about 4 minutes. You’ll need your Oklahoma license number."
+      }
     >
-      <div role="radiogroup" aria-label="Your role" className="grid gap-3 sm:grid-cols-3">
+      <div
+        role="radiogroup"
+        aria-label="Your role"
+        className="grid gap-3 sm:grid-cols-2 md:grid-cols-4"
+      >
         {ROLES.map(({ value, title, line, Icon }) => {
           const on = a.role === value;
           return (
@@ -405,7 +469,7 @@ function RoleStep({ a, set, next }: StepProps) {
               type="button"
               role="radio"
               aria-checked={on}
-              onClick={() => set("role", value)}
+              onClick={() => pick(value)}
               whileTap={{ scale: 0.96 }}
               className={cn(
                 CARD,
@@ -438,7 +502,10 @@ function RoleStep({ a, set, next }: StepProps) {
         })}
       </div>
       <div className={cn(CARD, "overflow-hidden")}>
-        <Field label="ZIP code where you sell the most" first>
+        <Field
+          label={owner ? "ZIP code of the home you’re selling" : "ZIP code where you sell the most"}
+          first
+        >
           <input
             className={INPUT}
             inputMode="numeric"
@@ -817,28 +884,35 @@ function ListingStep({ a, set, next }: StepProps) {
     const p = a.photos.find((x) => x.id === id);
     if (p) set("photos", [p, ...a.photos.filter((x) => x.id !== id)]);
   };
+  const owner = a.role === "owner";
   return (
     <Screen
-      eyebrow="Step 8"
-      title="Post your first listing"
-      sub="Add one now so your profile has something to show. You can skip this and add it later."
+      eyebrow={owner ? "Step 4" : "Step 8"}
+      title={owner ? "List your home" : "Post your first listing"}
+      sub={
+        owner
+          ? "Photos, price and details. Buyers call and text you, not an agent."
+          : "Add one now so your profile has something to show. You can skip this and add it later."
+      }
       onNext={() => {
         set("skipListing", false);
         next();
       }}
       cta="Add this listing"
       note={
-        <button
-          type="button"
-          onClick={() => {
-            set("skipListing", true);
-            next();
-          }}
-          className="font-semibold outline-none focus-visible:underline"
-          style={{ color: BLUE }}
-        >
-          Skip, I’ll add one later
-        </button>
+        owner ? undefined : (
+          <button
+            type="button"
+            onClick={() => {
+              set("skipListing", true);
+              next();
+            }}
+            className="font-semibold outline-none focus-visible:underline"
+            style={{ color: BLUE }}
+          >
+            Skip, I’ll add one later
+          </button>
+        )
       }
     >
       <div>
@@ -992,20 +1066,26 @@ function ListingStep({ a, set, next }: StepProps) {
             </motion.div>
           ) : null}
         </AnimatePresence>
-        <Field label="MLS number (if it’s on the MLS)">
-          <input
-            className={INPUT}
-            placeholder="Optional"
-            value={a.mls}
-            onChange={(e) => set("mls", e.target.value)}
-          />
-        </Field>
+        {owner ? null : (
+          <Field label="MLS number (if it’s on the MLS)">
+            <input
+              className={INPUT}
+              placeholder="Optional"
+              value={a.mls}
+              onChange={(e) => set("mls", e.target.value)}
+            />
+          </Field>
+        )}
         <div className="relative">
           <Sep />
           <ToggleRow
             first
-            label="The seller agreed to advertise this home"
-            hint="You have the seller’s written OK and your broker’s approval"
+            label={owner ? "I own this home" : "The seller agreed to advertise this home"}
+            hint={
+              owner
+                ? "You’re on the deed, or have every owner’s written OK"
+                : "You have the seller’s written OK and your broker’s approval"
+            }
             on={a.sellerOk}
             onChange={(v) => set("sellerOk", v)}
           />
@@ -1053,16 +1133,26 @@ const PLAN_CARDS: {
 ];
 
 function PlanStep({ a, set, next }: StepProps) {
+  const owner = a.role === "owner";
+  const cards = owner
+    ? PLAN_CARDS.filter((c) => c.plan !== "agent").map((c) =>
+        c.plan === "free" ? { ...c, line: "Post your home with photos and listing stats" } : c,
+      )
+    : PLAN_CARDS;
   return (
     <Screen
-      eyebrow="Step 9"
+      eyebrow={owner ? "Step 5" : "Step 9"}
       title="Pick your plan"
-      sub="Posting is always free. Feature a listing or yourself when you want more eyes."
+      sub={
+        owner
+          ? "Posting is always free. Feature your home when you want more eyes."
+          : "Posting is always free. Feature a listing or yourself when you want more eyes."
+      }
       onNext={next}
       note="Sample prices, not final. No card today. Cancel any time."
     >
       <div role="radiogroup" aria-label="Plan" className="space-y-3">
-        {PLAN_CARDS.map(({ plan, name, price, line, tint, Art }) => {
+        {cards.map(({ plan, name, price, line, tint, Art }) => {
           const on = a.plan === plan;
           return (
             <motion.button
@@ -1178,6 +1268,11 @@ function ListingCard({ a, status = "Active" }: { a: Answers; status?: StandardSt
           >
             {status === "Closed" ? "Sold" : status === "Active" ? "For sale" : "Pending"}
           </span>
+          {a.role === "owner" ? (
+            <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[12px] font-bold text-[var(--ios-label)]">
+              By owner
+            </span>
+          ) : null}
           {featured ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[12px] font-bold text-[#0338c0]">
               <Star aria-hidden="true" className="size-3" /> Featured
@@ -1210,7 +1305,9 @@ function ListingCard({ a, status = "Active" }: { a: Answers; status?: StandardSt
           {a.address}, {townName(a.town)}, OK
         </p>
         <p className="mt-2 text-[12px] text-[var(--ios-tertiary)]">
-          {listedBy(a.name, a.brokerage)}
+          {a.role === "owner"
+            ? `For sale by owner · ${a.name} · ${a.phone}`
+            : listedBy(a.name, a.brokerage)}
         </p>
       </div>
     </div>
@@ -1218,7 +1315,15 @@ function ListingCard({ a, status = "Active" }: { a: Answers; status?: StandardSt
 }
 
 function ReviewStep({ a, go, next }: { a: Answers; go: (p: Phase) => void; next: () => void }) {
-  const rows: { label: string; value: string; step: Step }[] = [
+  const owner = a.role === "owner";
+  const plan = PLAN_CARDS.find((p) => p.plan === a.plan)!.name;
+  const ownerRows: { label: string; value: string; step: Step }[] = [
+    { label: "Contact", value: `${a.name} · ${a.phone}`, step: "account" },
+    { label: "Home", value: `${a.address} · ${money(a.price)}`, step: "listing" },
+    { label: "Photos", value: `${a.photos.length} photos`, step: "listing" },
+    { label: "Plan", value: plan, step: "plan" },
+  ];
+  const agentRows: { label: string; value: string; step: Step }[] = [
     { label: "License", value: `#${a.license} · Active`, step: "license" },
     { label: "Brokerage", value: `${a.brokerage} · ${a.broker}`, step: "brokerage" },
     { label: "Towns", value: a.towns.map(townName).join(", ") || "None picked", step: "areas" },
@@ -1232,25 +1337,36 @@ function ReviewStep({ a, go, next }: { a: Answers; go: (p: Phase) => void; next:
       value: a.skipListing ? "Adding later" : `${a.address} · ${money(a.price)}`,
       step: "listing",
     },
-    {
-      label: "Plan",
-      value: PLAN_CARDS.find((p) => p.plan === a.plan)!.name,
-      step: "plan",
-    },
+    { label: "Plan", value: plan, step: "plan" },
   ];
+  const rows = owner ? ownerRows : agentRows;
   return (
     <Screen
       eyebrow="Last step"
       title="Look it over"
-      sub="This is how buyers will see you. Tap any line to change it."
+      sub={
+        owner
+          ? "This is how buyers will see your home. Tap any line to change it."
+          : "This is how buyers will see you. Tap any line to change it."
+      }
       onNext={next}
       cta="Submit"
-      note="Home Hub checks your license, usually within a day."
+      note={
+        owner
+          ? "Home Hub confirms you own the home, usually within a day."
+          : "Home Hub checks your license, usually within a day."
+      }
     >
-      <div className={cn("grid gap-4", a.skipListing ? "" : "sm:grid-cols-2")}>
-        <AgentCard a={a} verified={false} />
-        {a.skipListing ? null : <ListingCard a={a} />}
-      </div>
+      {owner ? (
+        <div className="mx-auto w-full max-w-sm">
+          <ListingCard a={a} />
+        </div>
+      ) : (
+        <div className={cn("grid gap-4", a.skipListing ? "" : "sm:grid-cols-2")}>
+          <AgentCard a={a} verified={false} />
+          {a.skipListing ? null : <ListingCard a={a} />}
+        </div>
+      )}
       <div className={cn(CARD, "overflow-hidden")}>
         {rows.map((r, i) => (
           <button
@@ -1278,10 +1394,11 @@ function ReviewStep({ a, go, next }: { a: Answers; go: (p: Phase) => void; next:
 }
 
 function DoneStep({ a, open }: { a: Answers; open: () => void }) {
+  const owner = a.role === "owner";
   const steps = [
-    { label: "Profile sent", state: "done" },
+    { label: owner ? "Listing sent" : "Profile sent", state: "done" },
     { label: "Phone verified", state: "done" },
-    { label: "License check", state: "now" },
+    { label: owner ? "Ownership check" : "License check", state: "now" },
     {
       label: a.skipListing
         ? "Post your first listing"
@@ -1319,8 +1436,9 @@ function DoneStep({ a, open }: { a: Answers; open: () => void }) {
         Welcome aboard!
       </h1>
       <p className="mt-2 text-[17px] text-[var(--ios-secondary)]">
-        We’re checking license #{a.license} on the state lookup. We’ll text you as soon as you’re
-        live.
+        {owner
+          ? `We’re confirming you own ${a.address}. We’ll text you as soon as it’s live.`
+          : `We’re checking license #${a.license} on the state lookup. We’ll text you as soon as you’re live.`}
       </p>
       <ol className={cn(CARD, "mt-7 overflow-hidden text-left")}>
         {steps.map((s, i) => (
@@ -1392,17 +1510,27 @@ function Dashboard({
       year: "numeric",
     }),
   );
+  const owner = a.role === "owner";
   const checks = useMemo(
-    () => [
-      { label: "License found", done: true },
-      { label: "Phone verified", done: true },
-      { label: "Headshot", done: Boolean(a.headshot) },
-      { label: "Bio", done: a.bio.trim().length > 30 },
-      { label: "3 or more specialties", done: a.specialties.length >= 3 },
-      { label: "First listing", done: !a.skipListing },
-      { label: "Designations", done: a.designations.length > 0 },
-      { label: "Broker OK", done: a.brokerOk },
-    ],
+    () =>
+      a.role === "owner"
+        ? [
+            { label: "Phone verified", done: true },
+            { label: "6 or more photos", done: a.photos.length >= 6 },
+            { label: "Description", done: a.remarks.trim().length > 60 },
+            { label: "Price and details", done: a.price > 0 && a.sqft > 0 },
+            { label: "Ownership confirmed", done: a.sellerOk },
+          ]
+        : [
+            { label: "License found", done: true },
+            { label: "Phone verified", done: true },
+            { label: "Headshot", done: Boolean(a.headshot) },
+            { label: "Bio", done: a.bio.trim().length > 30 },
+            { label: "3 or more specialties", done: a.specialties.length >= 3 },
+            { label: "First listing", done: !a.skipListing },
+            { label: "Designations", done: a.designations.length > 0 },
+            { label: "Broker OK", done: a.brokerOk },
+          ],
     [a],
   );
   const score = Math.round((checks.filter((c) => c.done).length / checks.length) * 100);
@@ -1456,7 +1584,9 @@ function Dashboard({
             {a.name}
           </h1>
           <p className="mt-0.5 text-[15px] text-[var(--ios-secondary)]">
-            {a.brokerage} · License #{a.license}
+            {owner
+              ? `For sale by owner · ${townName(a.town)}`
+              : `${a.brokerage} · License #${a.license}`}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <span
@@ -1470,7 +1600,13 @@ function Dashboard({
               ) : (
                 <Clock aria-hidden="true" className="size-3.5" />
               )}
-              {approved ? "License checked" : "License check pending"}
+              {owner
+                ? approved
+                  ? "Ownership confirmed"
+                  : "Ownership check pending"
+                : approved
+                  ? "License checked"
+                  : "License check pending"}
             </span>
             <span
               className="rounded-full px-2.5 py-1 text-[12px] font-bold text-white"
@@ -1485,7 +1621,9 @@ function Dashboard({
       {!approved ? (
         <div className={cn(CARD, "flex flex-wrap items-center gap-3 px-4 py-3.5")}>
           <p className="min-w-0 flex-1 text-[15px] text-[var(--ios-label)]">
-            Home Hub is checking your license. In practice mode you can skip ahead.
+            {owner
+              ? "Home Hub is confirming you own the home. In practice mode you can skip ahead."
+              : "Home Hub is checking your license. In practice mode you can skip ahead."}
           </p>
           <motion.button
             type="button"
@@ -1504,10 +1642,14 @@ function Dashboard({
           <section className={cn(CARD, "flex flex-wrap items-center gap-5 p-5")}>
             <Ring value={score} />
             <div className="min-w-0 flex-1">
-              <p className="text-[19px] font-bold text-[var(--ios-label)]">Profile strength</p>
+              <p className="text-[19px] font-bold text-[var(--ios-label)]">
+                {owner ? "Listing strength" : "Profile strength"}
+              </p>
               <p className="text-[15px] text-[var(--ios-secondary)]">
                 {score === 100
-                  ? "Your profile is complete."
+                  ? owner
+                    ? "Your listing is complete."
+                    : "Your profile is complete."
                   : `Finish ${checks.filter((c) => !c.done).length} more to stand out.`}
               </p>
               <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
@@ -1529,18 +1671,18 @@ function Dashboard({
             </div>
             <motion.button
               type="button"
-              onClick={() => go("profile")}
+              onClick={() => go(owner ? "listing" : "profile")}
               whileTap={{ scale: 0.96 }}
               className="h-10 rounded-full px-5 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#0449f0]"
               style={{ background: "#e8f0ff", color: "#0338c0" }}
             >
-              Edit profile
+              {owner ? "Edit listing" : "Edit profile"}
             </motion.button>
           </section>
 
           <section>
             <h2 className="mb-2 px-4 text-[13px] font-semibold tracking-wide text-[var(--ios-secondary)] uppercase">
-              My listings
+              {owner ? "My home" : "My listings"}
             </h2>
             {a.skipListing ? (
               <button
@@ -1584,7 +1726,11 @@ function Dashboard({
                       {a.address}, {townName(a.town)}
                     </p>
                     <p className="text-[13px] text-[var(--ios-secondary)]">
-                      {approved ? "Live on the town page" : "Goes live after your license check"}
+                      {approved
+                        ? "Live on the town page"
+                        : owner
+                          ? "Goes live after your ownership check"
+                          : "Goes live after your license check"}
                     </p>
                   </div>
                   <Segmented
@@ -1656,10 +1802,14 @@ function Dashboard({
         </div>
 
         <aside className="space-y-4">
-          <h2 className="px-4 text-[13px] font-semibold tracking-wide text-[var(--ios-secondary)] uppercase">
-            Your agent card
-          </h2>
-          <AgentCard a={a} verified={approved} />
+          {owner ? null : (
+            <>
+              <h2 className="px-4 text-[13px] font-semibold tracking-wide text-[var(--ios-secondary)] uppercase">
+                Your agent card
+              </h2>
+              <AgentCard a={a} verified={approved} />
+            </>
+          )}
           {a.skipListing ? null : (
             <>
               <h2 className="px-4 text-[13px] font-semibold tracking-wide text-[var(--ios-secondary)] uppercase">
@@ -1669,11 +1819,17 @@ function Dashboard({
             </>
           )}
           <p className="px-4 text-[13px] text-[var(--ios-secondary)]">
-            This is practice mode. The real agent panel is at{" "}
-            <Link href="/agents/panel" className="font-semibold" style={{ color: BLUE }}>
-              /agents/panel
-            </Link>
-            .
+            {owner ? (
+              "This is practice mode. Nothing was saved or sent."
+            ) : (
+              <>
+                This is practice mode. The real agent panel is at{" "}
+                <Link href="/agents/panel" className="font-semibold" style={{ color: BLUE }}>
+                  /agents/panel
+                </Link>
+                .
+              </>
+            )}
           </p>
         </aside>
       </div>
