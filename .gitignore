@@ -58,3 +58,4 @@ supabase/.env
 # claude / agent scratch
 .claude/settings.local.json
 .tmp-scripts/
+scripts/geo/.cache/

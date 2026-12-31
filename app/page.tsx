@@ -143,7 +143,7 @@ export default function HomePage() {
             <span className={styles.sentence}>Your town.</span>
           </h1>
           <p className={styles.lede}>Homes, local pros and places to go, right where you live.</p>
-          <CitySearch states={states} />
+          <CitySearch />
         </div>
         <div className={styles.street}>
           <HeroVideo
